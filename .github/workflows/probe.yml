@@ -5,8 +5,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          curl -sL "https://qurancomplex.gov.sa/en/?p=3979" -o qc.html; wc -c qc.html
-          grep -oE 'https?://[^"'"'"' ]+\.(mp3|zip)' qc.html | sort -u | head -80
-          echo ---AR; curl -sL "https://qurancomplex.gov.sa/?p=3979" | grep -oE 'https?://[^"'"'"' ]+\.(mp3|zip)' | sort -u | head -40
-          echo ---LINKS; grep -oE 'href="[^"]+"' qc.html | grep -iE 'audio|quran|recit|mp3|surah|sound' | sort -u | head -60
-          echo ---TANZIL; curl -sL "https://tanzil.net/pub/download/index.php?quranType=uthmani&outType=txt-2&agree=true" -o q.txt; wc -c q.txt; head -c 600 q.txt; grep -E '^1\|1\|' q.txt
+          for u in "https://qurancomplex.gov.sa/en/category/kfgqpc-quran-audio/" "https://qurancomplex.gov.sa/en/category/kfgqpc-quran-audio/page/2/"; do
+            echo "=== $u"; curl -sL "$u" -o p.html; wc -c p.html
+            grep -oE 'href="[^"]+"' p.html | grep -iE 'quran-audio|\?p=|/kfgqpc|\.zip|\.mp3|download|huth|hudh' | sort -u | head -60
+            grep -oE '<h[23][^>]*>[^<]{3,120}' p.html | head -30
+          done
