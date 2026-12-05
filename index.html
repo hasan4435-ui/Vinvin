@@ -176,8 +176,8 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="hero"><span class="veh bob" id="heroV"></span></div>
   <button id="go">Oyna</button>
   <div class="vbox"><label for="vsel">Ses</label><select id="vsel"></select><button id="vtest">Dinle</button></div>
-  <p>Anne-baba notu: telefonun sesini açın. iPhone'da yan taraftaki sessiz düğmesi açıksa sesler duyulmaz.</p>
-  <small style="opacity:.7;font-weight:600">Sürüm 8</small>
+  <p>Anne-baba notu: telefonun sesini açın. iPhone'da yan taraftaki sessiz düğmesi açıksa sesler duyulmaz.<br><span style="font-size:12px;opacity:.75">Hayvan sesleri: GCompris (KDE), GPL-3.0 lisansı.</span></p>
+  <small style="opacity:.7;font-weight:600">Sürüm 9</small>
 </div>
 
 <script>
@@ -236,6 +236,9 @@ function syn(o){const a=A();if(!a)return;const t=a.currentTime+(o.t0||0),os=a.cr
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(o.v,t+(o.at||.03));g.gain.setValueAtTime(o.v,t+o.d*.7);g.gain.exponentialRampToValueAtTime(.001,t+o.d);
   last.connect(g);g.connect(a.destination);os.start(t);os.stop(t+o.d+.05)}
 const AV={inek:{t:'Mööööö!',p:.5,r:.55},koyun:{t:'Meeeee!',p:1.5,r:.6},tavuk:{t:'Gıt gıt gıdaaak!',p:1.7,r:1.05},kopek:{t:'Hav hav!',p:.85,r:1},kedi:{t:'Miyaaav!',p:1.8,r:.75},ordek:{t:'Vak vak vak!',p:1.4,r:1.1}};
+const ASND={};
+function playA(k,then){let done=false;const fin=()=>{if(done)return;done=true;if(then)then()};
+  try{try{speechSynthesis.cancel()}catch(z){}const a=ASND[k]||(ASND[k]=new Audio('sounds/'+k+'.mp3'));a.currentTime=0;a.onended=fin;const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{sayQ([AV[k]]);setTimeout(fin,1500)});setTimeout(fin,4500)}catch(e){fin()}}
 function sayQ(list){try{speechSynthesis.cancel();list.forEach(o=>{const u=new SpeechSynthesisUtterance(o.t);u.lang='tr-TR';if(voice)u.voice=voice;u.rate=o.r||.82;u.pitch=o.p||1;speechSynthesis.speak(u)})}catch(e){}}
 const balloon=c=>`<svg viewBox="0 0 60 100"><path d="M30 4C14 4 4 17 4 32c0 17 13 31 26 34 13-3 26-17 26-34C56 17 46 4 30 4z" fill="${c}"/><path d="M26 66h8l-4 6z" fill="${sh(c,-.25)}"/><path d="M30 72q-6 7 0 14t0 13" stroke="#6b7280" stroke-width="1.5" fill="none"/><ellipse cx="19" cy="22" rx="5" ry="10" fill="#fff" opacity=".45" transform="rotate(25 19 22)"/></svg>`;
 const eye=(x,y,r=4.5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#1d2b3a"/><circle cx="${x+r*.35}" cy="${y-r*.35}" r="${r*.38}" fill="#fff"/>`;
@@ -313,14 +316,14 @@ function farm(){if(!farmQ)return farmExplore();
   st.innerHTML=`<div class="choices">${pool.map((a,i)=>`<button class="ch" data-i="${i}" aria-label="${a.n}"><span class="veh bob" style="animation-delay:-${i*.8}s">${ani(a.k)}</span></button>`).join('')}</div>`;
   setPrompt(ask);
   st.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{if(lock)return;const a=pool[b.dataset.i];
-    if(a===t){fLv++;win(b.querySelector('.veh'),`${cap(a.n)} ${a.snd} der!`,'jump')}
-    else{no(b);sayQ([AV[a.k],{t:`Bu ${a.n}. ${cap(a.n)} ${a.snd} der. ${ask}`}])}})}
+    if(a===t){fLv++;lock=true;const g=gen;playA(a.k,()=>{if(g===gen)win(b.querySelector('.veh'),`${cap(a.n)} ${a.snd} der!`,'jump')})}
+    else{no(b);const g=gen;setTimeout(()=>playA(a.k,()=>{if(g===gen)say(`Bu ${a.n}. ${cap(a.n)} ${a.snd} der. ${ask}`)}),250)}})}
 function farmExplore(){
   st.innerHTML=`<div class="grid6 farmx">${ANI.map((a,i)=>`<button class="card" data-i="${i}" style="--bg:#fff8e6"><span class="veh">${ani(a.k)}</span>${cap(a.n)}</button>`).join('')}<button class="qbtn">Hadi soru soralım!</button></div>`;
   setPrompt('Bir hayvana dokun, sesini dinle!');let taps=0;const g=gen;
   st.querySelectorAll('.card').forEach(b=>b.onclick=()=>{const a=ANI[b.dataset.i],e=b.querySelector('.veh');taps++;
     pr.textContent=cap(a.n);e.classList.remove('jump');void e.offsetWidth;e.classList.add('jump');
-    const q=[AV[a.k],{t:`${cap(a.n)} ${a.snd} der.`}];if(taps===8)q.push({t:'Şimdi soru sorayım mı? Aşağıdaki kırmızı düğmeye bas!'});sayQ(q)});
+    const q=[AV[a.k],{t:`${cap(a.n)} ${a.snd} der.`}];if(taps===8)q.push({t:'Şimdi soru sorayım mı? Aşağıdaki kırmızı düğmeye bas!'});playA(a.k,()=>{if(g===gen)sayQ(q.slice(1))})});
   st.querySelector('.qbtn').onclick=()=>{S.pop();farmQ=true;farm()}}
 
 function puzzle(){
