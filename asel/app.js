@@ -12,7 +12,8 @@ if(!D.look)D.look={...LOOK0};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast('Hafıza doldu, galeriden birkaç şey sil.')}};
 let GAL=[];try{GAL=JSON.parse(localStorage.getItem(GKEY)||'[]')}catch(e){}
 const saveGal=()=>{try{localStorage.setItem(GKEY,JSON.stringify(GAL))}catch(e){toast('Galeri doldu, eski bir resmi sil.')}};
-let FACE=null;try{FACE=localStorage.getItem('asel-face')}catch(e){}
+let FACE='asel.jpg';try{const f=localStorage.getItem('asel-face');if(f)FACE=f==='none'?null:f}catch(e){}
+if(FACE&&!D.faceSet){D.look.face=true}
 const mast=id=>{const s=D.stats[id];return s?(s.c+1)/(s.n+2):.5};
 const topicOf=(s,id)=>SUBJ[s].topics.find(t=>t.id===id);
 const owns=(cat,id)=>{const it=WARD[cat].items.find(i=>i.id===id);return !it||it.c===0||D.own.includes(cat+':'+id)};
@@ -130,7 +131,7 @@ function vGiydir(){const Lk=D.look,cats=Object.keys(WARD),cmap={sac:'sacC',ust:'
  <div class="acts"><button class="btn ghost" id="rnd">Sürpriz kombin</button><button class="btn" id="sv">Albüme kaydet</button></div></div></div>`;
  $('#bk').onclick=()=>go('play');
  $$('.tab').forEach(b=>b.onclick=()=>{wCat=b.dataset.c;vGiydir()});
- $$('.it[data-skin]').forEach(b=>b.onclick=()=>{Lk.skin=+b.dataset.skin;save();vGiydir()});if($('#myface'))$('#myface').onclick=()=>{Lk.face=!Lk.face;save();vGiydir()};
+ $$('.it[data-skin]').forEach(b=>b.onclick=()=>{Lk.skin=+b.dataset.skin;save();vGiydir()});if($('#myface'))$('#myface').onclick=()=>{Lk.face=!Lk.face;D.faceSet=true;save();vGiydir()};
  $$('.it[data-id]').forEach(b=>b.onclick=()=>{const id=b.dataset.id,it=WARD[wCat].items.find(i=>i.id===id);
   if(!owns(wCat,id)){if(D.stars<it.c){toast(`Bunun için ${it.c-D.stars} yıldız daha lazım. Ders çözerek kazanabilirsin!`);speak(`Bunun için ${it.c-D.stars} yıldız daha lazım`);return}
    modal(`<div class="buy">${FAIRY}<h2>${esc(it.n)}</h2><p>★ ${it.c} yıldızla açmak ister misin?</p><div class="acts"><button class="btn ghost" id="mc">Şimdi değil</button><button class="btn" id="ms">Aç!</button></div></div>`);$('#mc').onclick=closeModal;
@@ -247,7 +248,7 @@ function vVeli(){if(!veliOk){M().innerHTML=`<div class="pin"><h1>Veli Paneli</h1
  $('#saveT').onclick=()=>{const l=$('#tol').value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,12);if(l.length){D.to=l;save();toast('Kaydedildi')}};
  $('#unl').onclick=()=>{D.unlock=today();save();toast('Oyun Odası bugün açık')};$('#bonus').onclick=()=>{D.stars+=20;save();hdr();toast('+20 yıldız eklendi')};
  $('#auto').onclick=()=>{AUTO=!AUTO;try{localStorage.setItem('asel-auto',AUTO?'1':'0')}catch(e){}vVeli()};
- $('#fc').onclick=pickFace;if($('#fx'))$('#fx').onclick=()=>{FACE=null;try{localStorage.removeItem('asel-face')}catch(e){}D.look.face=false;save();vVeli()};
+ $('#fc').onclick=pickFace;if($('#fx'))$('#fx').onclick=()=>{FACE=null;try{localStorage.setItem('asel-face','none')}catch(e){}D.look.face=false;save();vVeli()};
  $('#np').onclick=()=>{modal(`<h2>Yeni şifre</h2><input id="np1" type="password" inputmode="numeric" maxlength="8"><div class="acts"><button class="btn ghost" id="mc">Vazgeç</button><button class="btn" id="ms">Kaydet</button></div>`);$('#mc').onclick=closeModal;$('#ms').onclick=()=>{const v=$('#np1').value.trim();if(v.length<4)return toast('En az 4 hane');D.pin=v;save();closeModal();toast('Şifre değişti')}};
  $('#out').onclick=()=>{veliOk=false;go('home')}}
 
