@@ -1,4 +1,4 @@
-name: cutout
+name: cutout2
 on:
   push:
     paths: ['.github/workflows/cutout.yml']
