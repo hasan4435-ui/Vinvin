@@ -30,3 +30,19 @@ Kaynak: https://github.com/OpenTTD/OpenSFX
 - fil.mp3: [File:Elephant voice - trumpeting.ogg](https://commons.wikimedia.org/wiki/File:Elephant_voice_-_trumpeting.ogg) — தகவலுழவன் — CC0
 - kurt.mp3: [File:Wolf howls.ogg](https://commons.wikimedia.org/wiki/File:Wolf_howls.ogg) —  — Public domain
 - deve.mp3: [File:Cri du chameau.ogg](https://commons.wikimedia.org/wiki/File:Cri_du_chameau.ogg) — J.P Longre. S. Mercier. M.Harry. P. Louisons. C. Ferry. G. Muys. K. Lens. B. Picard. V. Sandrilli. H. Van Hoeven. L. Rodriguez. B. Couderc — CC BY-SA 3.0
+
+## Wikimedia Commons — araç fotoğrafları
+- v/kamyon.jpg: [File:Стивос, Mercedes-Benz Actros (2).jpg](https://commons.wikimedia.org/wiki/File:%D0%A1%D1%82%D0%B8%D0%B2%D0%BE%D1%81,_Mercedes-Benz_Actros_(2).jpg) — Nikolai Bulykin — CC BY-SA 4.0
+- v/traktor.jpg: [File:Allis-Chalmers tractor 1937.JPG](https://commons.wikimedia.org/wiki/File:Allis-Chalmers_tractor_1937.JPG) — Dominicus Johannes Bergsma — CC BY-SA 3.0
+- v/itfaiye.jpg: [File:Fire engine ZIL-131 2009 G1.jpg](https://commons.wikimedia.org/wiki/File:Fire_engine_ZIL-131_2009_G1.jpg) — George Chernilevsky — Public domain
+- v/kepce.jpg: [File:Caterpillar 330 excavator on a pile of dirt.jpg](https://commons.wikimedia.org/wiki/File:Caterpillar_330_excavator_on_a_pile_of_dirt.jpg) — Matthew T Rader — CC BY-SA 4.0
+- v/otobus.jpg: [File:Mercedes Citaro C2 n°462 Université STRAN.jpg](https://commons.wikimedia.org/wiki/File:Mercedes_Citaro_C2_n%C2%B0462_Universit%C3%A9_STRAN.jpg) — Florian Fèvre — CC BY-SA 4.0
+- v/ambulans.jpg: [File:AMBULANS FIAT DUCATO.jpg](https://commons.wikimedia.org/wiki/File:AMBULANS_FIAT_DUCATO.jpg) — Karol Szadkowski (AMZ Kutno) — CC BY-SA 4.0
+- v/araba.jpg: [File:2020 Volkswagen Golf Style 1.5 Front.jpg](https://commons.wikimedia.org/wiki/File:2020_Volkswagen_Golf_Style_1.5_Front.jpg) — Vauxford — CC BY-SA 4.0
+- v/kirmizi.jpg: [File:VW Golf R Oettinger, Berlin (1X7A3947).jpg](https://commons.wikimedia.org/wiki/File:VW_Golf_R_Oettinger,_Berlin_(1X7A3947).jpg) — Matti Blume — CC BY-SA 4.0
+- v/mavi.jpg: [File:Blue car toy.jpg](https://commons.wikimedia.org/wiki/File:Blue_car_toy.jpg) — Jebulon — CC0
+- v/sari.jpg: [File:Yellow toy car.jpg](https://commons.wikimedia.org/wiki/File:Yellow_toy_car.jpg) — Jebulon — CC0
+- v/yesil.jpg: [File:Green car on Charents street, Tsaghkadzor.jpg](https://commons.wikimedia.org/wiki/File:Green_car_on_Charents_street,_Tsaghkadzor.jpg) — Tadeáš Bednarz — CC BY-SA 4.0
+- v/turuncu.jpg: [File:Aston Martin Vantage Roadster (2017) Auto Zuerich 2021 IMG 0428.jpg](https://commons.wikimedia.org/wiki/File:Aston_Martin_Vantage_Roadster_(2017)_Auto_Zuerich_2021_IMG_0428.jpg) — Alexander Migl — CC BY-SA 4.0
+- v/mor.jpg: [File:Singer 911, Auto 2024, Zurich (PANA0953).jpg](https://commons.wikimedia.org/wiki/File:Singer_911,_Auto_2024,_Zurich_(PANA0953).jpg) — Matti Blume — CC BY-SA 4.0
+- v/balya.jpg: [File:Rectangular straw bale in Germany.jpg](https://commons.wikimedia.org/wiki/File:Rectangular_straw_bale_in_Germany.jpg) — Tobias ToMar Maier — CC BY-SA 3.0

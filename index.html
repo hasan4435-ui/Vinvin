@@ -78,6 +78,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .photo{border-radius:16px;overflow:hidden;background:#ddd}.photo img{display:block;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none;pointer-events:none}
 .ch .veh.photo{width:min(100%,46vh);height:auto;aspect-ratio:1;align-self:center;border:5px solid #fff;box-shadow:0 6px 0 #0002}
 .menu .card .veh.photo{border-radius:12px}
+.ch.sm .veh.photo{width:min(52%,24vh)}
+.it .bl,.load .bl{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;pointer-events:none}
+.wv .veh svg,.board svg{border-radius:14px}
 .kp2{animation:keep 2.4s ease-in-out infinite alternate;transition:transform .35s ease-out}
 .kp2.dive{animation:none}
 @keyframes keep{from{transform:translateX(-45px)}to{transform:translateX(45px)}}
@@ -194,7 +197,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <button id="go">Oyna</button>
   <div class="vbox"><label for="vsel">Ses</label><select id="vsel"></select><button id="vtest">Dinle</button></div>
   <p>Anne-baba notu: telefonun sesini açın. iPhone'da yan taraftaki sessiz düğmesi açıksa sesler duyulmaz.<br><span style="font-size:12px;opacity:.75">Sesler ve fotoğraflar: GCompris (GPL-3.0), BigSoundBank (CC0), OpenTTD OpenSFX, Wikimedia Commons. Ayrıntılar: CREDITS.md</span></p>
-  <small style="opacity:.7;font-weight:600">Sürüm 14</small>
+  <small style="opacity:.7;font-weight:600">Sürüm 15</small>
 </div>
 
 <script>
@@ -342,6 +345,9 @@ function shapes(){
 const FARM=[{k:'inek',n:'inek',t:'İnek möö der.'},{k:'koyun',n:'koyun',t:'Koyun mee der.'},{k:'tavuk',n:'tavuk',t:'Tavuk gıt gıdak der.'},{k:'horoz',n:'horoz',t:'Horoz sabahları öter. Ü ürü üüü!'},{k:'ordek',n:'ördek',t:'Ördek vak vak der.'},{k:'at',n:'at',t:'At kişner. İhihihi!'},{k:'esek',n:'eşek',t:'Eşek anırır. Aaa iii!'},{k:'kopek',n:'köpek',t:'Köpek hav hav der.'},{k:'kedi',n:'kedi',t:'Kedi miyav der.'}];
 const WILD=[{k:'aslan',n:'aslan',t:'Aslan kükrer! Aslan ormanların kralıdır.'},{k:'fil',n:'fil',t:'Fil çok büyüktür. Hortumuyla ses çıkarır.'},{k:'maymun',n:'maymun',t:'Maymun ağaçlara tırmanır, muz yer.'},{k:'deve',n:'deve',t:'Deve çölde yaşar. Sırtında hörgücü vardır.'},{k:'kurt',n:'kurt',t:'Kurt uluur. Auuuu!'}];
 const pic=k=>`<img src="img/${k}.jpg" alt="" draggable="false">`;
+const vp=k=>`<img src="img/v/${k}.jpg" alt="" draggable="false">`;
+const vw=k=>`<svg viewBox="0 0 200 130"><image href="img/v/${k}_w.jpg" width="200" height="130" preserveAspectRatio="xMidYMid slice"/></svg>`;
+const CK={'kırmızı':'kirmizi','mavi':'mavi','sarı':'sari','yeşil':'yesil','turuncu':'turuncu','mor':'mor'};
 let farmQ=false,AG=FARM,againFn=null;
 function sayThen(t,cb){let d=false;const f=()=>{if(d)return;d=true;cb()};try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='tr-TR';if(voice)u.voice=voice;u.rate=.82;u.onend=f;u.onerror=f;speechSynthesis.speak(u)}catch(e){}setTimeout(f,Math.max(2600,t.length*95))}
 function farm(){AG=FARM;animalsMode()}
@@ -472,7 +478,7 @@ function insaat(){let phase=0,k=0,busy=false;
     else{lock=true;built.insertAdjacentHTML('beforeend',`<g class="tree"><rect x="250" y="292" width="30" height="44" rx="12" fill="#2f5fd0"/><rect x="212" y="226" width="26" height="22" fill="#bfe8ff" stroke="#fff" stroke-width="3"/><rect x="292" y="226" width="26" height="22" fill="#bfe8ff" stroke="#fff" stroke-width="3"/></g>`);setTimeout(()=>win(null,'Ev bitti! Harika bir inşaat!'),400)}}}
 
 function puzzle(){
-  const N=pLv<2?2:pLv<5?3:4,v=pick(VEH),col=v.c||pick(COLORS).c,full=V[v.k](col),inn=inner(full),w=200/N;let placed=0;
+  const N=pLv<2?2:pLv<5?3:4,v=pick(VEH),full=vw(v.k),inn=inner(full),w=200/N;let placed=0;
   const order=shuffle([...Array(N).keys()]);
   st.innerHTML=`<div class="pz"><div class="board"><span class="ghost veh">${full}</span>${'<div class="slot"></div>'.repeat(N)}</div>
   <div class="tray">${order.map(i=>`<button class="pc" data-i="${i}" aria-label="parça"><svg viewBox="${(i*w).toFixed(2)} 0 ${w.toFixed(2)} 130" preserveAspectRatio="none">${inn}</svg></button>`).join('')}</div></div>`;
@@ -494,8 +500,8 @@ function waterOn(){if(wsnd)return;const r=playB('su',.8,true);if(r){wsnd=r;retur
 function waterOff(){if(!wsnd)return;const w=wsnd;wsnd=null;w.stop()}
 const GUN=`<path class="hose" fill="none" stroke="#2f7de8" stroke-width="9" stroke-linecap="round"/><g class="gun"><path d="M2 8l-9 34h17l6-34z" fill="#e8392f"/><rect x="-14" y="-15" width="60" height="28" rx="9" fill="#ffc21a"/><rect x="-14" y="-15" width="60" height="7" rx="4" fill="#ffe08a"/><rect x="44" y="-6" width="40" height="10" rx="3" fill="#4a4f57"/><rect x="82" y="-9" width="9" height="16" rx="2" fill="#2b2f36"/></g>`;
 function wash(){
-  const v=pick(VEH.filter(x=>x.col)),col=pick(COLORS.filter(c=>c.n!=='turuncu')).c,M=7,g=gen;let left=M,lastF=0;
-  st.innerHTML=`<div class="wash"><div class="wv"><span class="veh">${V[v.k](col)}</span></div><svg class="jet"><path class="stream" fill="none"/>${GUN}</svg></div>`;
+  const v=pick(VEH.filter(x=>x.col)),M=7,g=gen;let left=M,lastF=0;
+  st.innerHTML=`<div class="wash"><div class="wv"><span class="veh">${vw(v.k)}</span></div><svg class="jet"><path class="stream" fill="none"/>${GUN}</svg></div>`;
   const w=st.querySelector('.wash'),wv=st.querySelector('.wv'),jet=w.querySelector('.jet'),gun=jet.querySelector('.gun'),hose=jet.querySelector('.hose'),stream=jet.querySelector('.stream');
   for(let i=0;i<M;i++){const m=document.createElement('div'),s=14+Math.random()*9;m.className='mud';m.hp=4;m.style.width=s+'%';m.style.left=(4+Math.random()*(88-s))+'%';m.style.top=(14+Math.random()*50)+'%';wv.append(m)}
   setPrompt(`${cap(v.n)} çamur olmuş! Parmağını çamura sür, su sıkalım!`);
@@ -532,9 +538,9 @@ function balloons(){let n=0;const g=gen;
 function menu(){mode='menu';
   const ar=inner(V.araba('#2fb34a')),tr=inner(V.traktor('#ff8a1f'));
   const M=[
-  {k:'explore',n:'Araçlar',v:V.kepce(),bg:'#fff4cc'},
-  {k:'colors',n:'Renkler',v:V.kamyon('#2f7de8'),bg:'#dcecff'},
-  {k:'count',n:'Sayalım',v:V.traktor('#e8392f'),bg:'#ffe1dc'},
+  {k:'explore',n:'Araçlar',v:`<span class="photo veh">${vp('kepce')}</span>`,bg:'#fff4cc'},
+  {k:'colors',n:'Renkler',v:`<span class="photo veh">${vp('kirmizi')}</span>`,bg:'#dcecff'},
+  {k:'count',n:'Sayalım',v:`<span class="photo veh">${vp('balya')}</span>`,bg:'#ffe1dc'},
   {k:'shapes',n:'Şekiller',v:`<svg viewBox="0 0 170 100"><g transform="translate(4 22) scale(.55)">${inner(shp('daire','#e8392f'))}</g><g transform="translate(60 22) scale(.55)">${inner(shp('kare','#2f7de8'))}</g><g transform="translate(116 22) scale(.55)">${inner(shp('ucgen','#ffd21f'))}</g></svg>`,bg:'#fff0d6'},
   {k:'farm',n:'Çiftlik',v:`<span class="photo veh">${pic('inek')}</span>`,bg:'#e2f6d8'},
   {k:'zoo',n:'Vahşi Hayvanlar',v:`<span class="photo veh">${pic('aslan')}</span>`,bg:'#ffe9c7'},
@@ -543,9 +549,9 @@ function menu(){mode='menu';
   {k:'sekilev',n:'Şekil Evi',v:`<svg viewBox="0 0 200 160"><rect x="40" y="70" width="120" height="85" fill="#f2b84b"/><polygon points="25,74 100,18 175,74" fill="#c0392b"/><g transform="translate(70 112) scale(.32) translate(-50 -50)"><g fill="#e8392f">${SH.yildiz}</g></g><g transform="translate(130 112) scale(.3) translate(-50 -50)"><g fill="#2f7de8">${SH.daire}</g></g><g transform="translate(100 56) scale(.26) translate(-50 -50)"><g fill="#ffd21f">${SH.ucgen}</g></g></svg>`,bg:'#ffeccf'},
   {k:'insaat',n:'İnşaat',v:`<svg viewBox="0 0 200 150"><rect x="30" y="10" width="14" height="135" fill="#ffc21a"/><rect x="20" y="8" width="170" height="8" fill="#ffc21a"/><line x1="140" y1="16" x2="140" y2="40" stroke="#1d2b3a" stroke-width="2"/><g transform="translate(140 40) scale(.5)">${BRICK}</g><g transform="translate(140 105) scale(.6)">${BRICK}</g></svg>`,bg:'#ffe7b3'},
   {k:'gol',n:'Gol!',v:`<svg viewBox="0 0 200 130"><rect x="30" y="20" width="140" height="80" fill="none" stroke="#fff" stroke-width="8"/><path d="M30 40h140M30 60h140M30 80h140M60 20v80M90 20v80M120 20v80M150 20v80" stroke="#fff" stroke-width="2" opacity=".6"/><g transform="translate(100 98) scale(1.4)">${BALL}</g></svg>`,bg:'#9ad98a'},
-  {k:'puzzle',n:'Yapboz',v:`<svg viewBox="0 0 214 136"><svg x="0" y="6" width="100" height="130" viewBox="0 0 100 130">${tr}</svg><svg x="112" y="0" width="100" height="130" viewBox="100 0 100 130">${tr}</svg></svg>`,bg:'#ffe1ec'},
-  {k:'wash',n:'Oto Yıkama',v:`<svg viewBox="0 0 200 130">${ar}<circle cx="40" cy="30" r="12" fill="#e6f6ff" stroke="#9fd6ff" stroke-width="2"/><circle cx="62" cy="18" r="8" fill="#e6f6ff" stroke="#9fd6ff" stroke-width="2"/><circle cx="160" cy="24" r="10" fill="#e6f6ff" stroke="#9fd6ff" stroke-width="2"/></svg>`,bg:'#dff4ff'},
-  {k:'size',n:'Büyük Küçük',v:V.otobus(),bg:'#eef7d8'},
+  {k:'puzzle',n:'Yapboz',v:`<span class="photo veh">${vp('traktor')}</span>`,bg:'#ffe1ec'},
+  {k:'wash',n:'Oto Yıkama',v:`<span class="photo veh">${vp('araba')}</span>`,bg:'#dff4ff'},
+  {k:'size',n:'Büyük Küçük',v:`<span class="photo veh">${vp('otobus')}</span>`,bg:'#eef7d8'},
   {k:'balloons',n:'Balonlar',v:`<svg viewBox="0 0 160 100"><g transform="translate(18 0)">${inner(balloon('#e8392f'))}</g><g transform="translate(52 -4)">${inner(balloon('#ffd21f'))}</g><g transform="translate(86 2)">${inner(balloon('#2f7de8'))}</g></svg>`,bg:'#f3e6ff'}];
   st.innerHTML=`<div class="menu">${M.map((m,i)=>`<button class="card" style="--bg:${m.bg}" data-i="${i}"><span class="veh bob" style="animation-delay:-${i*.6}s">${m.v}</span>${m.n}</button>`).join('')}</div>`;
   setPrompt('Ne oynayalım?');
@@ -616,7 +622,7 @@ araba(c){const s=tsk(`<path class="rp" d="M40 430C130 440 60 330 170 320S300 260
     if(i>=M-1){lock=true;on=false;S.beep();win(null,'Eve vardık! Harika sürdün!')}};
   s.onpointerup=s.onpointercancel=()=>{on=false}}};
 function explore(){
-  st.innerHTML=`<div class="grid6">${VEH.map((v,i)=>`<button class="card" data-i="${i}"><span class="veh">${V[v.k](v.c)}</span>${cap(v.n)}</button>`).join('')}</div>`;
+  st.innerHTML=`<div class="grid6">${VEH.map((v,i)=>`<button class="card" data-i="${i}"><span class="veh photo">${vp(v.k)}</span>${cap(v.n)}</button>`).join('')}</div>`;
   setPrompt('Bir araca dokun, görevini yapalım!');
   st.querySelectorAll('.card').forEach(b=>b.onclick=()=>{const v=VEH[b.dataset.i];try{speechSynthesis.cancel()}catch(x){}S[v.s]();
     gen++;mode='task';lock=false;track('gorev-'+v.k,cap(v.n)+' görevi');TASK[v.k](v.c)})}
@@ -624,14 +630,14 @@ function explore(){
 function colors(){
   const n=cLv<3?2:3,pool=shuffle(COLORS.slice(0,cLv<6?4:6)).slice(0,n);
   let t=pick(pool);if(t.n===lastKey)t=pool.find(c=>c!==t);lastKey=t.n;
-  const v=pick(VEH.filter(x=>x.col)),ask=`${cap(t.n)} ${v.acc} bul!`;
-  st.innerHTML=`<div class="choices">${pool.map((c,i)=>`<button class="ch" data-i="${i}" aria-label="${c.n} ${v.n}"><span class="veh bob" style="animation-delay:-${i*.8}s">${V[v.k](c.c)}</span></button>`).join('')}</div>`;
+  const ask=`${cap(t.n)} arabayı bul!`;
+  st.innerHTML=`<div class="choices">${pool.map((c,i)=>`<button class="ch" data-i="${i}" aria-label="${c.n} araba"><span class="veh photo bob" style="animation-delay:-${i*.8}s">${vp(CK[c.n])}</span></button>`).join('')}</div>`;
   setPrompt(ask);
   st.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{if(lock)return;const c=pool[b.dataset.i];
     if(c===t){cLv++;win(b.querySelector('.veh'),`Bu ${t.n}!`)}else{no(b);say(`Bu ${c.n}. ${ask}`)}})}
 
 function count(){
-  const t=1+Math.floor(Math.random()*(nLv<3?3:5)),it=pick(ITEMS);let got=0;
+  const t=1+Math.floor(Math.random()*(nLv<3?3:5)),it={n:'balya',s:'<img class="bl" src="img/v/balya.jpg" alt="" draggable="false">'};let got=0;
   st.innerHTML=`<div class="cnt"><div class="src">${Array.from({length:6},()=>`<button class="it" aria-label="${it.n}">${it.s}</button>`).join('')}</div>
   <div class="rig"><div class="goal">${'<i></i>'.repeat(t)}</div><div class="wagon"><span class="veh bob">${wagon('#e8392f')}</span><div class="load"></div></div></div></div>`;
   setPrompt(`Römorka ${t} ${it.n} koy!`);
@@ -643,7 +649,7 @@ function count(){
 
 function size(){
   const v=pick(VEH),want=pick(['büyük','küçük']),col=v.c||pick(COLORS).c,order=shuffle(['büyük','küçük']),ask=`${cap(want)} ${v.acc} bul!`;
-  st.innerHTML=`<div class="choices">${order.map(s=>`<button class="ch ${s==='küçük'?'sm':''}" data-s="${s}" aria-label="${s} ${v.n}"><span class="veh bob">${V[v.k](col)}</span></button>`).join('')}</div>`;
+  st.innerHTML=`<div class="choices">${order.map(s=>`<button class="ch ${s==='küçük'?'sm':''}" data-s="${s}" aria-label="${s} ${v.n}"><span class="veh photo bob">${vp(v.k)}</span></button>`).join('')}</div>`;
   setPrompt(ask);
   st.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{if(lock)return;const s=b.dataset.s;
     if(s===want)win(b.querySelector('.veh'),`Bu ${want}!`);else{no(b);say(`Bu ${s}. ${ask}`)}})}
