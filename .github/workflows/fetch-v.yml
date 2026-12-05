@@ -1,0 +1,18 @@
+name: fetch-vehicles
+on:
+  push:
+    paths: ['.github/workflows/fetch-v.yml']
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/fetch_v.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vraw
+          git commit -m "Ham araç fotoğrafları"
+          git push
