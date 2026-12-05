@@ -66,7 +66,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 <style>
 .menu,.grid6{height:100%;display:grid;gap:14px;grid-template-columns:1fr 1fr}
-.menu{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:8px}.menu .card{font-size:clamp(14px,3.9vw,24px);border-radius:22px;padding:6px 6px 2px}.grid6{grid-auto-rows:minmax(0,1fr)}
+.menu{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:7px}.menu .card{font-size:clamp(14px,3.9vw,24px);border-radius:22px;padding:6px 6px 2px}.grid6{grid-auto-rows:minmax(0,1fr)}
 .it.big{width:clamp(84px,26vw,130px);border-radius:24px;padding:10px}
 .jump{animation:jump .9s 2}
 @keyframes jump{30%{transform:translateY(-16%) rotate(-5deg)}60%{transform:translateY(0)}80%{transform:translateY(-5%)}}
@@ -84,6 +84,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .net{transform-box:fill-box;transform-origin:50% 0}
 .shake{animation:nets .6s ease-out}
 @keyframes nets{30%{transform:scale(1.05,1.12)}60%{transform:scale(.98,.96)}}
+.paint{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:4px;background:#fff;border-radius:24px;padding:8px 8px 0;box-shadow:0 6px 0 #0002;overflow:hidden}
+.pg{display:block;width:100%;height:100%;touch-action:none}
+.rg{fill:#fff;stroke:#1d2b3a;stroke-width:5;stroke-linejoin:round;transition:fill .25s;cursor:pointer}
+.crayons{display:flex;justify-content:space-between;align-items:flex-end;height:clamp(78px,15vh,130px);overflow:hidden}
+.cr{flex:1;border:0;background:none;padding:0 2px;height:100%;transform:translateY(18px);transition:transform .15s}
+.cr svg{display:block;width:100%;height:100%}
+.cr.on{transform:translateY(0)}
 .tbox{height:100%;position:relative}
 .tsk{display:block;width:100%;height:100%;overflow:visible;touch-action:none;user-select:none;-webkit-user-select:none}
 .tsk .it,.tsk .ps,.tsk .car{cursor:grab}
@@ -144,7 +151,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .wagon{position:relative;width:min(100%,600px);aspect-ratio:330/130}
 .load{position:absolute;left:2%;width:40%;bottom:59%;display:flex;flex-wrap:wrap-reverse;justify-content:center}
 .load span{width:30%;aspect-ratio:1;animation:drop .35s ease-out}.load svg{width:100%;height:100%}
-@media (orientation:landscape){.menu{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}.pz{flex-direction:row;align-items:center}.board{flex:1.4;width:auto}.tray{flex:1}.grid6{grid-template-columns:repeat(4,minmax(0,1fr))}.choices{grid-auto-flow:column;grid-auto-columns:1fr}.cnt{grid-template-rows:none;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);align-items:center}}
+@media (orientation:landscape){.menu{grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}.pz{flex-direction:row;align-items:center}.board{flex:1.4;width:auto}.tray{flex:1}.grid6{grid-template-columns:repeat(4,minmax(0,1fr))}.choices{grid-auto-flow:column;grid-auto-columns:1fr}.cnt{grid-template-rows:none;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);align-items:center}}
 .bob{animation:bob 2.6s ease-in-out infinite}
 .bounce{animation:bnc .6s}
 .wob{animation:wob .5s}
@@ -187,7 +194,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <button id="go">Oyna</button>
   <div class="vbox"><label for="vsel">Ses</label><select id="vsel"></select><button id="vtest">Dinle</button></div>
   <p>Anne-baba notu: telefonun sesini açın. iPhone'da yan taraftaki sessiz düğmesi açıksa sesler duyulmaz.<br><span style="font-size:12px;opacity:.75">Sesler ve fotoğraflar: GCompris (GPL-3.0), BigSoundBank (CC0), OpenTTD OpenSFX, Wikimedia Commons. Ayrıntılar: CREDITS.md</span></p>
-  <small style="opacity:.7;font-weight:600">Sürüm 13</small>
+  <small style="opacity:.7;font-weight:600">Sürüm 14</small>
 </div>
 
 <script>
@@ -310,16 +317,16 @@ function setPrompt(t){pr.textContent=t;cur=t;say(t);clearTimeout(idle);idle=setT
 function no(b){S.oops();b.classList.remove('wob');void b.offsetWidth;b.classList.add('wob')}
 function confetti(){const p=$('#party'),cols=COLORS.map(c=>c.c);let h='';for(let i=0;i<70;i++){const an=Math.random()*Math.PI*2,r=120+Math.random()*180;h+=`<b style="background:${cols[i%6]};--bx:${Math.round(Math.cos(an)*r)}px;--by:${Math.round(Math.sin(an)*r-80)}px;--r:${Math.round(Math.random()*720-360)}deg"></b>`}for(let i=0;i<60;i++)h+=`<i style="left:${Math.random()*100}%;background:${cols[i%6]};animation-delay:${(Math.random()*.4).toFixed(2)}s;--r:${Math.round(Math.random()*720-360)}deg;--x:${Math.round(Math.random()*120-60)}px"></i>`;p.innerHTML=h;clearTimeout(p.t);p.t=setTimeout(()=>p.innerHTML='',2400)}
 function win(el,text,cls='drive'){lock=true;stars++;starN.textContent=stars;try{localStorage.setItem('vinn-stars',stars)}catch(e){}
-  S.yay();S.clap();confetti();setTimeout(()=>say(pick(PRAISE)+' '+text),350);
+  S.yay();S.clap();confetti();setTimeout(()=>say((mode==='farm'||mode==='zoo')?text:pick(PRAISE)+' '+text),350);
   if(el){el.classList.remove('bob');el.classList.add(cls)}
   {const bg=$('#big');bg.querySelector('span').textContent=mode==='gol'?'GOOOL!':pick(['Aferin!','Süpersin!','Harika!','Bravo!']);bg.classList.add('on','mini');setTimeout(()=>bg.classList.remove('on','mini'),1300)}
   setTimeout(confetti,500);
   const g=gen;setTimeout(()=>{if(g!==gen)return;if(stars%5===0){const b=$('#big');b.querySelector('span').textContent='Yaşasın!';b.classList.add('on');S.yay();S.clap();confetti();say('Yaşasın! Çok güzel oynadın!');setTimeout(()=>{b.classList.remove('on');if(g===gen)next()},2600)}else next()},2300)}
-function next(){lock=false;if(mode==='task'){mode='explore';return explore()}({colors,count,size,shapes,farm,puzzle,wash,zoo,gol})[mode]()}
+function next(){lock=false;if(mode==='task'){mode='explore';return explore()}({colors,count,size,shapes,farm,puzzle,wash,zoo,gol,boya,yol,sekilev,insaat})[mode]()}
 
-const GN={explore:'Araçlar',colors:'Renkler',count:'Sayalım',size:'Büyük Küçük',balloons:'Balonlar',shapes:'Şekiller',farm:'Çiftlik',puzzle:'Yapboz',wash:'Oto Yıkama',zoo:'Vahşi Hayvanlar',gol:'Gol'};
+const GN={explore:'Araçlar',colors:'Renkler',count:'Sayalım',size:'Büyük Küçük',balloons:'Balonlar',shapes:'Şekiller',farm:'Çiftlik',puzzle:'Yapboz',wash:'Oto Yıkama',zoo:'Vahşi Hayvanlar',gol:'Gol',boya:'Boyama',yol:'Yol Yap',sekilev:'Şekil Evi',insaat:'İnşaat'};
 const track=(p,t)=>{try{const g=window.goatcounter;if(g&&g.count)g.count({path:p,title:t,event:true})}catch(e){}};
-function go(m){gen++;lock=false;mode=m;waterOff();againFn=null;if(m==='farm'||m==='zoo')farmQ=false;if(GN[m])track('oyun-'+m,GN[m]);({menu,explore,colors,count,size,balloons,shapes,farm,puzzle,wash,zoo,gol})[m]()}
+function go(m){gen++;lock=false;mode=m;waterOff();againFn=null;if(m==='farm'||m==='zoo')farmQ=false;if(GN[m])track('oyun-'+m,GN[m]);({menu,explore,colors,count,size,balloons,shapes,farm,puzzle,wash,zoo,gol,boya,yol,sekilev,insaat})[m]()}
 
 let sLv=0,fLv=0,pLv=0;
 function shapes(){
@@ -342,17 +349,16 @@ function zoo(){AG=WILD;animalsMode()}
 function animalsMode(){if(!farmQ)return animalsExplore();
   const n=fLv<3?2:3,pool=shuffle(AG).slice(0,n);let t=pick(pool);if(t.n===lastKey)t=pool.find(x=>x!==t);lastKey=t.n;
   st.innerHTML=`<div class="choices">${pool.map((a,i)=>`<button class="ch" data-i="${i}" aria-label="${a.n}"><span class="veh photo bob" style="animation-delay:-${i*.8}s">${pic(a.k)}</span></button>`).join('')}</div>`;
-  const ask='Bu ses hangi hayvanın? Dinle ve bul!';pr.textContent=ask;cur=ask;const g=gen;const playT=()=>playA(t.k);againFn=playT;
-  sayThen(ask,()=>{if(g===gen&&!lock)playT()});
+  pr.textContent='Bu ses hangi hayvanın?';cur='';clearTimeout(idle);const g=gen;const playT=()=>playA(t.k);againFn=playT;
+  setTimeout(()=>{if(g===gen&&!lock)playT()},500);
   st.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{if(lock)return;const a=pool[b.dataset.i];
-    if(a===t){fLv++;lock=true;playA(a.k);win(b.querySelector('.veh'),`Evet! Bu ${a.n}!`,'jump')}
-    else{no(b);playA(a.k,()=>{if(g===gen&&!lock)sayThen(`Bu ${a.n}. Tekrar dinle!`,()=>{if(g===gen&&!lock)playT()})})}})}
+    if(a===t){fLv++;lock=true;playA(a.k);win(b.querySelector('.veh'),`${cap(a.n)}!`,'jump')}
+    else{no(b);pr.textContent=cap(a.n);playA(a.k,()=>{if(g===gen&&!lock){pr.textContent='Bu ses hangi hayvanın?';setTimeout(()=>{if(g===gen&&!lock)playT()},400)}})}})}
 function animalsExplore(){againFn=null;const L=AG.length,cols=L>6?3:2,rows=Math.ceil(L/cols);
   st.innerHTML=`<div class="grid6 farmx" style="grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:repeat(${rows},minmax(0,1fr)) auto">${AG.map((a,i)=>`<button class="card" data-i="${i}" style="--bg:#fff8e6"><span class="veh photo">${pic(a.k)}</span>${cap(a.n)}</button>`).join('')}<button class="qbtn">Hadi soru soralım!</button></div>`;
-  setPrompt('Bir hayvana dokun, sesini dinle!');let taps=0;const g=gen;
-  st.querySelectorAll('.card').forEach(b=>b.onclick=()=>{const a=AG[b.dataset.i],e=b.querySelector('.veh');taps++;
-    pr.textContent=cap(a.n);e.classList.remove('jump');void e.offsetWidth;e.classList.add('jump');
-    const q=[{t:a.t}];if(taps===8)q.push({t:'Şimdi soru sorayım mı? Aşağıdaki kırmızı düğmeye bas!'});playA(a.k,()=>{if(g===gen)sayQ(q)})});
+  pr.textContent=AG===FARM?'Çiftlik':'Vahşi Hayvanlar';cur='';clearTimeout(idle);
+  st.querySelectorAll('.card').forEach(b=>b.onclick=()=>{const a=AG[b.dataset.i],e=b.querySelector('.veh');
+    pr.textContent=cap(a.n);e.classList.remove('jump');void e.offsetWidth;e.classList.add('jump');playA(a.k)});
   st.querySelector('.qbtn').onclick=()=>{S.pop();farmQ=true;animalsMode()}}
 const BALL=`<circle r="16" fill="#fff" stroke="#1d2b3a" stroke-width="1.5"/><path d="M0-6.5l6.2 4.5-2.4 7.3h-7.6l-2.4-7.3z" fill="#1d2b3a"/><path d="M0-16v9.5M6.2-2L15-5M3.8 5.3L9 13M-3.8 5.3L-9 13M-6.2-2L-15-5" stroke="#1d2b3a" stroke-width="1.3"/>`;
 const KID=`<rect x="-15" y="38" width="11" height="30" rx="4" fill="#f2c9a0"/><rect x="4" y="38" width="11" height="30" rx="4" fill="#f2c9a0"/><rect x="-16" y="56" width="13" height="14" fill="#ffcd00"/><rect x="3" y="56" width="13" height="14" fill="#c8102e"/><rect x="-18" y="68" width="16" height="7" rx="3" fill="#1d2b3a"/><rect x="2" y="68" width="16" height="7" rx="3" fill="#1d2b3a"/>
@@ -382,6 +388,88 @@ function gol(){againFn=null;const crowd=[...Array(70)].map((_,i)=>`<circle cx="$
   s.onpointerup=e=>{if(busy||!st0)return;const p=spt(s,e),dx=p.x-st0.x,dy=p.y-st0.y;let tx,ty;
     if(Math.hypot(dx,dy)>25&&dy<0){tx=180+dx*2;ty=140+Math.random()*30}else if(p.y<215){tx=p.x;ty=p.y}else{tx=pick([100,140,220,260]);ty=130+Math.random()*40}
     st0=null;shoot(Math.max(84,Math.min(276,tx)),Math.max(112,Math.min(180,ty)))}}
+
+/* ---------- BOYAMA ---------- */
+const PAL=[{n:'kırmızı',c:'#e8392f'},{n:'turuncu',c:'#ff8a1f'},{n:'sarı',c:'#ffd21f'},{n:'yeşil',c:'#2fb34a'},{n:'mavi',c:'#2f7de8'},{n:'mor',c:'#8e4fd6'},{n:'pembe',c:'#ff7aa2'},{n:'kahverengi',c:'#8a5a2b'}];
+const cloudP=(cx,cy)=>`M${cx-48} ${cy+22}a22 22 0 0 1 4-38a27 27 0 0 1 48-12a24 24 0 0 1 42 14a20 20 0 0 1-6 36z`;
+const band=(r)=>`M${180-r} 270A${r} ${r} 0 0 1 ${180+r} 270L${180+r-20} 270A${r-20} ${r-20} 0 0 0 ${180-r+20} 270Z`;
+const PAGES=[
+{n:'gökkuşağı',r:[...[160,140,120,100,80,60].map(band),'M30 60a28 28 0 1 0 56 0a28 28 0 1 0-56 0z',cloudP(40,262),cloudP(300,262)],d:''},
+{n:'kamyon',r:['M30 120h185v120h-185z','M222 160h62q12 0 18 10l28 44v26h-108z','M236 172h42l22 36h-64z','M47 262a28 28 0 1 0 56 0a28 28 0 1 0-56 0z','M147 262a28 28 0 1 0 56 0a28 28 0 1 0-56 0z','M262 262a28 28 0 1 0 56 0a28 28 0 1 0-56 0z','M290 40a26 26 0 1 0 52 0a26 26 0 1 0-52 0z'],d:'<path d="M10 292h340" stroke="#1d2b3a" stroke-width="5"/><circle cx="75" cy="262" r="9" fill="#fff" stroke="#1d2b3a" stroke-width="4"/><circle cx="175" cy="262" r="9" fill="#fff" stroke="#1d2b3a" stroke-width="4"/><circle cx="290" cy="262" r="9" fill="#fff" stroke="#1d2b3a" stroke-width="4"/>'},
+{n:'traktör',r:['M150 180h140q30 0 30 30v40h-170z','M60 70h110v20h-110z','M70 90h90v80h-90z','M60 170h90v70h-90z','M38 250a62 62 0 1 0 124 0a62 62 0 1 0-124 0z','M232 278a38 38 0 1 0 76 0a38 38 0 1 0-76 0z','M262 130h16v50h-16z'],d:'<circle cx="100" cy="250" r="18" fill="#fff" stroke="#1d2b3a" stroke-width="4"/><circle cx="270" cy="278" r="11" fill="#fff" stroke="#1d2b3a" stroke-width="4"/><path d="M10 314h340" stroke="#1d2b3a" stroke-width="5"/>'},
+{n:'ev',r:['M232 60h28v60h-28z','M80 170h200v150h-200z','M55 172l125-100 125 100z','M158 240h44v80h-44z','M98 195h42v40h-42z','M220 195h42v40h-42z','M290 30a24 24 0 1 0 48 0a24 24 0 1 0-48 0z','M18 250a28 32 0 1 0 56 0a28 32 0 1 0-56 0z'],d:'<path d="M42 280v40M10 322h340" stroke="#1d2b3a" stroke-width="5"/>'},
+{n:'araba',r:['M30 250v-40q0-14 14-16l50-8 40-40q8-8 20-8h70q12 0 20 8l40 40h20q18 2 20 22v42z','M142 186l30-30h32v30z','M214 186v-30h20q8 0 12 4l26 26z','M68 252a30 30 0 1 0 60 0a30 30 0 1 0-60 0z','M228 252a30 30 0 1 0 60 0a30 30 0 1 0-60 0z','M40 50a26 26 0 1 0 52 0a26 26 0 1 0-52 0z'],d:'<path d="M10 284h340" stroke="#1d2b3a" stroke-width="5"/><circle cx="98" cy="252" r="10" fill="#fff" stroke="#1d2b3a" stroke-width="4"/><circle cx="258" cy="252" r="10" fill="#fff" stroke="#1d2b3a" stroke-width="4"/>'}];
+let pageI=0;
+const crayon=c=>`<svg viewBox="0 0 40 110"><path d="M6 34L20 4l14 30z" fill="${c}"/><path d="M14 16l6-12 6 12z" fill="${sh(c,-.3)}"/><rect x="4" y="32" width="32" height="78" rx="4" fill="${c}"/><rect x="4" y="44" width="32" height="7" fill="${sh(c,-.25)}"/><rect x="4" y="92" width="32" height="7" fill="${sh(c,-.25)}"/><rect x="9" y="36" width="5" height="60" rx="2" fill="#fff" opacity=".35"/></svg>`;
+function boya(){const P=PAGES[pageI%PAGES.length];pageI++;let col=PAL[0];
+  st.innerHTML=`<div class="paint"><svg class="pg" viewBox="0 0 360 330" preserveAspectRatio="xMidYMid meet">${P.r.map((d,i)=>`<path class="rg" d="${d}"/>`).join('')}${P.d}</svg><div class="crayons">${PAL.map((p,i)=>`<button class="cr${i?'':' on'}" data-i="${i}" aria-label="${p.n}">${crayon(p.c)}</button>`).join('')}</div></div>`;
+  setPrompt(`Bir boya seç, ${P.n} resmine dokunarak boya!`);
+  st.querySelectorAll('.cr').forEach(b=>b.onclick=()=>{st.querySelectorAll('.cr').forEach(x=>x.classList.remove('on'));b.classList.add('on');col=PAL[b.dataset.i];S.pop();say(cap(col.n))});
+  const rs=[...st.querySelectorAll('.rg')];
+  rs.forEach(r=>r.addEventListener('pointerdown',()=>{if(lock)return;r.style.fill=col.c;r.done=1;tone(700+Math.random()*300,.12,'sine',.15,0,1200);
+    if(rs.every(x=>x.done)){lock=true;setTimeout(()=>win(null,'Çok güzel boyadın!'),500)}}))}
+/* ---------- ŞEKİL EVİ ---------- */
+const hole=(k,x,y)=>`<g transform="translate(${x} ${y}) scale(.56) translate(-50 -50)"><g fill="#00000030" stroke="#fff" stroke-width="5" stroke-dasharray="10 7" stroke-linejoin="round">${SH[k]}</g></g>`;
+const shapeG=(k,c)=>`<g transform="scale(.56) translate(-50 -50)"><g fill="${c}" stroke="${sh(c,-.3)}" stroke-width="5" stroke-linejoin="round">${SH[k]}</g></g>`;
+function sekilev(){const n=sLv<3?3:4,set=shuffle(SHP).slice(0,n),HP=shuffle([[112,212],[248,212],[112,292],[248,292]]),cols=shuffle(COLORS);
+  const s=tsk(`<rect x="232" y="88" width="30" height="60" fill="#b5532c"/><rect x="70" y="160" width="220" height="180" fill="#f2b84b"/><rect x="70" y="160" width="220" height="10" fill="#ffd27a"/><polygon points="50,166 180,64 310,166" fill="#c0392b"/><rect x="158" y="262" width="44" height="78" rx="20" fill="#2f5fd0"/><circle cx="192" cy="302" r="4" fill="#ffd21f"/>
+   ${set.map((o,i)=>hole(o.k,HP[i][0],HP[i][1])).join('')}<rect x="-400" y="372" width="1160" height="400" fill="#e2a45b"/><rect x="-400" y="372" width="1160" height="10" fill="#c98b4f"/>${set.map((o,i)=>`<g class="it" data-i="${i}">${shapeG(o.k,cols[i].c)}</g>`).join('')}`);
+  let left=n;setPrompt('Şekilleri evdeki yerlerine koy!');const order=shuffle([...Array(n).keys()]);
+  s.querySelectorAll('.it').forEach((g,j)=>{const i=+g.dataset.i,o=set[i];drag(s,g,60+order.indexOf(i)*(240/(n-1)),430,(x,y)=>{
+    const [hx,hy]=HP[i];if(Math.hypot(x-hx,y-hy)<60){g.done=1;g.style.transition='transform .2s';place(g,hx,hy);S.pop();say(cap(o.n)+'!');left--;if(!left){lock=true;setTimeout(()=>win(null,'Ev tamamlandı!'),500)}return true}
+    if(y<350){S.oops();say(`Bu bir ${o.n}. ${cap(o.n)} şeklinin yerini bul!`)}return false})});sLv++}
+/* ---------- YOL YAP ---------- */
+const MID={L:[0,40],R:[80,40],U:[40,0],D:[40,80]},OPP={L:'R',R:'L',U:'D',D:'U'},ANG={R:0,L:180,D:90,U:-90};
+const TYPES=['LR','DU','DR','DL','RU','LU'];
+const tileT=t=>{const a=MID[t[0]],b=MID[t[1]];return `<rect width="80" height="80" fill="#5b5f66"/><path d="M${a} Q40 40 ${b}" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="12 10"/>`};
+const PATHS=[{c:[[0,0],[1,0],[2,0],[2,1],[2,2],[2,3]],f:[3,3]},{c:[[0,0],[0,1],[1,1],[2,1],[2,2],[2,3]],f:[3,3]},{c:[[3,0],[2,0],[1,0],[1,1],[1,2],[0,2]],f:[0,3]},{c:[[0,3],[1,3],[1,2],[2,2],[2,1],[3,1]],f:[3,0]}];
+const dirOf=(a,b)=>b[0]>a[0]?'R':b[0]<a[0]?'L':b[1]>a[1]?'D':'U';
+let yolI=0;
+function yol(){const P=PATHS[yolI++%PATHS.length],C=P.c,N=C.length,miss=1+Math.floor(Math.random()*(N-2)),ox=20,oy=34,cx=c=>ox+c[0]*80,cy=c=>oy+c[1]*80;
+  const types=C.map((c,i)=>{const d1=i?dirOf(c,C[i-1]):OPP[dirOf(c,C[i+1])],d2=i<N-1?dirOf(c,C[i+1]):OPP[dirOf(c,C[i-1])];return [d1,d2].sort().join('')});
+  const ok=types[miss],opts=shuffle([ok,...shuffle(TYPES.filter(t=>t!==ok)).slice(0,2)]);
+  const free=[];for(let x=0;x<4;x++)for(let y=0;y<4;y++)if(!C.some(c=>c[0]===x&&c[1]===y)&&!(P.f[0]===x&&P.f[1]===y))free.push([x,y]);
+  const cones=shuffle(free).slice(0,2);
+  const s=tsk(`<rect x="-400" y="-400" width="1160" height="1400" fill="#7fd36b"/>${C.map((c,i)=>i===miss?`<rect x="${cx(c)+3}" y="${cy(c)+3}" width="74" height="74" rx="6" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="10 7" class="gap"/>`:`<g transform="translate(${cx(c)} ${cy(c)})">${tileT(types[i])}</g>`).join('')}
+   ${cones.map(c=>`<g transform="translate(${cx(c)+40} ${cy(c)+62})"><path d="M-14 0l10-40h8l10 40z" fill="#ff8a1f"/><path d="M-9-18h18l-2-8h-14z" fill="#fff"/><rect x="-20" y="-4" width="40" height="7" rx="2" fill="#e8392f"/></g>`).join('')}
+   <g class="fire" transform="translate(${cx(P.f)+40} ${cy(P.f)+66})"><g class="fs"><g class="fl"><path d="M0-50c15 20 32 30 20 50-6 11-34 11-40 0-12-20 5-30 20-50z" fill="#ff6a1f"/><path d="M0-28c9 11 17 17 11 28-4 7-18 7-22 0-6-11 2-17 11-28z" fill="#ffd21f"/></g></g></g>
+   <g class="trk"><g transform="translate(-36 -30)">${nest('itfaiye','',0,0,72)}</g></g><path class="stream" fill="none"/>
+   <rect x="-400" y="370" width="1160" height="400" fill="#cdeec0"/>${opts.map((t,i)=>`<g class="it" data-t="${t}"><g transform="translate(-40 -40)">${tileT(t)}</g></g>`).join('')}`);
+  const trk=s.querySelector('.trk'),stream=s.querySelector('.stream'),fs=s.querySelector('.fs');
+  const putT=(i,anim)=>{const c=C[i],d=i<N-1?dirOf(c,C[i+1]):dirOf(C[i-1],c);trk.style.transition=anim?'transform .45s linear':'';trk.style.transform=`translate(${cx(c)+40}px,${cy(c)+40}px) rotate(${ANG[d]}deg)`};putT(0);
+  setPrompt('Yolu tamamla! Doğru yol parçasını boşluğa sürükle.');S.siren();
+  const gx=cx(C[miss])+40,gy=cy(C[miss])+40;
+  s.querySelectorAll('.it').forEach((g,i)=>drag(s,g,70+i*110,425,(x,y)=>{if(Math.hypot(x-gx,y-gy)>65){return false}
+    if(g.dataset.t!==ok){S.oops();say('Bu parça uymuyor. Başka parçayı dene!');return false}
+    g.done=1;g.style.transition='transform .2s';place(g,gx,gy);s.querySelector('.gap').remove();S.pop();lock=true;say('Harika! İtfaiye yola çıkıyor!');
+    let k=0;const go2=()=>{k++;if(k<N){putT(k,true);setTimeout(go2,470)}else{const c=C[N-1],fx=cx(P.f)+40,fy=cy(P.f)+50,tx=cx(c)+40,ty=cy(c)+40;
+      stream.setAttribute('d',`M${tx} ${ty}Q${(tx+fx)/2} ${Math.min(ty,fy)-40} ${fx} ${fy}`);stream.style.opacity=1;waterOn();
+      tw(1400,u=>{fs.style.transform=`scale(${1-u*.95})`}).then(()=>{waterOff();stream.style.opacity=0;fs.parentNode.innerHTML='<circle class="smoke" cx="0" cy="-20" r="16" fill="#c9ced6"/>';win(null,'Yangın söndü! Yolu sen yaptın!')})}};
+    setTimeout(go2,600);return true}))}
+const tw=(d,f)=>new Promise(r=>{const t0=performance.now(),stp=n=>{const u=Math.min(1,(n-t0)/d);f(u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2);if(u<1)requestAnimationFrame(stp);else r()};requestAnimationFrame(stp)});
+/* ---------- İNŞAAT ---------- */
+const BRICK=`<rect x="-65" y="0" width="130" height="40" fill="#c8553d"/><path d="M-65 13h130M-65 27h130M-35 0v13M5 0v13M45 0v13M-55 13v14M-15 13v14M25 13v14M60 13v14M-35 27v13M5 27v13M45 27v13" stroke="#e8a28f" stroke-width="2"/>`;
+const ROOF=`<polygon points="-80,60 0,0 80,60" fill="#8e2c20"/><path d="M-60 45h120M-40 30h80M-20 15h40" stroke="#b5453a" stroke-width="3"/>`;
+function insaat(){let phase=0,k=0,busy=false;
+  const s=tsk(`<g class="crane" style="opacity:0"><rect x="52" y="40" width="26" height="300" fill="#ffc21a"/><path d="${[...Array(10)].map((_,i)=>`M52 ${40+i*30}l26 30M78 ${40+i*30}l-26 30`).join('')}" stroke="#c99400" stroke-width="3"/><rect x="40" y="336" width="50" height="10" fill="#4a4f57"/><rect x="24" y="30" width="320" height="12" fill="#ffc21a"/><rect x="24" y="42" width="34" height="24" fill="#6b7280"/><rect x="78" y="42" width="30" height="26" rx="3" fill="#ffc21a"/><rect x="84" y="46" width="18" height="14" fill="#bfe8ff"/>
+   <g class="tro"><rect x="-12" y="40" width="24" height="10" fill="#4a4f57"/><line class="cab" x1="0" y1="50" x2="0" y2="120" stroke="#1d2b3a" stroke-width="2.5"/></g><g class="hk"><path d="M0 0v8a6 6 0 1 1-6 6" fill="none" stroke="#1d2b3a" stroke-width="3"/><g class="load"></g></g></g>
+   <g class="built"></g><ellipse class="hole" cx="265" cy="350" rx="8" ry="3" fill="#6e4520"/><rect class="slab" x="195" y="332" width="140" height="12" fill="#9aa1ab" style="opacity:0"/>
+   <g class="kp">${nest('kepce','',0,215,170)}</g><circle class="tg" cx="265" cy="352" r="34" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="8 8"/>`);
+  const crane=s.querySelector('.crane'),tro=s.querySelector('.tro'),cab=s.querySelector('.cab'),hk=s.querySelector('.hk'),load=s.querySelector('.load'),built=s.querySelector('.built'),hole=s.querySelector('.hole'),kp=s.querySelector('.kp');
+  let tx=110,hy=110;const draw=()=>{tro.setAttribute('transform',`translate(${tx} 0)`);cab.setAttribute('y2',hy);hk.setAttribute('transform',`translate(${tx} ${hy})`)};
+  const pieces=[{h:BRICK,y:292},{h:BRICK,y:252},{h:BRICK,y:212},{h:ROOF,y:152}];
+  setPrompt('Önce kepçeyle temel kazalım! Beyaz daireye dokun.');
+  s.onpointerdown=async()=>{if(lock||busy)return;
+    if(phase===0){k++;kp.classList.remove('dig');void kp.getBBox();kp.classList.add('dig');if(!playB('kazma',1))tone(90,.25,'sine',.4,0,55);hole.setAttribute('rx',8+k*20);hole.setAttribute('ry',3+k*4);say(cap(NUM[k]));
+      if(k===3){busy=true;s.querySelector('.tg').remove();setTimeout(()=>{hole.remove();s.querySelector('.slab').style.opacity=1;S.pop();slide(kp,-260,0,1.2);S.engine();
+        setTimeout(()=>{crane.style.transition='opacity .6s';crane.style.opacity=1;phase=1;k=0;load.innerHTML=`<g transform="translate(0 20)">${pieces[0].h}</g>`;draw();busy=false;tPrompt('Temel hazır! Şimdi vince dokun, duvarları örelim.',200)},1300)},500)}return}
+    busy=true;const p=pieces[k];
+    await tw(700,u=>{tx=110+u*155;draw()});const ty=p.y-20;await tw(600,u=>{hy=110+u*(ty-110);draw()});
+    load.innerHTML='';built.insertAdjacentHTML('beforeend',`<g transform="translate(265 ${p.y})">${p.h}</g>`);tone(80,.2,'sine',.4,0,50);S.pop();k++;
+    if(k<4)say(cap(NUM[k]));
+    await tw(500,u=>{hy=ty+u*(110-ty);draw()});await tw(600,u=>{tx=265-u*155;draw()});
+    if(k<4){load.innerHTML=`<g transform="translate(0 20)">${pieces[k].h}</g>`;busy=false}
+    else{lock=true;built.insertAdjacentHTML('beforeend',`<g class="tree"><rect x="250" y="292" width="30" height="44" rx="12" fill="#2f5fd0"/><rect x="212" y="226" width="26" height="22" fill="#bfe8ff" stroke="#fff" stroke-width="3"/><rect x="292" y="226" width="26" height="22" fill="#bfe8ff" stroke="#fff" stroke-width="3"/></g>`);setTimeout(()=>win(null,'Ev bitti! Harika bir inşaat!'),400)}}}
 
 function puzzle(){
   const N=pLv<2?2:pLv<5?3:4,v=pick(VEH),col=v.c||pick(COLORS).c,full=V[v.k](col),inn=inner(full),w=200/N;let placed=0;
@@ -450,6 +538,10 @@ function menu(){mode='menu';
   {k:'shapes',n:'Şekiller',v:`<svg viewBox="0 0 170 100"><g transform="translate(4 22) scale(.55)">${inner(shp('daire','#e8392f'))}</g><g transform="translate(60 22) scale(.55)">${inner(shp('kare','#2f7de8'))}</g><g transform="translate(116 22) scale(.55)">${inner(shp('ucgen','#ffd21f'))}</g></svg>`,bg:'#fff0d6'},
   {k:'farm',n:'Çiftlik',v:`<span class="photo veh">${pic('inek')}</span>`,bg:'#e2f6d8'},
   {k:'zoo',n:'Vahşi Hayvanlar',v:`<span class="photo veh">${pic('aslan')}</span>`,bg:'#ffe9c7'},
+  {k:'boya',n:'Boyama',v:`<svg viewBox="0 0 130 110">${[['#e8392f',10],['#ffd21f',48],['#2f7de8',86]].map(([c,x])=>`<g transform="translate(${x} 0)">${inner(crayon(c))}</g>`).join('')}</svg>`,bg:'#fff'},
+  {k:'yol',n:'Yol Yap',v:`<svg viewBox="0 0 170 100"><g transform="translate(5 10)">${tileT('LR')}</g><g transform="translate(85 10)">${tileT('DL')}</g></svg>`,bg:'#cdeec0'},
+  {k:'sekilev',n:'Şekil Evi',v:`<svg viewBox="0 0 200 160"><rect x="40" y="70" width="120" height="85" fill="#f2b84b"/><polygon points="25,74 100,18 175,74" fill="#c0392b"/><g transform="translate(70 112) scale(.32) translate(-50 -50)"><g fill="#e8392f">${SH.yildiz}</g></g><g transform="translate(130 112) scale(.3) translate(-50 -50)"><g fill="#2f7de8">${SH.daire}</g></g><g transform="translate(100 56) scale(.26) translate(-50 -50)"><g fill="#ffd21f">${SH.ucgen}</g></g></svg>`,bg:'#ffeccf'},
+  {k:'insaat',n:'İnşaat',v:`<svg viewBox="0 0 200 150"><rect x="30" y="10" width="14" height="135" fill="#ffc21a"/><rect x="20" y="8" width="170" height="8" fill="#ffc21a"/><line x1="140" y1="16" x2="140" y2="40" stroke="#1d2b3a" stroke-width="2"/><g transform="translate(140 40) scale(.5)">${BRICK}</g><g transform="translate(140 105) scale(.6)">${BRICK}</g></svg>`,bg:'#ffe7b3'},
   {k:'gol',n:'Gol!',v:`<svg viewBox="0 0 200 130"><rect x="30" y="20" width="140" height="80" fill="none" stroke="#fff" stroke-width="8"/><path d="M30 40h140M30 60h140M30 80h140M60 20v80M90 20v80M120 20v80M150 20v80" stroke="#fff" stroke-width="2" opacity=".6"/><g transform="translate(100 98) scale(1.4)">${BALL}</g></svg>`,bg:'#9ad98a'},
   {k:'puzzle',n:'Yapboz',v:`<svg viewBox="0 0 214 136"><svg x="0" y="6" width="100" height="130" viewBox="0 0 100 130">${tr}</svg><svg x="112" y="0" width="100" height="130" viewBox="100 0 100 130">${tr}</svg></svg>`,bg:'#ffe1ec'},
   {k:'wash',n:'Oto Yıkama',v:`<svg viewBox="0 0 200 130">${ar}<circle cx="40" cy="30" r="12" fill="#e6f6ff" stroke="#9fd6ff" stroke-width="2"/><circle cx="62" cy="18" r="8" fill="#e6f6ff" stroke="#9fd6ff" stroke-width="2"/><circle cx="160" cy="24" r="10" fill="#e6f6ff" stroke="#9fd6ff" stroke-width="2"/></svg>`,bg:'#dff4ff'},
