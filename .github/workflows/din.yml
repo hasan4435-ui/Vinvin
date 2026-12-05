@@ -1,0 +1,28 @@
+name: din-media
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  m:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null
+          mkdir -p din/ses tmp
+          curl -sL "https://tanzil.net/pub/download/index.php?quranType=uthmani&outType=txt-2&agree=true" -o tmp/q.txt
+          grep -E '^(1|103|105|108|112|113|114)\|' tmp/q.txt > din/tanzil-secim.txt
+          tail -n 20 tmp/q.txt | grep -v '|' > din/TANZIL-LISANS.txt || true
+          head -c 300 din/tanzil-secim.txt
+          R=Hudhaify_128kbps
+          for s in 1 103 105 108 112 113 114; do
+            n=$(grep -c "^$s|" din/tanzil-secim.txt); S=$(printf %03d $s); : > tmp/list.txt
+            if [ $s -ne 1 ]; then curl -sfL "https://everyayah.com/data/$R/001001.mp3" -o tmp/b.mp3 && echo "file 'b.mp3'" >> tmp/list.txt; fi
+            for a in $(seq 1 $n); do A=$(printf %03d $a); curl -sfL "https://everyayah.com/data/$R/$S$A.mp3" -o tmp/$S$A.mp3 && echo "file '$S$A.mp3'" >> tmp/list.txt; done
+            (cd tmp && ffmpeg -loglevel error -y -f concat -safe 0 -i list.txt -ac 1 -b:a 64k ../din/ses/sure$s.mp3)
+            for a in $(seq 1 $n); do A=$(printf %03d $a); ffmpeg -loglevel error -y -i tmp/$S$A.mp3 -ac 1 -b:a 64k din/ses/a${s}_$a.mp3; done
+            ls -la din/ses/sure$s.mp3
+          done
+          curl -sfL "https://everyayah.com/data/$R/001001.mp3" -o tmp/bb.mp3 && ffmpeg -loglevel error -y -i tmp/bb.mp3 -ac 1 -b:a 64k din/ses/besmele.mp3
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git add din && git commit -m "din: Tanzil metni ve Huzeyfi tilavetleri" && git push
