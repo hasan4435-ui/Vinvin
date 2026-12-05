@@ -1,0 +1,465 @@
+{
+ "snd_horoz_bsb.mp3": {
+  "source": "BigSoundBank s0283",
+  "license": "CC0"
+ },
+ "snd_esek_bsb.mp3": {
+  "source": "BigSoundBank s1550",
+  "license": "CC0"
+ },
+ "img_aslan_0.jpg": {
+  "title": "File:002 The lion king Snyggve in the Serengeti National Park Photo by Giles Laurent.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:002_The_lion_king_Snyggve_in_the_Serengeti_National_Park_Photo_by_Giles_Laurent.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Giles_Laurent\" title=\"User:Giles Laurent\">Giles Laurent</a>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>, from <a rel=\"nofollow\" class=\"external text\" href=\"https://gileslaurent.com\">gileslaurent.com</a>"
+ },
+ "img_aslan_1.jpg": {
+  "title": "File:011 The lion king Tryggve in the Serengeti National Park Photo by Giles Laurent.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:011_The_lion_king_Tryggve_in_the_Serengeti_National_Park_Photo_by_Giles_Laurent.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Giles_Laurent\" title=\"User:Giles Laurent\">Giles Laurent</a>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>, from <a rel=\"nofollow\" class=\"external text\" href=\"https://gileslaurent.com\">gileslaurent.com</a>"
+ },
+ "img_aslan_2.jpg": {
+  "title": "File:Lion (Panthera leo) male 6y.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Lion_(Panthera_leo)_male_6y.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "<bdi><a href=\"https://www.wikidata.org/wiki/Q54800218\" class=\"extiw\" title=\"d:Q54800218\"><span title=\"Scottish wildlife photographer\">Charles J. Sharp</span></a></bdi>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>, from <a rel=\"nofollow\" class=\"external text\" href=\"http://www.sharpphotography.co.uk/\">Sharp Photography, sharpphotography</a>"
+ },
+ "img_aslan_3.jpg": {
+  "title": "File:Lion (Panthera leo) male and cub Etosha.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Lion_(Panthera_leo)_male_and_cub_Etosha.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "<bdi><a href=\"https://www.wikidata.org/wiki/Q54800218\" class=\"extiw\" title=\"d:Q54800218\"><span title=\"Scottish wildlife photographer\">Charles J. Sharp</span></a></bdi>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>, from <a rel=\"nofollow\" class=\"external text\" href=\"https://www.sharpphotography.co.uk/\">Sharp Photography, sharpphotography.co.uk</a>"
+ },
+ "img_aslan_4.jpg": {
+  "title": "File:Lion (Panthera leo) old male Chobe.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Lion_(Panthera_leo)_old_male_Chobe.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "<bdi><a href=\"https://www.wikidata.org/wiki/Q54800218\" class=\"extiw\" title=\"d:Q54800218\"><span title=\"Scottish wildlife photographer\">Charles J. Sharp</span></a></bdi>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>, from <a rel=\"nofollow\" class=\"external text\" href=\"https://www.sharpphotography.co.uk/\">Sharp Photography, sharpphotography.co.uk</a>"
+ },
+ "img_aslan_5.jpg": {
+  "title": "File:Lion male.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Lion_male.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Byrdyak\" title=\"User:Byrdyak\">Byrdyak</a>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "img_horoz_0.jpg": {
+  "title": "File:Gallus gallus domesticus LC0259.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Gallus_gallus_domesticus_LC0259.jpg",
+  "license": "CC BY-SA 3.0 de",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:LC-de\" title=\"User:LC-de\">Jörg Hempel</a>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "img_horoz_1.jpg": {
+  "title": "File:Rooster. Gallus gallus domesticus. Zoological Center of Tel Aviv-Ramat Gan. Israel. 01.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Rooster._Gallus_gallus_domesticus._Zoological_Center_of_Tel_Aviv-Ramat_Gan._Israel._01.jpg",
+  "license": "CC BY-SA 3.0",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Staselnik\" title=\"User:Staselnik\">Staselnik</a>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "img_horoz_2.jpg": {
+  "title": "File:Rooster. Gallus gallus domesticus. Zoological Center of Tel Aviv-Ramat Gan. Israel. 02.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Rooster._Gallus_gallus_domesticus._Zoological_Center_of_Tel_Aviv-Ramat_Gan._Israel._02.jpg",
+  "license": "CC BY-SA 3.0",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Staselnik\" title=\"User:Staselnik\">Staselnik</a>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "img_horoz_3.jpg": {
+  "title": "File:Rooster. Gallus gallus domesticus. Zoological Center of Tel Aviv-Ramat Gan. Israel. 03.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Rooster._Gallus_gallus_domesticus._Zoological_Center_of_Tel_Aviv-Ramat_Gan._Israel._03.jpg",
+  "license": "CC BY-SA 3.0",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Staselnik\" title=\"User:Staselnik\">Staselnik</a>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "img_horoz_4.jpg": {
+  "title": "File:Rooster - Gallus gallus domesticus.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Rooster_-_Gallus_gallus_domesticus.jpg",
+  "license": "CC BY-SA 3.0",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:MrPanyGoff\" title=\"User:MrPanyGoff\">MrPanyGoff</a>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "img_horoz_5.jpg": {
+  "title": "File:Rooster portrait, France.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Rooster_portrait,_France.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Cl%C3%A9ment_Bardot\" title=\"User:Clément Bardot\">Clément Bardot</a>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "img_esek_0.jpg": {
+  "title": "File:Ane (001).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Ane_(001).jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Cocollector\" title=\"User:Cocollector\">Cocollector</a>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "img_esek_1.jpg": {
+  "title": "File:Crâne âne donkey skull musée vétérinaire Maisons alfort 1a.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Cr%C3%A2ne_%C3%A2ne_donkey_skull_mus%C3%A9e_v%C3%A9t%C3%A9rinaire_Maisons_alfort_1a.jpg",
+  "license": "CC0",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Jebulon\" title=\"User:Jebulon\">Jebulon</a>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "img_esek_2.jpg": {
+  "title": "File:Donkey (Equus africanus asinus) at Devín Castle (Bratislava, Slovakia) julesvernex2.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Donkey_(Equus_africanus_asinus)_at_Dev%C3%ADn_Castle_(Bratislava,_Slovakia)_julesvernex2.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Julesvernex2\" title=\"User:Julesvernex2\">Jules Verne Times Two</a>",
+  "credit": "<ul><li>Own work</li>\n<li><a rel=\"nofollow\" class=\"external free\" href=\"http://julesvernex2.com\">http://julesvernex2.com</a></li></ul>"
+ },
+ "img_esek_3.jpg": {
+  "title": "File:Donkey Franio nearby Camaldolese Church.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Donkey_Franio_nearby_Camaldolese_Church.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "<b><a href=\"//commons.wikimedia.org/wiki/User:LoMit\" title=\"User:LoMit\">LoMit</a></b>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "img_esek_4.jpg": {
+  "title": "File:Equus a. asinus, Neuss (DE) -- 2023 -- 0082.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Equus_a._asinus,_Neuss_(DE)_--_2023_--_0082.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "<bdi><a href=\"//commons.wikimedia.org/wiki/User:A._%C3%96ztas\" title=\"User:A. Öztas\">Anil Öztas</a></bdi>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>, <a rel=\"nofollow\" class=\"external text\" href=\"https://anil-oeztas.de\">anil-oeztas.de</a>"
+ },
+ "img_esek_5.jpg": {
+  "title": "File:Equus asinus - Donkey 02.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Equus_asinus_-_Donkey_02.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Zcebeci\" title=\"User:Zcebeci\">Zeynel Cebeci</a>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "img_maymun_0.jpg": {
+  "title": "File:Gibraltar Barbary Macaques BW 2015-10-26 14-07-28.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Gibraltar_Barbary_Macaques_BW_2015-10-26_14-07-28.jpg",
+  "license": "CC BY-SA 3.0",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Berthold_Werner\" title=\"User:Berthold Werner\">Berthold Werner</a>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "img_maymun_1.jpg": {
+  "title": "File:Kopfstudie eines Japanmakaken (Macaca fuscata) im Jigokudani Yaen Kōen, Japan.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Kopfstudie_eines_Japanmakaken_(Macaca_fuscata)_im_Jigokudani_Yaen_K%C5%8Den,_Japan.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "<bdi><a href=\"https://www.wikidata.org/wiki/Q57175365\" class=\"extiw\" title=\"d:Q57175365\"><span title=\"German-American photographer, Wikipedian, and Executive Director of the Wiki Education Foundation\"",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "img_maymun_2.jpg": {
+  "title": "File:Macaca sylvanus feet and hands.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Macaca_sylvanus_feet_and_hands.JPG",
+  "license": "CC BY-SA 3.0",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Grez\" class=\"mw-redirect\" title=\"User:Grez\">Grez</a>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "img_maymun_3.jpg": {
+  "title": "File:Rhesus macaque (Macaca mulatta) Gokarna 3.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Rhesus_macaque_(Macaca_mulatta)_Gokarna_3.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "<bdi><a href=\"https://www.wikidata.org/wiki/Q54800218\" class=\"extiw\" title=\"d:Q54800218\"><span title=\"Scottish wildlife photographer\">Charles J. Sharp</span></a></bdi>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>, from <a rel=\"nofollow\" class=\"external text\" href=\"https://www.sharpphotography.co.uk/\">Sharp Photography, sharpphotography.co.uk</a>"
+ },
+ "img_maymun_4.jpg": {
+  "title": "File:Rhesus macaque (Macaca mulatta mulatta), male, Gokarna.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Rhesus_macaque_(Macaca_mulatta_mulatta),_male,_Gokarna.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "<bdi><a href=\"https://www.wikidata.org/wiki/Q54800218\" class=\"extiw\" title=\"d:Q54800218\"><span title=\"Scottish wildlife photographer\">Charles J. Sharp</span></a></bdi>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>, from <a rel=\"nofollow\" class=\"external text\" href=\"https://www.sharpphotography.co.uk/\">Sharp Photography, sharpphotography.co.uk</a>"
+ },
+ "img_maymun_5.jpg": {
+  "title": "File:Rhesus macaque (Macaca mulatta mulatta) female.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Rhesus_macaque_(Macaca_mulatta_mulatta)_female.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "<bdi><a href=\"https://www.wikidata.org/wiki/Q54800218\" class=\"extiw\" title=\"d:Q54800218\"><span title=\"Scottish wildlife photographer\">Charles J. Sharp</span></a></bdi>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>, from <a rel=\"nofollow\" class=\"external text\" href=\"https://www.sharpphotography.co.uk/\">Sharp Photography, sharpphotography.co.uk</a>"
+ },
+ "img_fil_0.jpg": {
+  "title": "File:African bush elephants (Loxodonta africana) female with six-week-old baby.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:African_bush_elephants_(Loxodonta_africana)_female_with_six-week-old_baby.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "<bdi><a href=\"https://www.wikidata.org/wiki/Q54800218\" class=\"extiw\" title=\"d:Q54800218\"><span title=\"Scottish wildlife photographer\">Charles J. Sharp</span></a></bdi>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>, from <a rel=\"nofollow\" class=\"external text\" href=\"https://www.sharpphotography.co.uk/\">Sharp Photography, sharpphotography.co.uk</a>"
+ },
+ "img_fil_1.jpg": {
+  "title": "File:Desert elephant (Loxodonta africana) spraying sand.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Desert_elephant_(Loxodonta_africana)_spraying_sand.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "<bdi><a href=\"https://www.wikidata.org/wiki/Q54800218\" class=\"extiw\" title=\"d:Q54800218\"><span title=\"Scottish wildlife photographer\">Charles J. Sharp</span></a></bdi>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>, from <a rel=\"nofollow\" class=\"external text\" href=\"https://www.sharpphotography.co.uk/\">Sharp Photography, sharpphotography.co.uk</a>"
+ },
+ "img_fil_2.jpg": {
+  "title": "File:Elefante africano de sabana (Loxodonta africana), parque nacional Kruger, Sudáfrica, 2018-07-25, DD 06.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Elefante_africano_de_sabana_(Loxodonta_africana),_parque_nacional_Kruger,_Sud%C3%A1frica,_2018-07-25,_DD_06.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "<bdi><a href=\"https://www.wikidata.org/wiki/Q28147777\" class=\"extiw\" title=\"d:Q28147777\"><span title=\"Spanish photographer\">Diego Delso</span></a></bdi>",
+  "credit": "<span class=\"int-own-work\">Self-photographed</span> <div style=\"display:table;width:auto;vertical-align:middle;direction:ltr;float:left;line-height:22px;height:24px;font-size:.96em;margin:0px;padding:"
+ },
+ "img_fil_3.jpg": {
+  "title": "File:Elefante africano de sabana (Loxodonta africana), parque nacional de Amboseli, Kenia, 2024-05-22, DD 07.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Elefante_africano_de_sabana_(Loxodonta_africana),_parque_nacional_de_Amboseli,_Kenia,_2024-05-22,_DD_07.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "<bdi><a href=\"https://www.wikidata.org/wiki/Q28147777\" class=\"extiw\" title=\"d:Q28147777\"><span title=\"Spanish photographer\">Diego Delso</span></a></bdi>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "img_fil_4.jpg": {
+  "title": "File:Elefantes africanos de sabana (Loxodonta africana), Elephant Sands, Botsuana, 2018-07-28, DD 114-117 PAN.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Elefantes_africanos_de_sabana_(Loxodonta_africana),_Elephant_Sands,_Botsuana,_2018-07-28,_DD_114-117_PAN.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "<bdi><a href=\"https://www.wikidata.org/wiki/Q28147777\" class=\"extiw\" title=\"d:Q28147777\"><span title=\"Spanish photographer\">Diego Delso</span></a></bdi>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "img_fil_5.jpg": {
+  "title": "File:Elefantes africanos de sabana (Loxodonta africana), parque nacional de Chobe, Botsuana, 2018-07-28, DD 25.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Elefantes_africanos_de_sabana_(Loxodonta_africana),_parque_nacional_de_Chobe,_Botsuana,_2018-07-28,_DD_25.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "<bdi><a href=\"https://www.wikidata.org/wiki/Q28147777\" class=\"extiw\" title=\"d:Q28147777\"><span title=\"Spanish photographer\">Diego Delso</span></a></bdi>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "img_kurt_0.jpg": {
+  "title": "File:Canis lupus Ernstbrunn.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Canis_lupus_Ernstbrunn.jpg",
+  "license": "CC BY-SA 3.0",
+  "artist": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Mariofan13&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Mariofan13 (page does not exist)\">Mariofan13</a>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "img_kurt_1.jpg": {
+  "title": "File:Canis lupus Kopf.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Canis_lupus_Kopf.JPG",
+  "license": "CC BY-SA 3.0",
+  "artist": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Mariofan13&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Mariofan13 (page does not exist)\">Mariofan13</a>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "img_kurt_2.jpg": {
+  "title": "File:Canis lupus lupus in Alpenzoo, Innsbruck.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Canis_lupus_lupus_in_Alpenzoo,_Innsbruck.jpg",
+  "license": "CC0",
+  "artist": "<bdi>Wilfredo Rodríguez (Wilfredor)</bdi>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "img_kurt_3.jpg": {
+  "title": "File:Canis lupus signatus - 01.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Canis_lupus_signatus_-_01.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Kadellar\" title=\"User:Kadellar\">Carlos Delgado</a>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "img_kurt_4.jpg": {
+  "title": "File:Loup gris (Canis lupus ).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Loup_gris_(Canis_lupus_).jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Cl%C3%A9ment_Bardot\" title=\"User:Clément Bardot\">Clément Bardot</a>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "img_kurt_5.jpg": {
+  "title": "File:Scandinavian grey wolf Canis lupus.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Scandinavian_grey_wolf_Canis_lupus.jpg",
+  "license": "CC BY-SA 3.0",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Malene\" title=\"User:Malene\">Malene Thyssen</a>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "img_deve_0.jpg": {
+  "title": "File:Camel and it's rider in Giza.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Camel_and_it%27s_rider_in_Giza.jpg",
+  "license": "CC BY-SA 3.0",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Kallerna\" title=\"User:Kallerna\">kallerna</a>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "img_deve_1.jpg": {
+  "title": "File:Decorated one-humped Camel, Camelus dromedarius, at Puri Sea Beach, Odisha, India.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Decorated_one-humped_Camel,_Camelus_dromedarius,_at_Puri_Sea_Beach,_Odisha,_India.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "<p><a href=\"//commons.wikimedia.org/wiki/User:Joydeep\" title=\"User:Joydeep\">Joydeep Chakraborty</a>\n</p>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "img_deve_2.jpg": {
+  "title": "File:Dromedary and its camel driver.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Dromedary_and_its_camel_driver.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Skander_zarrad\" title=\"User:Skander zarrad\">Skander zarrad</a>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "img_deve_3.jpg": {
+  "title": "File:Dromedary in Thar desert.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Dromedary_in_Thar_desert.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Cl%C3%A9ment_Bardot\" title=\"User:Clément Bardot\">Clément Bardot</a>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "img_deve_4.jpg": {
+  "title": "File:The camel driver and the dromedary.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:The_camel_driver_and_the_dromedary.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Skander_zarrad\" title=\"User:Skander zarrad\">Skander zarrad</a>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "img_deve_5.jpg": {
+  "title": "File:Un groupe de dromadaire dans le desert tunisien.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Un_groupe_de_dromadaire_dans_le_desert_tunisien.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Skander_zarrad\" title=\"User:Skander zarrad\">Skander zarrad</a>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "img_at_0.jpg": {
+  "title": "File:20150429 Schoeningen PrzewalskiPferd DSC05760 PtrQs.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:20150429_Schoeningen_PrzewalskiPferd_DSC05760_PtrQs.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:PtrQs\" title=\"User:PtrQs\">PtrQs</a>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "img_at_1.jpg": {
+  "title": "File:Bromo-Tengger-Semeru-National-Park Indonesia Horses-02.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Bromo-Tengger-Semeru-National-Park_Indonesia_Horses-02.jpg",
+  "license": "CC BY-SA 3.0",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Cccefalon\" title=\"User:Cccefalon\">CEphoto, Uwe Aranas</a>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "img_at_2.jpg": {
+  "title": "File:Equus ferus caballus, Hückeswagen (DE) -- 2022 -- 0057.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Equus_ferus_caballus,_H%C3%BCckeswagen_(DE)_--_2022_--_0057.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "<bdi><a href=\"//commons.wikimedia.org/wiki/User:A._%C3%96ztas\" title=\"User:A. Öztas\">Anil Öztas</a></bdi>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>, <a rel=\"nofollow\" class=\"external text\" href=\"https://anil-oeztas.de\">anil-oeztas.de</a>"
+ },
+ "img_at_3.jpg": {
+  "title": "File:Haflinger Fohlen 01.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Haflinger_Fohlen_01.jpg",
+  "license": "CC BY-SA 2.5",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:B%C3%B6hringer\" title=\"User:Böhringer\">Böhringer Friedrich</a>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "img_at_4.jpg": {
+  "title": "File:Horse December 2014-1.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Horse_December_2014-1.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Alvesgaspar\" title=\"User:Alvesgaspar\">Alvesgaspar</a>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "img_at_5.jpg": {
+  "title": "File:White horse portrait.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:White_horse_portrait.jpg",
+  "license": "CC BY-SA 3.0",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Saffron_Blaze\" title=\"User:Saffron Blaze\">Saffron Blaze</a>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "snd_fil_0.org&utm_campaign=imageinfo&utm_content=original": {
+  "title": "File:Elephant voice - trumpeting.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Elephant_voice_-_trumpeting.ogg",
+  "license": "CC0",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:%E0%AE%A4%E0%AE%95%E0%AE%B5%E0%AE%B2%E0%AF%81%E0%AE%B4%E0%AE%B5%E0%AE%A9%E0%AF%8D\" class=\"mw-redirect\" title=\"User:தகவலுழவன்\">தகவலுழவன்</a>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "snd_kurt_0.org&utm_campaign=imageinfo&utm_content=original": {
+  "title": "File:En-au-wolf in sheep's clothing.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:En-au-wolf_in_sheep%27s_clothing.ogg",
+  "license": "CC BY-SA 4.0",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Commander_Keane\" title=\"User:Commander Keane\">Commander Keane</a>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "snd_kurt_1.org&utm_campaign=imageinfo&utm_content=original": {
+  "title": "File:Man howls like wolf.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Man_howls_like_wolf.ogg",
+  "license": "Public domain",
+  "artist": "stilgar",
+  "credit": "<p><a rel=\"nofollow\" class=\"external free\" href=\"http://www.pdsounds.org/audio/download/609/howl.flac\">http://www.pdsounds.org/audio/download/609/howl.flac</a>\n</p>\n<ul><li>PDSounds description: <a re"
+ },
+ "snd_kurt_2.org&utm_campaign=imageinfo&utm_content=original": {
+  "title": "File:Mean5th Wolf 5th.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Mean5th_Wolf_5th.ogg",
+  "license": "Public domain",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Jeff_Dahl\" title=\"User:Jeff Dahl\">Jeff Dahl</a>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "snd_kurt_3.org&utm_campaign=imageinfo&utm_content=original": {
+  "title": "File:Nl-Hongerige Wolf-article.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Nl-Hongerige_Wolf-article.ogg",
+  "license": "CC BY-SA 3.0",
+  "artist": "<p><b>Speaker:</b> <a href=\"//commons.wikimedia.org/wiki/User:Jcb\" title=\"User:Jcb\">Jcb</a><br>\n</p>\n<b><span class=\"plainlinks\"><a rel=\"nofollow\" class=\"external text\" href=\"https://xtools.wmflabs.or",
+  "credit": "<ul><li>Own recording by the speaker</li>\n<li>Derivative of <a href=\"https://en.wikipedia.org/wiki/nl:Hongerige_Wolf\" class=\"extiw\" title=\"wikipedia:nl:Hongerige Wolf\">Hongerige Wolf</a></li></ul>"
+ },
+ "snd_kurt_4.org&utm_campaign=imageinfo&utm_content=original": {
+  "title": "File:Wolf fifth on C.mid",
+  "page": "https://commons.wikimedia.org/wiki/File:Wolf_fifth_on_C.mid",
+  "license": "Public domain",
+  "artist": "Created by <a href=\"https://en.wikipedia.org/wiki/User:Hyacinth\" class=\"extiw\" title=\"en:User:Hyacinth\">Hyacinth</a> (<a href=\"https://en.wikipedia.org/wiki/User_talk:Hyacinth\" class=\"extiw\" title=\"en",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "snd_kurt_5.org&utm_campaign=imageinfo&utm_content=original": {
+  "title": "File:Wolf howls.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Wolf_howls.ogg",
+  "license": "Public domain",
+  "artist": "",
+  "credit": ""
+ },
+ "snd_deve_0.org&utm_campaign=imageinfo&utm_content=original": {
+  "title": "File:En-au-camel.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:En-au-camel.ogg",
+  "license": "Public domain",
+  "artist": "Tooironic",
+  "credit": "Myself pronuncing the word 'camel'"
+ },
+ "snd_deve_1.org&utm_campaign=imageinfo&utm_content=original": {
+  "title": "File:En-au-camel jockey.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:En-au-camel_jockey.ogg",
+  "license": "CC BY-SA 4.0",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Commander_Keane\" title=\"User:Commander Keane\">Commander Keane</a>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "snd_deve_2.org&utm_campaign=imageinfo&utm_content=original": {
+  "title": "File:IDWIKI-CAMEL.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:IDWIKI-CAMEL.ogg",
+  "license": "CC BY-SA 4.0",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Camelista27\" title=\"User:Camelista27\">Camelista27</a>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "snd_deve_3.org&utm_campaign=imageinfo&utm_content=original": {
+  "title": "File:LL-Q188 (deu)-CamelCaseNick-an.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:LL-Q188_(deu)-CamelCaseNick-an.wav",
+  "license": "CC BY-SA 4.0",
+  "artist": "<ul><li>Speaker: <a href=\"//lingualibre.org/wiki/Q283730\" class=\"extiw\" title=\"lingualibre:Q283730\">CamelCaseNick</a></li>\n<li>Recorder: <a href=\"//commons.wikimedia.org/wiki/User:CamelCaseNick\" title",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span> (<a href=\"//lingualibre.org/wiki/Q283797\" class=\"extiw\" title=\"lingualibre:Q283797\">Lingua Libre</a>)"
+ },
+ "snd_maymun_0.org&utm_campaign=imageinfo&utm_content=original": {
+  "title": "File:Ape (avk).wav",
+  "page": "https://commons.wikimedia.org/wiki/File:Ape_(avk).wav",
+  "license": "CC0",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Kotavusik\" title=\"User:Kotavusik\">Luce VERGNEAUX</a>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "snd_maymun_1.org&utm_campaign=imageinfo&utm_content=original": {
+  "title": "File:Brown woolly monkey alarm call.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:Brown_woolly_monkey_alarm_call.wav",
+  "license": "CC BY-SA 4.0",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Mk170101\" title=\"User:Mk170101\">Kai Medina (Mk170101)</a>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "snd_maymun_2.org&utm_campaign=imageinfo&utm_content=original": {
+  "title": "File:Kevin MacLeod - Monkeys Spinning Monkeys.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Kevin_MacLeod_-_Monkeys_Spinning_Monkeys.ogg",
+  "license": "CC BY 3.0",
+  "artist": "<bdi><a href=\"https://en.wikipedia.org/wiki/en:Kevin_MacLeod\" class=\"extiw\" title=\"w:en:Kevin MacLeod\"><span title=\"American composer and music producer (born 1972)\">Kevin MacLeod</span></a></bdi>",
+  "credit": "<a rel=\"nofollow\" class=\"external text\" href=\"https://freemusicarchive.org/music/Kevin_MacLeod/Best_of_2014_1461/Monkeys_Spinning_Monkeys\">Monkeys Spinning Monkeys by Kevin MacLeod</a>"
+ },
+ "snd_maymun_3.org&utm_campaign=imageinfo&utm_content=original": {
+  "title": "File:Monkey in Antefasy.wav",
+  "page": "https://commons.wikimedia.org/wiki/File:Monkey_in_Antefasy.wav",
+  "license": "CC0",
+  "artist": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Gasybeaugosse2020&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Gasybeaugosse2020 (page does not exist)\">Gasybeaugosse2020</a>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "snd_maymun_4.org&utm_campaign=imageinfo&utm_content=original": {
+  "title": "File:Ms-MY-monyet.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Ms-MY-monyet.ogg",
+  "license": "CC BY-SA 4.0",
+  "artist": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:PeaceSearcher&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:PeaceSearcher (page does not exist)\">PeaceSearcher</a>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ },
+ "snd_maymun_5.org&utm_campaign=imageinfo&utm_content=original": {
+  "title": "File:Nl-ape-appels.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Nl-ape-appels.ogg",
+  "license": "CC BY-SA 3.0",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Marcel_coenders\" title=\"User:Marcel coenders\">Marcel coenders</a>",
+  "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+ }
+}
