@@ -1,0 +1,18 @@
+name: fetch-media
+on:
+  push:
+    paths: ['.github/workflows/fetch-media.yml', 'tools/fetch_media.py']
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/fetch_media.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add media_raw
+          git commit -m "Ham medya (Wikimedia Commons, BigSoundBank)"
+          git push
