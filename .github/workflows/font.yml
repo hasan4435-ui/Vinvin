@@ -1,0 +1,17 @@
+name: font
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  f:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pip install -q fonttools brotli
+          curl -sfL -o din/AmiriQuran.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/amiriquran/AmiriQuran-Regular.ttf
+          curl -sfL -o din/OFL-AmiriQuran.txt https://raw.githubusercontent.com/google/fonts/main/ofl/amiriquran/OFL.txt
+          python -c "from fontTools.ttLib import TTFont;f=TTFont('din/AmiriQuran.ttf');f.flavor='woff2';f.save('din/AmiriQuran.woff2')"
+          rm din/AmiriQuran.ttf; ls -la din
+          git config user.name github-actions; git config user.email actions@github.com
+          git add din && git commit -m "Amiri Quran yazı tipi (OFL)" && git push
