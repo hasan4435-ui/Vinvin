@@ -112,7 +112,7 @@ function next(){L.lock=false;L.i++;if(L.i>=L.qs.length){L.phase='end'}vLesson()}
 function vEnd(){const N=L.qs.length,S=SUBJ[L.s];let extra='';
  if(L.pi!==null){const it=D.plan.items[L.pi];it.done=true;it.score=L.ok;
   if(planDone()&&!D.plan.bonus){D.plan.bonus=true;D.stars+=20;const t=today();if(D.lastDone!==t){D.streak=(D.lastDone&&dayDiff(D.lastDone,t)===1)?D.streak+1:1;D.lastDone=t}extra=`<div class="fb good"><b>Bugünkü özel dersini tamamladın!</b><p>+20 bonus yıldız · Seri: ${D.streak} gün · Resim Atölyesi açıldı!</p></div>`;snd('alkis')}}
- save();hdr();confetti();
+ track(`${S.n} | ${L.t.n} | ${L.ok}/${N} doğru`);if(L.pi!==null&&D.plan.bonus&&D.plan.items.every(i=>i.done)&&!D.plan.tr){D.plan.tr=1;track('GÜNÜN DERSLERİNİ BİTİRDİ | seri '+D.streak+' gün')}save();hdr();confetti();
  const pct=Math.round(L.ok/N*100),msg=pct===100?'Mükemmel! Hepsi doğru!':pct>=75?'Çok iyi gidiyorsun!':pct>=50?'Güzel! Biraz daha pratikle tam olacak.':'Bu konu biraz zorlamış. Hata Defteri\'nden tekrar edelim, öğretmenine de sorabilirsin.';
  M().innerHTML=`<div class="lesson end" style="--c:${S.c}">${TEACH}<h1>${L.ok}/${N} doğru</h1><p class="bubble big">${msg}</p>${extra}
   <div class="acts"><button class="btn ghost" id="again">Bu konuyu tekrar çalış</button><button class="btn" id="home">${planDone()?'Atölyeye git':'Ana sayfaya dön'}</button></div></div>`;
@@ -127,7 +127,7 @@ function vHata(){M().innerHTML=`<h1>Hata Defteri</h1><p class="muted">Yanlış y
 function vOdul(){M().innerHTML=`<h1>Ödüller</h1><div class="wallet"><b>★ ${D.stars}</b><span>yıldızın var</span></div><p class="muted">Her doğru cevap 1 yıldız, günü tamamlamak 20 yıldız, her resim dersi 10 yıldız kazandırır.</p>
  <div class="rewards">${D.rewards.map(r=>{const p=Math.min(100,Math.round(D.stars/r.c*100));return `<div class="rw"><b>${esc(r.n)}</b><span>★ ${r.c}</span><span class="bar"><i style="width:${p}%"></i></span><button class="btn${D.stars>=r.c?'':' ghost'}" data-id="${r.id}" ${D.stars>=r.c?'':'disabled'}>${D.stars>=r.c?'Ödülü iste':(r.c-D.stars)+' yıldız kaldı'}</button></div>`}).join('')}</div>
  ${D.reqs.length?`<h2>İsteklerin</h2><div class="reqs">${D.reqs.slice().reverse().map(q=>`<div class="rq ${q.st}"><b>${esc(q.n)}</b><span>${q.d}</span><em>${{bekliyor:'Veli onayı bekliyor',onay:'Onaylandı!',red:'Bu sefer olmadı (yıldızlar iade edildi)'}[q.st]}</em></div>`).join('')}</div>`:''}`;
- $$('.rw .btn').forEach(b=>b.onclick=()=>{const r=D.rewards.find(x=>x.id==b.dataset.id);if(!r||D.stars<r.c)return;D.stars-=r.c;D.reqs.push({id:Date.now(),n:r.n,c:r.c,d:today(),st:'bekliyor'});save();hdr();confetti();toast('İsteğin gönderildi! Annene veya babana göster.');vOdul()})}
+ $$('.rw .btn').forEach(b=>b.onclick=()=>{const r=D.rewards.find(x=>x.id==b.dataset.id);if(!r||D.stars<r.c)return;D.stars-=r.c;D.reqs.push({id:Date.now(),n:r.n,c:r.c,d:today(),st:'bekliyor'});track('ÖDÜL İSTEDİ | '+r.n);save();hdr();confetti();toast('İsteğin gönderildi! Annene veya babana göster.');vOdul()})}
 
 /* ---------- VELİ PANELİ ---------- */
 let veliOk=false;
@@ -143,7 +143,7 @@ function vVeli(){if(!veliOk){M().innerHTML=`<div class="pin"><h1>Veli Paneli</h1
  <section class="card"><h2>Desteğe ihtiyaç duyduğu konular</h2>${weak.length?weak.map(w=>`<p><b>${SUBJ[w.k].n}</b> · ${esc(w.t.n)}: %${w.p} (${w.n} soru)</p>`).join(''):'<p class="muted">Yeterli veri oluşunca burada görünecek (konu başına en az 3 soru).</p>'}</section>
  <section class="card"><h2>Ödül istekleri</h2>${D.reqs.filter(q=>q.st==='bekliyor').map(q=>`<div class="rq"><b>${esc(q.n)}</b> <span>${q.d}</span> <button class="btn sm" data-a="${q.id}">Onayla</button> <button class="btn sm ghost" data-r="${q.id}">Reddet</button></div>`).join('')||'<p class="muted">Bekleyen istek yok.</p>'}</section>
  <section class="card"><h2>Ödülleri düzenle</h2><div id="rwe">${D.rewards.map(r=>`<div class="rwe"><input value="${esc(r.n)}" data-n="${r.id}"><input type="number" min="10" value="${r.c}" data-c="${r.id}"><button class="btn sm ghost" data-del="${r.id}">Sil</button></div>`).join('')}</div><div class="acts"><button class="btn sm ghost" id="addR">+ Ödül ekle</button><button class="btn sm" id="saveR">Kaydet</button></div></section>
- <section class="card"><h2>Ayarlar</h2><div class="acts"><button class="btn sm ghost" id="unl">Atölyeyi bugün için aç</button><button class="btn sm ghost" id="np">Şifreyi değiştir</button><button class="btn sm ghost" id="fc">Erva'nın fotoğrafını değiştir</button>${FACE?'<button class="btn sm ghost" id="fx">Fotoğrafı kaldır</button>':''}<button class="btn sm ghost" id="out">Panelden çık</button></div><p class="muted">Veriler bu cihazda saklanır. Uygulama telefonun diğer uygulamalarını kısıtlayamaz; ekran süresini iPhone/iPad'de "Ekran Süresi", Android'de "Family Link" ile ayarlayabilirsiniz.</p></section>`;
+ <section class="card"><h2>Ayarlar</h2><div class="acts"><button class="btn sm ghost" id="unl">Atölyeyi bugün için aç</button><button class="btn sm ghost" id="np">Şifreyi değiştir</button><button class="btn sm ghost" id="fc">Erva'nın fotoğrafını değiştir</button>${FACE?'<button class="btn sm ghost" id="fx">Fotoğrafı kaldır</button>':''}<button class="btn sm" id="rep">WhatsApp'la rapor gönder</button><button class="btn sm ghost" id="out">Panelden çık</button></div><p class="muted">Veriler bu cihazda saklanır. Uygulama telefonun diğer uygulamalarını kısıtlayamaz; ekran süresini iPhone/iPad'de "Ekran Süresi", Android'de "Family Link" ile ayarlayabilirsiniz.</p></section>`;
  $$('[data-a]').forEach(b=>b.onclick=()=>{const q=D.reqs.find(x=>x.id==b.dataset.a);q.st='onay';save();toast('Onaylandı');vVeli()});
  $$('[data-r]').forEach(b=>b.onclick=()=>{const q=D.reqs.find(x=>x.id==b.dataset.r);q.st='red';D.stars+=q.c;save();hdr();vVeli()});
  $$('[data-del]').forEach(b=>b.onclick=()=>{D.rewards=D.rewards.filter(r=>r.id!=b.dataset.del);save();vVeli()});
@@ -152,6 +152,7 @@ function vVeli(){if(!veliOk){M().innerHTML=`<div class="pin"><h1>Veli Paneli</h1
  $('#unl').onclick=()=>{D.unlock=today();save();toast('Atölye bugün için açıldı')};
  $('#np').onclick=()=>{modal(`<h2>Yeni şifre</h2><input id="np1" type="password" inputmode="numeric" maxlength="8"><div class="acts"><button class="btn ghost" id="mc">Vazgeç</button><button class="btn" id="ms">Kaydet</button></div>`);$('#mc').onclick=closeModal;$('#ms').onclick=()=>{const v=$('#np1').value.trim();if(v.length<4)return toast('En az 4 hane');D.pin=v;save();closeModal();toast('Şifre değişti')}};
  $('#fc').onclick=pickFace;if($('#fx'))$('#fx').onclick=()=>{FACE=null;try{localStorage.removeItem('erva-face')}catch(e){}vVeli()};
+ $('#rep').onclick=report;
  $('#out').onclick=()=>{veliOk=false;go('home')}}
 
 /* ---------- ATÖLYE ---------- */
@@ -181,7 +182,7 @@ function board(lesson){let color='#1f2a33',size=8,er=false,step=0,guide=true;con
  $$('.sz').forEach(b=>b.onclick=()=>{size=+b.dataset.s;$$('.sz').forEach(x=>x.classList.remove('on'));b.classList.add('on')});
  $('#er').onclick=()=>{er=!er;$('#er').classList.toggle('on',er)};$('#un').onclick=()=>{strokes.pop();paint()};
  $('#cl').onclick=()=>{if(!strokes.length)return;modal(`<h2>Tuvali temizle?</h2><p>Çizdiğin her şey silinecek.</p><div class="acts"><button class="btn ghost" id="mc">Vazgeç</button><button class="btn" id="ms">Temizle</button></div>`);$('#mc').onclick=closeModal;$('#ms').onclick=()=>{strokes.length=0;paint();closeModal()}};
- $('#sv').onclick=()=>{if(!strokes.length)return toast('Önce bir şeyler çiz!');const o=document.createElement('canvas');o.width=800;o.height=600;o.getContext('2d').drawImage(cv,0,0,800,600);GAL.unshift({d:o.toDataURL('image/jpeg',.82),t:today(),n:lesson?lesson.n:'Serbest çizim'});if(GAL.length>24)GAL.length=24;saveGal();
+ $('#sv').onclick=()=>{if(!strokes.length)return toast('Önce bir şeyler çiz!');track('Resim kaydetti | '+(lesson?lesson.n:'Serbest'));const o=document.createElement('canvas');o.width=800;o.height=600;o.getContext('2d').drawImage(cv,0,0,800,600);GAL.unshift({d:o.toDataURL('image/jpeg',.82),t:today(),n:lesson?lesson.n:'Serbest çizim'});if(GAL.length>24)GAL.length=24;saveGal();
   if(lesson&&!D.artDone.includes(lesson.id)){D.artDone.push(lesson.id);D.stars+=10;D.xp+=30;save();hdr();toast('Resmin galeriye kaydedildi! +10 yıldız')}else toast('Resmin galeriye kaydedildi!');confetti()};
  $('#bk').onclick=()=>vAtolye();
  const showStep=()=>{if(!lesson)return;const S=lesson.steps;$('#stn').textContent=step===0?lesson.tip:`Adım ${step}/${S.length}`;$('#stx').textContent=step===0?' Hazırsan "Sonraki"ye bas.':' '+S[step-1][0];
@@ -215,6 +216,15 @@ const BADGES=[{n:'İlk Adım',d:'İlk sorunu çözdün',ok:()=>D.totN>0},{n:'3 G
  {n:'100 Doğru',d:'100 soruyu doğru çözdün',ok:()=>D.totC>=100},{n:'Hata Avcısı',d:'10 hatanı düzelttin',ok:()=>D.fixed>=10},{n:'İlk Eser',d:'İlk resmini kaydettin',ok:()=>GAL.length>0},
  {n:'Genç Ressam',d:'3 resim dersi tamamladın',ok:()=>D.artDone.length>=3},{n:'Usta Ressam',d:'Bütün resim derslerini bitirdin',ok:()=>D.artDone.length>=ART.length},{n:'Matematik Kahramanı',d:'Matematikte 50 doğru',ok:()=>SUBJ.mat.topics.reduce((a,t)=>a+((D.stats[t.id]||{}).c||0),0)>=50}];
 
+const WHO='Erva';
+const track=(p)=>{try{const g=window.goatcounter;if(g&&g.count)g.count({path:WHO+' | '+p,title:WHO,event:true})}catch(e){}};
+function report(){ensureDay();const t=new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'}),d=D.days[today()]||{q:0,c:0};
+ const weak=Object.entries(D.stats).filter(([,s])=>s.n>=3).map(([id,s])=>{const k=Object.keys(SUBJ).find(k=>SUBJ[k].topics.some(x=>x.id===id));return{k,p:Math.round(s.c/s.n*100),t:topicOf(k,id)}}).sort((a,b)=>a.p-b.p).slice(0,3);
+ const L1=[`📚 ${WHO} – ${t}`,'',...D.plan.items.map(it=>`${it.done?'✅':'⬜'} ${SUBJ[it.s].n} (${topicOf(it.s,it.t).n}): ${it.done?it.score+'/'+it.n+' doğru':'yapılmadı'}`),'',`Bugün çözülen soru: ${d.q}, doğru: ${d.c}`,`Seri: ${D.streak} gün · Yıldız: ${D.stars}`];
+ if(weak.length)L1.push('','Zorlandığı konular:',...weak.map(w=>`• ${SUBJ[w.k].n} – ${w.t.n} (%${w.p})`));
+ const rq=D.reqs.filter(q=>q.st==='bekliyor');if(rq.length)L1.push('','Onay bekleyen ödül: '+rq.map(q=>q.n).join(', '));
+ const txt=L1.join('\n');track('Rapor gönderildi');
+ if(navigator.share)navigator.share({text:txt}).catch(()=>{});else location.href='https://wa.me/?text='+encodeURIComponent(txt)}
 /* ---------- başlat ---------- */
 $('#nav').innerHTML=NAV.map(([v,n,i])=>`<button data-v="${v}" class="${v==='home'?'on':''}">${ico(i)}<span>${n}</span></button>`).join('');
 $$('#nav button').forEach(b=>b.onclick=()=>{if(b.dataset.v!=='veli')veliOk=false;go(b.dataset.v)});
