@@ -46,3 +46,6 @@ Kaynak: https://github.com/OpenTTD/OpenSFX
 - v/turuncu.jpg: [File:Aston Martin Vantage Roadster (2017) Auto Zuerich 2021 IMG 0428.jpg](https://commons.wikimedia.org/wiki/File:Aston_Martin_Vantage_Roadster_(2017)_Auto_Zuerich_2021_IMG_0428.jpg) — Alexander Migl — CC BY-SA 4.0
 - v/mor.jpg: [File:Singer 911, Auto 2024, Zurich (PANA0953).jpg](https://commons.wikimedia.org/wiki/File:Singer_911,_Auto_2024,_Zurich_(PANA0953).jpg) — Matti Blume — CC BY-SA 4.0
 - v/balya.jpg: [File:Rectangular straw bale in Germany.jpg](https://commons.wikimedia.org/wiki/File:Rectangular_straw_bale_in_Germany.jpg) — Tobias ToMar Maier — CC BY-SA 3.0
+
+## Dekupe araçlar (img/c)
+img/v klasöründeki araç ve saman balyası fotoğraflarından arka planı kaldırılarak (rembg) hazırlanmıştır; lisansları kaynak fotoğraflarla aynıdır.
