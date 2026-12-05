@@ -1,3 +1,4 @@
+@font-face{font-family:'Amiri Quran Local';src:url(AmiriQuran.woff2) format('woff2');font-display:swap}
 
 .din h1{margin-top:.4em}.dinban{width:100%;height:auto;border-radius:20px;display:block}
 .dprog{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}.dprog span{background:#fff;border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:.9rem}
@@ -17,7 +18,7 @@
 .sucard{background:#fff;border:2px solid #d7c7a5;border-radius:16px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:2px;background-image:linear-gradient(135deg,#fffdf6,#fff6e3)}.sucard b{font-size:1.05rem}.sucard span{font-size:.82rem;color:var(--mut)}.sucard.done{border-color:#4fb36b}
 .ayahs{display:flex;flex-direction:column;gap:10px}.ayah{display:grid;grid-template-columns:34px 1fr;gap:4px 10px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;align-items:center}
 .ayah .no{grid-row:span 3;width:30px;height:30px;border-radius:50%;background:#f3ead6;display:grid;place-items:center;font-weight:900;font-size:.85rem;color:#8a6a1a}
-.ayah .ar{font-family:'Amiri Quran','Scheherazade New','Noto Naskh Arabic',serif;font-size:1.9rem;line-height:2.2;text-align:right}
+.ayah .ar{font-family:'Amiri Quran Local','Amiri Quran','Scheherazade New','Noto Naskh Arabic',serif;font-size:1.9rem;line-height:2.2;text-align:right}
 .ayah .tl{font-weight:800;color:#2b6f77}.ayah .mn{color:var(--mut);font-size:.95rem}.ayah.hl{background:#fff3c4;border-color:#e9c46a}
 .rep{display:flex;align-items:center;gap:6px;font-weight:700;font-size:.9rem}
 .rtext{max-height:40vh;overflow:auto;background:#fbf6ee;border-radius:12px;padding:6px 12px;font-size:1.05rem;line-height:1.6}
