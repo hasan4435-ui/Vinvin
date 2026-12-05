@@ -28,7 +28,7 @@ const TANZIL={"1": ["بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلر
 /* Kur'an Kursu içerikleri — hikâyeler sahih kaynaklara dayanır, yazar tarafından çocuklar için sadeleştirilmiştir.
    Peygamberimiz ve sahabeler resmedilmez; sahneler yalnızca mekân/manzaradır. */
 
-const SAV='ﷺ';
+const SAV='(s.a.v.)';
 /* ---------- KISA SURELER (Arapça: Tanzil, birebir) ---------- */
 const SURELER=[
  {no:1,n:'Fâtiha Suresi',ok:['Bismillâhirrahmânirrahîm.','Elhamdü lillâhi rabbil âlemîn.','Errahmânir rahîm.','Mâliki yevmid dîn.','İyyâke na\'büdü ve iyyâke neste\'în.','İhdinas sırâtal müstakîm.','Sırâtallezîne en\'amte aleyhim, ğayril mağdûbi aleyhim ve led dâllîn.'],
@@ -318,13 +318,13 @@ function dinQuiz(h){const S=dstate(),qs=h.quiz.map(q=>{const ch=shuf([q[1],...q[
 function dinSure(no){const s=SURELER.find(x=>x.no===no),A=TANZIL[no],S=dstate();let rep=false;
  M().innerHTML=`<div class="din sure"><div class="shead"><button class="back" id="bk">‹ Kur'an Kursu</button></div><h1>${s.n}</h1><p class="muted">${esc(s.not)}</p>
  <div class="acts sticky"><button class="btn" id="all">Tamamını dinle</button><button class="btn ghost" id="st">Durdur</button><label class="rep"><input type="checkbox" id="rp"> Ezber modu (her ayet 3 kez)</label></div>
- <div class="ayahs">${A.map((ar,i)=>`<button class="ayah" data-i="${i}"><span class="no">${i+1}</span><span class="ar" dir="rtl" lang="ar">${esc(ar)}</span><span class="tl">${esc(s.ok[i])}</span><span class="mn">${esc(s.an[i])}</span></button>`).join('')}</div>
+ <div class="ayahs">${A.map((ar,i)=>`<button class="ayah" data-i="${i}"><span class="no">${i+1}</span><span class="ar" dir="rtl" lang="ar">${esc(ar)}</span><span class="tl">${esc((i===0&&no!==1?'Bismillâhirrahmânirrahîm. ':'')+s.ok[i])}</span><span class="mn">${esc((i===0&&no!==1?'Rahmân ve Rahîm olan Allah\'ın adıyla. ':'')+s.an[i])}</span></button>`).join('')}</div>
  <div class="acts"><button class="btn${S.ezber[no]?' ghost':''}" id="ez">${S.ezber[no]?'Ezberledin ✓':'Ezberledim!'}</button></div>
  <p class="muted small">Ayete dokunursan sadece o ayeti dinlersin. Arapça metin: Tanzil Projesi. Tilavet: Şeyh Ali el-Huzeyfî.</p></div>`;
  $('#bk').onclick=()=>{stopAll();vDin()};$('#st').onclick=stopAll;$('#rp').onchange=e=>rep=e.target.checked;
  const hl=i=>{$$('.ayah').forEach(x=>x.classList.remove('hl'));const e=$(`.ayah[data-i="${i}"]`);if(e){e.classList.add('hl');e.scrollIntoView({behavior:'smooth',block:'center'})}};
  const playFrom=(i,only)=>{if(i>=A.length){$$('.ayah').forEach(x=>x.classList.remove('hl'));return}let n=rep?3:1;const once=()=>{hl(i);playUrl(`${DBASE}ses/a${no}_${i+1}.mp3`,()=>{if(--n>0)setTimeout(once,600);else if(!only)playFrom(i+1);else $$('.ayah').forEach(x=>x.classList.remove('hl'))})};
-  if(i===0&&no!==1&&!only){playUrl(`${DBASE}ses/besmele.mp3`,once)}else once()};
+  if(i===0&&no!==1&&n>=1){hl(0);playUrl(`${DBASE}ses/besmele.mp3`,once)}else once()};
  $('#all').onclick=()=>playFrom(0,false);$$('.ayah').forEach(b=>b.onclick=()=>playFrom(+b.dataset.i,true));
  $('#ez').onclick=()=>{if(S.ezber[no])return;modal(`<div class="buy"><h2>${s.n}</h2><p>Ezberini annene ya da babana okudun mu? Onlar onaylasın, sen de yıldızını al!</p><div class="acts"><button class="btn ghost" id="mc">Henüz değil</button><button class="btn" id="ms">Okudum, onaylandı!</button></div></div>`);$('#mc').onclick=closeModal;
   $('#ms').onclick=()=>{S.ezber[no]=1;save();award(DIN_AGE==='kucuk'?15:20,s.n+' ezberlendi');closeModal();confetti();snd('alkis');dinSure(no)}}}
