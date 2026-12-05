@@ -79,6 +79,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ch .veh.photo{width:min(100%,46vh);height:auto;aspect-ratio:1;align-self:center;border:5px solid #fff;box-shadow:0 6px 0 #0002}
 .menu .card .veh.photo{border-radius:12px}
 .ch.sm .veh.photo{width:min(52%,24vh)}
+.it .bl2,.load .bl2{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
 .it .bl,.load .bl{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;pointer-events:none}
 .wv .veh svg,.board svg{border-radius:14px}
 .kp2{animation:keep 2.4s ease-in-out infinite alternate;transition:transform .35s ease-out}
@@ -187,6 +188,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .vbox{display:flex;align-items:center;gap:8px;background:#ffffffcc;border-radius:16px;padding:6px 8px 6px 14px;font-weight:600;max-width:100%}
 .vbox select{font:inherit;font-size:16px;height:44px;border-radius:12px;border:2px solid #cfd6df;background:#fff;padding:0 8px;max-width:52vw}
 #vtest{height:44px;border:0;border-radius:12px;background:#2f7de8;color:#fff;font-weight:800;padding:0 14px}
+.facebtn{display:flex;align-items:center;gap:10px;background:#ffffffcc;border-radius:16px;padding:6px 14px;font-weight:800;cursor:pointer;min-height:44px}
+.facebtn span{width:38px;height:38px;border-radius:50%;background:#ffcd00 center/cover;border:3px solid #c8102e;flex:none}
 #start p{margin:0;font-size:15px;line-height:1.35;max-width:36ch;background:#ffffffcc;border-radius:14px;padding:8px 14px}
 </style>
 <div id="party"></div>
@@ -195,9 +198,10 @@ button{font:inherit;color:inherit;cursor:pointer}
   <h1>Vın Vın!</h1>
   <div class="hero"><span class="veh bob" id="heroV"></span></div>
   <button id="go">Oyna</button>
+  <label class="facebtn" id="faceL"><span id="faceP"></span><b id="faceT">Golcüye fotoğraf koy</b><input type="file" accept="image/*" id="facein" hidden></label>
   <div class="vbox"><label for="vsel">Ses</label><select id="vsel"></select><button id="vtest">Dinle</button></div>
   <p>Anne-baba notu: telefonun sesini açın. iPhone'da yan taraftaki sessiz düğmesi açıksa sesler duyulmaz.<br><span style="font-size:12px;opacity:.75">Sesler ve fotoğraflar: GCompris (GPL-3.0), BigSoundBank (CC0), OpenTTD OpenSFX, Wikimedia Commons. Ayrıntılar: CREDITS.md</span></p>
-  <small style="opacity:.7;font-weight:600">Sürüm 15</small>
+  <small style="opacity:.7;font-weight:600">Sürüm 16</small>
 </div>
 
 <script>
@@ -229,7 +233,7 @@ kepce:()=>{const c='#ffc21a';return svg(200,`${shadow(90,84)}<rect x="16" y="92"
 otobus:()=>{const c='#2f7de8';return svg(200,`${shadow(100,94)}<rect x="6" y="20" width="188" height="74" rx="14" fill="${c}"/><rect x="6" y="20" width="188" height="9" rx="6" fill="${sh(c,.35)}"/>${[16,44,72,100,128].map(x=>`<rect x="${x}" y="34" width="22" height="26" rx="3" fill="#bfe8ff"/>`).join('')}<rect x="155" y="34" width="16" height="52" rx="2" fill="#bfe8ff" stroke="#fff" stroke-width="2"/><rect x="175" y="34" width="14" height="30" rx="3" fill="#bfe8ff"/><rect x="6" y="68" width="146" height="6" fill="#fff"/><rect x="184" y="74" width="8" height="7" rx="2" fill="#ffe680"/>${wheel(44,98,15)}${wheel(150,98,15)}`)},
 ambulans:()=>{const c='#f6f8fb',r='#e8392f';return svg(200,`${shadow(100,92)}<rect x="8" y="26" width="120" height="64" rx="6" fill="${c}" stroke="#cfd6df" stroke-width="2"/>${cab(c)}<rect x="8" y="70" width="181" height="8" fill="${r}"/><rect x="61" y="36" width="12" height="30" rx="2" fill="${r}"/><rect x="52" y="45" width="30" height="12" rx="2" fill="${r}"/><rect x="146" y="31" width="18" height="9" rx="3" fill="${r}" class="blink"/><rect x="6" y="88" width="186" height="8" rx="3" fill="#333a44"/>${wheel(40,100,16)}${wheel(160,100,16)}`)}
 };
-const wagon=c=>svg(330,`<ellipse cx="165" cy="122" rx="160" ry="6" fill="#0002"/><rect x="4" y="52" width="134" height="40" rx="4" fill="#8a5a2b"/><rect x="4" y="52" width="134" height="7" rx="3" fill="#b07a40"/><path d="M30 59v33M60 59v33M90 59v33M118 59v33" stroke="#6e4520" stroke-width="2"/><rect x="136" y="82" width="26" height="5" fill="#333a44"/>${wheel(70,100,17)}<g transform="translate(128 0)">${tractorParts(c)}</g>`);
+const wagon=c=>svg(330,`<ellipse cx="165" cy="122" rx="160" ry="6" fill="#0002"/><rect x="4" y="52" width="134" height="40" rx="4" fill="#8a5a2b"/><rect x="4" y="52" width="134" height="7" rx="3" fill="#b07a40"/><path d="M30 59v33M60 59v33M90 59v33M118 59v33" stroke="#6e4520" stroke-width="2"/><rect x="136" y="82" width="26" height="5" fill="#333a44"/>${wheel(70,100,17)}<image href="img/c/traktor.webp" x="142" y="-6" width="146" height="126"/>`);
 const ITEMS=[
 {n:'elma',s:`<svg viewBox="0 0 40 40"><path d="M20 12c-3-4-14-4-14 9 0 8 6 15 10 15 2 0 3-1 4-1s2 1 4 1c4 0 10-7 10-15 0-13-11-13-14-9z" fill="#e8392f"/><path d="M20 12c0-4 1-7 4-9" stroke="#6b3e1f" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M22 7c4-3 9-2 10 1-4 3-8 2-10-1z" fill="#3aa83a"/><ellipse cx="13" cy="20" rx="2.5" ry="4" fill="#fff" opacity=".45"/></svg>`},
 {n:'balya',s:`<svg viewBox="0 0 40 40"><rect x="3" y="9" width="34" height="25" rx="5" fill="#f2c84b"/><rect x="3" y="9" width="34" height="6" rx="3" fill="#ffe48a"/><path d="M12 9v25M28 9v25" stroke="#b5862a" stroke-width="2.5"/><path d="M6 22h4M15 28h6M24 19h6" stroke="#d9a93a" stroke-width="1.6"/></svg>`}];
@@ -367,11 +371,14 @@ function animalsExplore(){againFn=null;const L=AG.length,cols=L>6?3:2,rows=Math.
     pr.textContent=cap(a.n);e.classList.remove('jump');void e.offsetWidth;e.classList.add('jump');playA(a.k)});
   st.querySelector('.qbtn').onclick=()=>{S.pop();farmQ=true;animalsMode()}}
 const BALL=`<circle r="16" fill="#fff" stroke="#1d2b3a" stroke-width="1.5"/><path d="M0-6.5l6.2 4.5-2.4 7.3h-7.6l-2.4-7.3z" fill="#1d2b3a"/><path d="M0-16v9.5M6.2-2L15-5M3.8 5.3L9 13M-3.8 5.3L-9 13M-6.2-2L-15-5" stroke="#1d2b3a" stroke-width="1.3"/>`;
-const KID=`<rect x="-15" y="38" width="11" height="30" rx="4" fill="#f2c9a0"/><rect x="4" y="38" width="11" height="30" rx="4" fill="#f2c9a0"/><rect x="-16" y="56" width="13" height="14" fill="#ffcd00"/><rect x="3" y="56" width="13" height="14" fill="#c8102e"/><rect x="-18" y="68" width="16" height="7" rx="3" fill="#1d2b3a"/><rect x="2" y="68" width="16" height="7" rx="3" fill="#1d2b3a"/>
+const KIDBODY=`<rect x="-15" y="38" width="11" height="30" rx="4" fill="#f2c9a0"/><rect x="4" y="38" width="11" height="30" rx="4" fill="#f2c9a0"/><rect x="-16" y="56" width="13" height="14" fill="#ffcd00"/><rect x="3" y="56" width="13" height="14" fill="#c8102e"/><rect x="-18" y="68" width="16" height="7" rx="3" fill="#1d2b3a"/><rect x="2" y="68" width="16" height="7" rx="3" fill="#1d2b3a"/>
 <path d="M-20 22h40v20h-40z" fill="#c8102e"/><path d="M-20 22h20v20h-20z" fill="#ffcd00"/>
 <path d="M-22-12q0-6 6-6h32q6 0 6 6v36h-44z" fill="#ffcd00"/><path d="M0-18h16q6 0 6 6v36h-22z" fill="#c8102e"/><path d="M-22-12l-10 22 8 4 8-14zM22-12l10 22-8 4-8-14z" fill="#c8102e"/><path d="M-22-12l-10 22 8 4 8-14z" fill="#ffcd00"/>
 <circle cx="-29" cy="13" r="5" fill="#f2c9a0"/><circle cx="29" cy="13" r="5" fill="#f2c9a0"/><text x="0" y="12" text-anchor="middle" font-weight="800" font-size="18" fill="#fff" stroke="#1d2b3a" stroke-width=".6">10</text>
-<rect x="-5" y="-24" width="10" height="8" fill="#f2c9a0"/><circle cx="0" cy="-36" r="15" fill="#f2c9a0"/><path d="M-15-38q0-14 15-14t15 14q-8-7-15-6t-15 6z" fill="#3a2414"/><circle cx="-5" cy="-36" r="2" fill="#1d2b3a"/><circle cx="5" cy="-36" r="2" fill="#1d2b3a"/><path d="M-5-29q5 4 10 0" stroke="#1d2b3a" stroke-width="1.8" fill="none"/>`;
+`;
+let FACE=null;try{FACE=localStorage.getItem('vinvin-face')}catch(e){}
+const kid=()=>KIDBODY+(FACE?`<rect x="-5" y="-24" width="10" height="8" fill="#f2c9a0"/><clipPath id="fc"><circle cx="0" cy="-40" r="20"/></clipPath><image href="${FACE}" x="-20" y="-60" width="40" height="40" clip-path="url(#fc)" preserveAspectRatio="xMidYMid slice"/><circle cx="0" cy="-40" r="20" fill="none" stroke="#fff" stroke-width="2.5"/>`:KIDHEAD);
+const KIDHEAD=`<rect x="-5" y="-24" width="10" height="8" fill="#f2c9a0"/><circle cx="0" cy="-36" r="15" fill="#f2c9a0"/><path d="M-15-38q0-14 15-14t15 14q-8-7-15-6t-15 6z" fill="#3a2414"/><circle cx="-5" cy="-36" r="2" fill="#1d2b3a"/><circle cx="5" cy="-36" r="2" fill="#1d2b3a"/><path d="M-5-29q5 4 10 0" stroke="#1d2b3a" stroke-width="1.8" fill="none"/>`;
 const KEEPER=`<rect x="-12" y="28" width="10" height="26" rx="4" fill="#1d2b3a"/><rect x="2" y="28" width="10" height="26" rx="4" fill="#1d2b3a"/><path d="M-18-10q0-6 6-6h24q6 0 6 6v40h-36z" fill="#2fb34a"/><path d="M-18-8l-16-14 6-6 14 10zM18-8l16-14-6-6-14 10z" fill="#2fb34a"/><circle cx="-33" cy="-26" r="7" fill="#ff8a1f"/><circle cx="33" cy="-26" r="7" fill="#ff8a1f"/><circle cx="0" cy="-30" r="13" fill="#e0b48a"/><path d="M-13-32q0-12 13-12t13 12q-7-6-13-5t-13 5z" fill="#1d2b3a"/><circle cx="-4" cy="-30" r="1.8" fill="#1d2b3a"/><circle cx="4" cy="-30" r="1.8" fill="#1d2b3a"/>`;
 function gol(){againFn=null;const crowd=[...Array(70)].map((_,i)=>`<circle cx="${-30+(i%35)*12+(Math.floor(i/35)%2)*6}" cy="${18+Math.floor(i/35)*18}" r="6" fill="${pick(['#ffcd00','#c8102e','#ffcd00','#c8102e','#ffffff','#2f7de8'])}"/>`).join('');
   const s=tsk(`<rect x="-400" y="-400" width="1160" height="1400" fill="#3fa535"/>${[...Array(9)].map((_,i)=>`<rect x="-400" y="${70+i*64}" width="1160" height="32" fill="#4cb541"/>`).join('')}
@@ -379,11 +386,11 @@ function gol(){againFn=null;const crowd=[...Array(70)].map((_,i)=>`<circle cx="$
   <path d="M20 196h320M90 196v70h180v-70M140 196v28h80v-28" fill="none" stroke="#fff" stroke-width="3" opacity=".85"/><circle cx="180" cy="300" r="3" fill="#fff"/>
   <g class="net"><rect x="60" y="94" width="240" height="102" fill="#fff" opacity=".12"/><path d="${[...Array(13)].map((_,i)=>`M${60+i*20} 94v102`).join('')}${[...Array(6)].map((_,i)=>`M60 ${94+i*20}h240`).join('')}" stroke="#fff" stroke-width="1.2" opacity=".7"/></g>
   <rect x="54" y="86" width="9" height="112" fill="#fff"/><rect x="297" y="86" width="9" height="112" fill="#fff"/><rect x="54" y="86" width="252" height="9" fill="#fff"/>
-  <g class="kpw"><g class="kp2">${KEEPER}</g></g><g class="kid">${KID}</g><g class="ball">${BALL}</g>`);
-  const ball=s.querySelector('.ball'),kp=s.querySelector('.kp2'),kpw=s.querySelector('.kpw'),kid=s.querySelector('.kid'),net=s.querySelector('.net');
-  place(ball,180,405);place(kpw,180,160);place(kid,128,395);
+  <g class="kpw"><g class="kp2">${KEEPER}</g></g><g class="kid">${kid()}</g><g class="ball">${BALL}</g>`);
+  const ball=s.querySelector('.ball'),kp=s.querySelector('.kp2'),kpw=s.querySelector('.kpw'),kidG=s.querySelector('.kid'),net=s.querySelector('.net');
+  place(ball,180,405);place(kpw,180,160);place(kidG,128,395);
   tPrompt('Kaleye şut çek! Topa dokun ve kaleye doğru kaydır.',300);let st0=null,busy=false;
-  const shoot=(tx,ty)=>{busy=true;lock=true;kid.style.transition='transform .2s';place(kid,150,385);tone(110,.12,'sine',.6,0,55);
+  const shoot=(tx,ty)=>{busy=true;lock=true;kidG.style.transition='transform .2s';place(kidG,150,385);tone(110,.12,'sine',.6,0,55);
     const dir=tx<180?1:-1;kp.classList.add('dive');kp.style.transform=`translate(${dir*75}px,18px) rotate(${dir*70}deg)`;
     const t0=performance.now(),D=600,x0=180,y0=405,cx=(x0+tx)/2,cy=Math.min(y0,ty)-90;
     const step=now=>{const u=Math.min(1,(now-t0)/D),a=1-u;const x=a*a*x0+2*a*u*cx+u*u*tx,y=a*a*y0+2*a*u*cy+u*u*ty;
@@ -557,9 +564,10 @@ function menu(){mode='menu';
   setPrompt('Ne oynayalım?');
   st.querySelectorAll('.card').forEach(b=>b.onclick=()=>{S.pop();go(M[b.dataset.i].k)})}
 
-const nest=(k,c,x,y,w)=>`<svg x="${x}" y="${y}" width="${w}" height="${(w*.65).toFixed(1)}" viewBox="0 0 200 130">${inner(V[k](c))}</svg>`;
+const CUT={kamyon:.743,traktor:.86,itfaiye:.564,kepce:.614,otobus:.705,ambulans:.548,araba:.464};
+const nest=(k,c,x,y,w)=>{if(CUT[k]){const gy=y+w*.58,h=w*CUT[k];return `<image href="img/c/${k}.webp" x="${x}" y="${(gy-h).toFixed(1)}" width="${w}" height="${h.toFixed(1)}"/>`}return `<svg x="${x}" y="${y}" width="${w}" height="${(w*.65).toFixed(1)}" viewBox="0 0 200 130">${inner(V[k](c))}</svg>`};
 const BOX=`<rect x="-22" y="-20" width="44" height="40" rx="3" fill="#c98b4f"/><rect x="-22" y="-20" width="44" height="8" fill="#ddb07a"/><rect x="-4" y="-20" width="8" height="40" fill="#e9d3a8"/>`;
-const BALE=`<rect x="-22" y="-16" width="44" height="32" rx="6" fill="#f2c84b"/><rect x="-22" y="-16" width="44" height="7" rx="3" fill="#ffe48a"/><path d="M-10-16v32M10-16v32" stroke="#b5862a" stroke-width="2.5"/>`;
+const BALE=`<image href="img/c/balya.webp" x="-25" y="-17" width="50" height="32"/>`;
 const PERSON=(c,band)=>`<circle cx="0" cy="-30" r="11" fill="#f2c9a0"/><path d="M-11-33q0-10 11-10t11 10q-6-5-11-4t-11 4z" fill="#5a3a1e"/>${band?'<rect x="-11.5" y="-37" width="23" height="5" rx="2" fill="#fff" stroke="#e8392f" stroke-width="1"/>':''}<circle cx="-4" cy="-30" r="1.6" fill="#1d2b3a"/><circle cx="4" cy="-30" r="1.6" fill="#1d2b3a"/><path d="M-4-24q4 3 8 0" stroke="#1d2b3a" stroke-width="1.5" fill="none"/><path d="M-14 12v-22q0-10 14-10t14 10v22z" fill="${c}"/><rect x="-11" y="12" width="9" height="16" rx="3" fill="#3a3f47"/><rect x="2" y="12" width="9" height="16" rx="3" fill="#3a3f47"/>`;
 function tsk(html){st.innerHTML=`<div class="tbox"><svg class="tsk" viewBox="0 0 360 480" preserveAspectRatio="xMidYMid meet"><rect x="-400" y="-400" width="1160" height="740" fill="#bfe6ff"/><rect x="-400" y="340" width="1160" height="600" fill="#4fae32"/><rect x="-400" y="336" width="1160" height="8" fill="#6fcf4a"/>${html}</svg></div>`;return st.querySelector('.tsk')}
 const spt=(s,e)=>{const p=s.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(s.getScreenCTM().inverse())};
@@ -637,7 +645,7 @@ function colors(){
     if(c===t){cLv++;win(b.querySelector('.veh'),`Bu ${t.n}!`)}else{no(b);say(`Bu ${c.n}. ${ask}`)}})}
 
 function count(){
-  const t=1+Math.floor(Math.random()*(nLv<3?3:5)),it={n:'balya',s:'<img class="bl" src="img/v/balya.jpg" alt="" draggable="false">'};let got=0;
+  const t=1+Math.floor(Math.random()*(nLv<3?3:5)),it={n:'balya',s:'<img class="bl2" src="img/c/balya.webp" alt="" draggable="false">'};let got=0;
   st.innerHTML=`<div class="cnt"><div class="src">${Array.from({length:6},()=>`<button class="it" aria-label="${it.n}">${it.s}</button>`).join('')}</div>
   <div class="rig"><div class="goal">${'<i></i>'.repeat(t)}</div><div class="wagon"><span class="veh bob">${wagon('#e8392f')}</span><div class="load"></div></div></div></div>`;
   setPrompt(`Römorka ${t} ${it.n} koy!`);
@@ -654,7 +662,11 @@ function size(){
   st.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{if(lock)return;const s=b.dataset.s;
     if(s===want)win(b.querySelector('.veh'),`Bu ${want}!`);else{no(b);say(`Bu ${s}. ${ask}`)}})}
 
-$('#heroV').innerHTML=V.araba('#e8392f');
+{const fi=$('#facein'),fp=$('#faceP'),ft=$('#faceT');const show=()=>{if(FACE){fp.style.backgroundImage=`url(${FACE})`;ft.textContent='Golcünün fotoğrafını değiştir'}};show();
+  fi.onchange=()=>{const f=fi.files&&fi.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const W=im.naturalWidth,H=im.naturalHeight,sz=Math.min(W,H)*.6,cx=W/2,cy=H*.38;
+    const c=document.createElement('canvas');c.width=c.height=200;c.getContext('2d').drawImage(im,Math.max(0,Math.min(W-sz,cx-sz/2)),Math.max(0,Math.min(H-sz,cy-sz/2)),sz,sz,0,0,200,200);
+    FACE=c.toDataURL('image/jpeg',.85);try{localStorage.setItem('vinvin-face',FACE)}catch(e){}URL.revokeObjectURL(u);show()};im.src=u}}
+$('#heroV').innerHTML='<img src="img/c/araba.webp" alt="" style="width:100%;height:100%;object-fit:contain">';
 $('#go').onclick=()=>{A();unlockAudio();track((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone?'acilis-ana-ekran':'acilis-tarayici','Oyuna başlandı');S.engine();$('#start').style.display='none';go('menu')};
 $('#home').onclick=()=>{S.pop();go('menu')};
 $('#again').onclick=()=>{if(againFn)againFn();else say(cur)};
