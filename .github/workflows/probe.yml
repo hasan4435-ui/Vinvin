@@ -5,8 +5,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          for u in "https://qurancomplex.gov.sa/en/category/kfgqpc-quran-audio/" "https://qurancomplex.gov.sa/en/category/kfgqpc-quran-audio/page/2/"; do
-            echo "=== $u"; curl -sL "$u" -o p.html; wc -c p.html
-            grep -oE 'href="[^"]+"' p.html | grep -iE 'quran-audio|\?p=|/kfgqpc|\.zip|\.mp3|download|huth|hudh' | sort -u | head -60
-            grep -oE '<h[23][^>]*>[^<]{3,120}' p.html | head -30
-          done
+          curl -sL "https://qurancomplex.gov.sa/en/category/kfgqpc-quran-audio/" -o p.html
+          grep -oE '(src|href)="[^"]+\.js[^"]*"' p.html | head -20
+          grep -oE 'https?://[a-zA-Z0-9./_-]*(api|wp-json|cdn|media|files|audio)[a-zA-Z0-9./_?=&-]*' p.html | sort -u | head -40
+          echo ---WPJSON; curl -sL "https://qurancomplex.gov.sa/wp-json/wp/v2/posts?categories_slug=kfgqpc-quran-audio&per_page=5" | head -c 1500; echo
+          curl -sL "https://qurancomplex.gov.sa/wp-json/wp/v2/categories?search=audio" | head -c 1500; echo
+          curl -sL "https://qurancomplex.gov.sa/wp-json/wp/v2/search?search=Huthify" | head -c 1500
