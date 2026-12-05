@@ -177,8 +177,8 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="hero"><span class="veh bob" id="heroV"></span></div>
   <button id="go">Oyna</button>
   <div class="vbox"><label for="vsel">Ses</label><select id="vsel"></select><button id="vtest">Dinle</button></div>
-  <p>Anne-baba notu: telefonun sesini açın. iPhone'da yan taraftaki sessiz düğmesi açıksa sesler duyulmaz.<br><span style="font-size:12px;opacity:.75">Hayvan sesleri: GCompris (KDE), GPL-3.0 lisansı.</span></p>
-  <small style="opacity:.7;font-weight:600">Sürüm 10</small>
+  <p>Anne-baba notu: telefonun sesini açın. iPhone'da yan taraftaki sessiz düğmesi açıksa sesler duyulmaz.<br><span style="font-size:12px;opacity:.75">Sesler: GCompris (GPL-3.0), BigSoundBank (CC0), OpenTTD OpenSFX (CC BY 3.0).</span></p>
+  <small style="opacity:.7;font-weight:600">Sürüm 12</small>
 </div>
 
 <script>
@@ -220,16 +220,17 @@ let ac,voice=null;
 const A=()=>{try{if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(C)ac=new C()}if(ac&&ac.state==='suspended')ac.resume()}catch(e){}return ac};
 function tone(f,d,type='sine',v=.2,t0=0,f2){const a=A();if(!a)return;const t=a.currentTime+t0,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}
 const S={
-horn(){[0,.42].forEach(t0=>{syn({type:'sawtooth',f:[[0,415]],d:.32,v:.11,lp:2600,t0});syn({type:'sawtooth',f:[[0,523]],d:.32,v:.09,lp:2600,t0})})},
+truck(){if(playB('kamyonkorna',1))return;S.horn()},
+horn(){if(playB('korna',1))return;[0,.42].forEach(t0=>{syn({type:'sawtooth',f:[[0,415]],d:.32,v:.11,lp:2600,t0});syn({type:'sawtooth',f:[[0,523]],d:.32,v:.09,lp:2600,t0})})},
 engine(){if(playB('motor',.9))return;const a=A();if(!a)return;const t=a.currentTime,o=a.createOscillator(),l=a.createBiquadFilter(),g=a.createGain();o.type='sawtooth';o.frequency.setValueAtTime(42,t);o.frequency.linearRampToValueAtTime(95,t+.6);o.frequency.linearRampToValueAtTime(65,t+1.2);l.type='lowpass';l.frequency.value=480;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.4,t+.1);g.gain.exponentialRampToValueAtTime(.001,t+1.3);o.connect(l);l.connect(g);g.connect(a.destination);o.start(t);o.stop(t+1.4)},
-siren(){syn({type:'sawtooth',f:[[0,620],[.8,1300],[1.6,620],[2.4,1300]],d:2.6,v:.07,lp:3200,at:.1});syn({type:'sine',f:[[0,620],[.8,1300],[1.6,620],[2.4,1300]],d:2.6,v:.12,at:.1})},
-nee(){for(let i=0;i<6;i++)syn({type:'square',f:[[0,i%2?660:960]],d:.44,v:.06,lp:2400,at:.01,t0:i*.45})},
+siren(){if(playB('itfaiye',.9))return;syn({type:'sawtooth',f:[[0,620],[.8,1300],[1.6,620],[2.4,1300]],d:2.6,v:.07,lp:3200,at:.1});syn({type:'sine',f:[[0,620],[.8,1300],[1.6,620],[2.4,1300]],d:2.6,v:.12,at:.1})},
+nee(){if(playB('ambulans',.9))return;for(let i=0;i<6;i++)syn({type:'square',f:[[0,i%2?660:960]],d:.44,v:.06,lp:2400,at:.01,t0:i*.45})},
 pop(){tone(520,.15,'sine',.22,0,1040)},
 yay(){if(playB('basari',.8))return;[523,659,784,1047].forEach((f,i)=>tone(f,.28,'triangle',.15,i*.11))},
 oops(){tone(300,.3,'triangle',.12,0,200)},
 clap(){if(playB('alkis',1))return;const a=A();if(!a)return;const len=Math.floor(a.sampleRate*.03),buf=a.createBuffer(1,len,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2);const t0=a.currentTime;for(let k=0;k<46;k++){const t=t0+Math.random()*1.7*Math.pow(Math.random(),.6),s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=buf;f.type='bandpass';f.frequency.value=1100+Math.random()*1600;f.Q.value=1.2;g.gain.value=(.12+Math.random()*.2)*(1-(t-t0)/2.2);s.connect(f);f.connect(g);g.connect(a.destination);s.start(t)}},
-beep(){tone(660,.15,'square',.07);tone(660,.2,'square',.07,.22)},
-boom(){const a=A();if(!a)return;const len=Math.floor(a.sampleRate*.18),buf=a.createBuffer(1,len,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=buf;f.type='highpass';f.frequency.value=900;g.gain.value=.5;s.connect(f);f.connect(g);g.connect(a.destination);s.start()}};
+beep(){if(playB('korna',1))return;tone(660,.15,'square',.07);tone(660,.2,'square',.07,.22)},
+boom(){if(playB('balon',1))return;const a=A();if(!a)return;const len=Math.floor(a.sampleRate*.18),buf=a.createBuffer(1,len,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=buf;f.type='highpass';f.frequency.value=900;g.gain.value=.5;s.connect(f);f.connect(g);g.connect(a.destination);s.start()}};
 function syn(o){const a=A();if(!a)return;const t=a.currentTime+(o.t0||0),os=a.createOscillator(),g=a.createGain();let last=os;os.type=o.type||'sawtooth';
   o.f.forEach(([tt,fr],i)=>i?os.frequency.linearRampToValueAtTime(fr,t+tt):os.frequency.setValueAtTime(fr,t));
   if(o.lp){const f=a.createBiquadFilter();f.type=o.bp?'bandpass':'lowpass';f.frequency.value=o.lp;if(o.q)f.Q.value=o.q;last.connect(f);last=f}
@@ -239,7 +240,9 @@ function syn(o){const a=A();if(!a)return;const t=a.currentTime+(o.t0||0),os=a.cr
 const AV={inek:{t:'Mööööö!',p:.5,r:.55},koyun:{t:'Meeeee!',p:1.5,r:.6},tavuk:{t:'Gıt gıt gıdaaak!',p:1.7,r:1.05},kopek:{t:'Hav hav!',p:.85,r:1},kedi:{t:'Miyaaav!',p:1.8,r:.75},ordek:{t:'Vak vak vak!',p:1.4,r:1.1}};
 const ASND={};
 function playA(k,then){let done=false;const fin=()=>{if(done)return;done=true;if(then)then()};
-  try{try{speechSynthesis.cancel()}catch(z){}const a=ASND[k]||(ASND[k]=new Audio('sounds/'+k+'.mp3'));a.currentTime=0;a.onended=fin;const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{sayQ([AV[k]]);setTimeout(fin,1500)});setTimeout(fin,4500)}catch(e){fin()}}
+  try{try{speechSynthesis.cancel()}catch(z){}let a=AUD[k];if(!a){a=AUD[k]=new Audio('sounds/'+k+'.mp3');a.preload='auto'}
+    a._keep=true;a.muted=false;a.pause();a.currentTime=0;a.loop=false;a.onended=fin;const p=a.play();if(p&&p.catch)p.catch(()=>setTimeout(fin,200));
+    setTimeout(fin,(a.duration&&isFinite(a.duration)?a.duration*1000+400:3500))}catch(e){fin()}}
 function sayQ(list){try{speechSynthesis.cancel();list.forEach(o=>{const u=new SpeechSynthesisUtterance(o.t);u.lang='tr-TR';if(voice)u.voice=voice;u.rate=o.r||.82;u.pitch=o.p||1;speechSynthesis.speak(u)})}catch(e){}}
 const balloon=c=>`<svg viewBox="0 0 60 100"><path d="M30 4C14 4 4 17 4 32c0 17 13 31 26 34 13-3 26-17 26-34C56 17 46 4 30 4z" fill="${c}"/><path d="M26 66h8l-4 6z" fill="${sh(c,-.25)}"/><path d="M30 72q-6 7 0 14t0 13" stroke="#6b7280" stroke-width="1.5" fill="none"/><ellipse cx="19" cy="22" rx="5" ry="10" fill="#fff" opacity=".45" transform="rotate(25 19 22)"/></svg>`;
 const eye=(x,y,r=4.5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#1d2b3a"/><circle cx="${x+r*.35}" cy="${y-r*.35}" r="${r*.38}" fill="#fff"/>`;
@@ -263,10 +266,11 @@ const vsel=$('#vsel');
 function fillSel(){vsel.innerHTML='';if(!tv.length){const o=document.createElement('option');o.textContent='Varsayılan ses';vsel.append(o);return}
   tv.forEach((v,i)=>{const o=document.createElement('option');o.value=i;o.textContent=v.name.replace(/\s*\(.*\)$/,'');if(v===voice)o.selected=true;vsel.append(o)})}
 const GOOD=/natural|neural|enhanced|premium|geliştirilmiş|online|network/i;
-const SN=['alkis','motor','su','kazma','basari'],AUD={};let silent=null;
+const SN=['alkis','motor','su','kazma','basari','korna','kamyonkorna','ambulans','itfaiye','balon','inek','koyun','tavuk','kopek','kedi','ordek'],AUD={};let silent=null;
+SN.forEach(n=>{try{const a=new Audio('sounds/'+n+'.mp3');a.preload='auto';try{a.load()}catch(e){}AUD[n]=a}catch(e){}});
 function unlockAudio(){try{if(!silent){silent=new Audio('sounds/sessiz.mp3');silent.loop=true;silent.volume=.01;silent.play().catch(()=>{});
     document.addEventListener('visibilitychange',()=>{try{document.hidden?silent.pause():silent.play().catch(()=>{})}catch(e){}})}
-  SN.forEach(n=>{if(AUD[n])return;const a=new Audio('sounds/'+n+'.mp3');a.preload='auto';AUD[n]=a;a.muted=true;const p=a.play();
+  SN.forEach(n=>{const a=AUD[n];if(!a||a._unl)return;a._unl=1;a.muted=true;const p=a.play();
     if(p&&p.then)p.then(()=>{if(!a._keep){a.pause();a.currentTime=0}a.muted=false}).catch(()=>{a.muted=false});else a.muted=false})}catch(e){}}
 function playB(n,vol=1,loop=false){const a=AUD[n];if(!a||a.error)return null;try{a._keep=true;a.muted=false;a.pause();a.currentTime=0;a.loop=loop;a.volume=vol;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){return null}
   return{stop(){try{a.pause();a.currentTime=0;a.loop=false}catch(e){}}}}
@@ -285,11 +289,11 @@ const PRAISE=['Aferin sana!','Süpersin!','Harika!','Bravo!','Çok güzel!'];
 const NUM=['sıfır','bir','iki','üç','dört','beş'];
 const COLORS=[{n:'kırmızı',c:'#e8392f'},{n:'mavi',c:'#2f7de8'},{n:'sarı',c:'#ffd21f'},{n:'yeşil',c:'#2fb34a'},{n:'turuncu',c:'#ff8a1f'},{n:'mor',c:'#8e4fd6'}];
 const VEH=[
-{k:'kamyon',n:'kamyon',acc:'kamyonu',c:'#ff8a1f',col:1,s:'horn',d:700,t:'Kamyon! Kamyon ağır yükleri taşır.'},
+{k:'kamyon',n:'kamyon',acc:'kamyonu',c:'#ff8a1f',col:1,s:'truck',d:700,t:'Kamyon! Kamyon ağır yükleri taşır.'},
 {k:'traktor',n:'traktör',acc:'traktörü',c:'#e8392f',col:1,s:'engine',d:1000,t:'Traktör! Traktör tarlada çalışır.'},
 {k:'itfaiye',n:'itfaiye',acc:'itfaiyeyi',s:'siren',d:1500,t:'İtfaiye! İtfaiye yangını söndürür.'},
 {k:'kepce',n:'kepçe',acc:'kepçeyi',s:'engine',d:1000,t:'Kepçe! Kepçe toprağı kazar.'},
-{k:'otobus',n:'otobüs',acc:'otobüsü',s:'horn',d:700,t:'Otobüs! Otobüs insanları taşır.'},
+{k:'otobus',n:'otobüs',acc:'otobüsü',s:'truck',d:700,t:'Otobüs! Otobüs insanları taşır.'},
 {k:'ambulans',n:'ambulans',acc:'ambulansı',s:'nee',d:1500,t:'Ambulans! Ambulans hastaları hastaneye götürür.'},
 {k:'araba',n:'araba',acc:'arabayı',c:'#e8392f',col:1,s:'beep',d:600,t:'Araba! Araba bizi gezmeye götürür.'}];
 
@@ -430,7 +434,7 @@ kamyon(c){const s=tsk(`<g class="mv">${nest('kamyon',c,140,230,210)}</g><text cl
   const mv=s.querySelector('.mv'),ct=s.querySelector('.tct');let n=0;place(mv,0,0);tPrompt('Kutuları kamyona yükle!',700);
   s.querySelectorAll('.it').forEach((g,i)=>drag(s,g,45+i*62,415+(i%2)*14,(x,y)=>{if(x<130||x>300||y<220||y>350)return false;
     g.done=1;slide(g,215,290,.4,.2);g.style.opacity=0;n++;ct.textContent=n;S.pop();say(cap(NUM[n]));
-    if(n===3){lock=true;setTimeout(()=>{S.horn();slide(mv,520,0);slide(ct,520,215);win(null,'Kamyon kutuları taşıyor!')},700)}return true}))},
+    if(n===3){lock=true;setTimeout(()=>{S.truck();slide(mv,520,0);slide(ct,520,215);win(null,'Kamyon kutuları taşıyor!')},700)}return true}))},
 traktor(c){const s=tsk(`<g class="mv"><svg x="10" y="206" width="340" height="134" viewBox="0 0 330 130">${inner(wagon(c))}</svg></g>${[0,1,2].map(()=>'<g class="it">'+BALE+'</g>').join('')}`);
   const mv=s.querySelector('.mv');let n=0;place(mv,0,0);tPrompt('Balyaları römorka yükle!',900);
   s.querySelectorAll('.it').forEach((g,i)=>drag(s,g,60+i*85,420+(i%2)*14,(x,y)=>{if(x<-10||x>190||y<190||y>330)return false;
@@ -459,7 +463,7 @@ otobus(){const N=2+Math.floor(Math.random()*3),cols=shuffle(['#e8392f','#2fb34a'
   const s=tsk(`<rect x="22" y="250" width="6" height="90" fill="#6b7280"/><circle cx="25" cy="248" r="16" fill="#2f7de8"/><text x="25" y="254" text-anchor="middle" font-weight="800" font-size="16" fill="#fff">D</text><g class="mv">${nest('otobus','',120,215,230)}</g>${cols.slice(0,N).map((c,i)=>`<g class="ps" data-i="${i}">${PERSON(c)}</g>`).join('')}`);
   const mv=s.querySelector('.mv');let n=0;place(mv,0,0);tPrompt(`${N} yolcu bekliyor. Yolculara dokun, otobüse binsinler!`,700);
   s.querySelectorAll('.ps').forEach((g,i)=>{place(g,45+i*48,425);g.onpointerdown=()=>{if(lock||g.done)return;g.done=1;slide(g,300,330,.7,.6);setTimeout(()=>g.style.opacity=0,500);n++;S.pop();say(cap(NUM[n]));
-    if(n===N){lock=true;setTimeout(()=>{S.horn();slide(mv,560,0,2);win(null,`${cap(NUM[N])} yolcu bindi! Otobüs gidiyor.`)},900)}}})},
+    if(n===N){lock=true;setTimeout(()=>{S.truck();slide(mv,560,0,2);win(null,`${cap(NUM[N])} yolcu bindi! Otobüs gidiyor.`)},900)}}})},
 ambulans(){const s=tsk(`<g class="mv">${nest('ambulans','',150,210,200)}</g><g class="it">${PERSON('#2f7de8',1)}</g>`);
   const mv=s.querySelector('.mv'),p=s.querySelector('.it');place(mv,0,0);tPrompt('Hasta çocuğu ambulansa taşı!',600);
   drag(s,p,60,420,(x,y)=>{if(x<140||x>360||y<200||y>360)return false;p.done=1;slide(p,190,300,.4,.4);p.style.opacity=0;lock=true;
