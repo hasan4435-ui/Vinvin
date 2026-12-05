@@ -252,9 +252,23 @@ function vVeli(){if(!veliOk){M().innerHTML=`<div class="pin"><h1>Veli Paneli</h1
  $('#out').onclick=()=>{veliOk=false;go('home')}}
 
 /* ---------- fotoğraf (sadece cihazda) ---------- */
-function pickFace(){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
- const w=im.naturalWidth,h=im.naturalHeight,sd=Math.min(w,h)*(w>h*1.15?.7:.85),cy=h>w*1.15?h*.38:h*.55,sx=(w-sd)/2,sy=Math.max(0,Math.min(h-sd,cy-sd/2)),c=document.createElement('canvas');c.width=c.height=240;
- c.getContext('2d').drawImage(im,sx,sy,sd,sd,0,0,240,240);FACE=c.toDataURL('image/jpeg',.85);try{localStorage.setItem('asel-face',FACE)}catch(e){}D.look.face=true;save();go(view==='veli'?'veli':'home');toast('Fotoğraf eklendi!')};im.src=r.result};r.readAsDataURL(f)};i.click()}
+function pickFace(){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>cropFace(r.result,d=>{FACE=d;try{localStorage.setItem('asel-face',FACE)}catch(e){}D.look.face=true;save();go(view==='veli'?'veli':'home');toast('Fotoğraf eklendi!')});r.readAsDataURL(f)};i.click()}
+/* yüz ayarlama: sürükle + yakınlaştır (fotoğraf sadece bu cihazda kalır) */
+function cropFace(src,done){const im=new Image();im.onload=()=>{const w=im.naturalWidth,h=im.naturalHeight,V=280;
+ let z=1.6,base=V/Math.min(w,h),cx=w/2,cy=h*(h>w*1.15?.44:.5);
+ modal(`<h2>Yüzü daireye yerleştir</h2><p class="muted">Parmağınla kaydır, alttaki çubukla büyüt.</p><div class="crop" id="crp" style="width:${V}px;height:${V}px"><canvas id="ccv" width="${V*2}" height="${V*2}"></canvas><div class="ring2"></div></div><input type="range" id="cz" min="1" max="5" step="0.05" value="${z}"><div class="acts"><button class="btn ghost" id="mc">Vazgeç</button><button class="btn" id="ms">Tamam</button></div>`);
+ const cv=$('#ccv'),cx2=cv.getContext('2d');
+ const clamp=()=>{const half=V/2/(base*z);cx=Math.min(w-half,Math.max(half,cx));cy=Math.min(h-half,Math.max(half,cy))};
+ const draw=()=>{clamp();const s=base*z*2,half=V/(base*z)/2;cx2.fillStyle='#fff';cx2.fillRect(0,0,V*2,V*2);cx2.drawImage(im,cx-half,cy-half,half*2,half*2,0,0,V*2,V*2)};draw();
+ const pts=new Map();let last=null,pd=0;
+ cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);last=[e.clientX,e.clientY];if(pts.size===2){const [a,b]=[...pts.values()];pd=Math.hypot(a[0]-b[0],a[1]-b[1])}};
+ cv.onpointermove=e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd){z=Math.min(5,Math.max(1,z*d/pd));$('#cz').value=z}pd=d;draw();return}
+  const r=cv.getBoundingClientRect(),k=V/r.width;cx-=(e.clientX-last[0])*k/(base*z);cy-=(e.clientY-last[1])*k/(base*z);last=[e.clientX,e.clientY];draw()};
+ cv.onpointerup=cv.onpointercancel=e=>{pts.delete(e.pointerId);pd=0;const r=[...pts.values()][0];if(r)last=r};
+ $('#cz').oninput=e=>{z=+e.target.value;draw()};$('#mc').onclick=closeModal;
+ $('#ms').onclick=()=>{const o=document.createElement('canvas');o.width=o.height=240;const half=V/(base*z)/2;o.getContext('2d').drawImage(im,cx-half,cy-half,half*2,half*2,0,0,240,240);closeModal();done(o.toDataURL('image/jpeg',.85))}};im.src=src}
+
 
 /* ---------- başlat ---------- */
 $('#nav').innerHTML=NAV.map(([v,n,i])=>`<button data-v="${v}" class="${v==='home'?'on':''}">${ico(i)}<span>${n}</span></button>`).join('');
