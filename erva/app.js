@@ -8,7 +8,7 @@ const KEY='erva-akademi-v1',GKEY='erva-galeri-v1';
 const DEF={xp:0,stars:0,streak:0,lastDone:null,plan:null,stats:{},mist:[],days:{},totC:0,totN:0,fixed:0,
  rewards:[{id:1,n:'Dışarıda yemek',c:150},{id:2,n:'Gezmeye gitmek',c:250},{id:3,n:'Hediye',c:400}],reqs:[],pin:'1234',artDone:[],unlock:null};
 let D;try{D=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){D=Object.assign({},DEF)}
-let FACE=null;try{FACE=localStorage.getItem('erva-face')}catch(e){}
+let FACE='erva.jpg';try{const f=localStorage.getItem('erva-face');if(f)FACE=f==='none'?null:f}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
 let GAL=[];try{GAL=JSON.parse(localStorage.getItem(GKEY)||'[]')}catch(e){}
 const saveGal=()=>{try{localStorage.setItem(GKEY,JSON.stringify(GAL))}catch(e){toast('Galeri dolu, eski bir resmi sil.')}};
@@ -151,7 +151,7 @@ function vVeli(){if(!veliOk){M().innerHTML=`<div class="pin"><h1>Veli Paneli</h1
  $('#saveR').onclick=()=>{D.rewards.forEach(r=>{const n=$(`[data-n="${r.id}"]`),c=$(`[data-c="${r.id}"]`);if(n)r.n=n.value.trim()||r.n;if(c)r.c=Math.max(10,parseInt(c.value)||r.c)});save();toast('Ödüller kaydedildi')};
  $('#unl').onclick=()=>{D.unlock=today();save();toast('Atölye bugün için açıldı')};
  $('#np').onclick=()=>{modal(`<h2>Yeni şifre</h2><input id="np1" type="password" inputmode="numeric" maxlength="8"><div class="acts"><button class="btn ghost" id="mc">Vazgeç</button><button class="btn" id="ms">Kaydet</button></div>`);$('#mc').onclick=closeModal;$('#ms').onclick=()=>{const v=$('#np1').value.trim();if(v.length<4)return toast('En az 4 hane');D.pin=v;save();closeModal();toast('Şifre değişti')}};
- $('#fc').onclick=pickFace;if($('#fx'))$('#fx').onclick=()=>{FACE=null;try{localStorage.removeItem('erva-face')}catch(e){}vVeli()};
+ $('#fc').onclick=pickFace;if($('#fx'))$('#fx').onclick=()=>{FACE=null;try{localStorage.setItem('erva-face','none')}catch(e){}vVeli()};
  $('#rep').onclick=report;
  $('#out').onclick=()=>{veliOk=false;go('home')}}
 
