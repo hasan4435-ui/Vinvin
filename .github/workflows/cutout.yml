@@ -1,0 +1,32 @@
+name: cutout
+on:
+  push:
+    paths: ['.github/workflows/cutout.yml']
+permissions:
+  contents: write
+jobs:
+  cut:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install "rembg[cpu,cli]" pillow
+      - run: |
+          mkdir -p cut_out
+          for f in cut_src/*.jpg; do n=$(basename "$f" .jpg); rembg i -m isnet-general-use "$f" "cut_out/$n.png" || rembg i "$f" "cut_out/$n.png"; done
+          python3 - <<'PY'
+          from PIL import Image
+          import glob
+          for p in glob.glob('cut_out/*.png'):
+              im=Image.open(p).convert('RGBA'); bb=im.getchannel('A').point(lambda a:255 if a>20 else 0).getbbox()
+              if bb: im=im.crop(bb)
+              im.thumbnail((600,600)); im.save(p, optimize=True)
+          PY
+          ls -la cut_out
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cut_out
+          git commit -m "Dekupe araçlar"
+          git push
