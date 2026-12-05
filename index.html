@@ -201,7 +201,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <label class="facebtn" id="faceL"><span id="faceP"></span><b id="faceT">Golcüye fotoğraf koy</b><input type="file" accept="image/*" id="facein" hidden></label>
   <div class="vbox"><label for="vsel">Ses</label><select id="vsel"></select><button id="vtest">Dinle</button></div>
   <p>Anne-baba notu: telefonun sesini açın. iPhone'da yan taraftaki sessiz düğmesi açıksa sesler duyulmaz.<br><span style="font-size:12px;opacity:.75">Sesler ve fotoğraflar: GCompris (GPL-3.0), BigSoundBank (CC0), OpenTTD OpenSFX, Wikimedia Commons. Ayrıntılar: CREDITS.md</span></p>
-  <small style="opacity:.7;font-weight:600">Sürüm 16</small>
+  <small style="opacity:.7;font-weight:600">Sürüm 17</small>
 </div>
 
 <script>
@@ -534,12 +534,19 @@ function balloons(){let n=0;const g=gen;
       b.className='bal';b.setAttribute('aria-label',c.n+' balon');b.style.left=(3+Math.random()*74)+'%';b.style.setProperty('--d',(6+Math.random()*3).toFixed(1)+'s');
       b.innerHTML=`<span style="animation-delay:-${(Math.random()*2).toFixed(1)}s">${balloon(c.c)}</span>`;
       b.addEventListener('animationend',e=>{if(e.target===b)b.remove()});
-      b.onpointerdown=e=>{e.preventDefault();const r=b.getBoundingClientRect(),zr=z.getBoundingClientRect(),bm=document.createElement('div');
-        bm.className='boom';bm.style.left=(r.left-zr.left+r.width/2)+'px';bm.style.top=(r.top-zr.top+r.height*.33)+'px';bm.innerHTML=boom(c.c);z.append(bm);setTimeout(()=>bm.remove(),450);
-        b.remove();S.boom();n++;
-        if(n%10===0){stars++;starN.textContent=stars;try{localStorage.setItem('vinn-stars',stars)}catch(x){}confetti();S.yay();S.clap();say('Yaşasın! '+n+' balon!')}else say(cap(c.n)+'!')};
+      b.dataset.c=c.c;b.dataset.n=c.n;
       z.append(b)}
     setTimeout(spawn,700+Math.random()*500)};
+  const pop=b=>{const sp=b.firstElementChild,r=sp.getBoundingClientRect(),zr=z.getBoundingClientRect(),bm=document.createElement('div');
+    bm.className='boom';bm.style.left=(r.left-zr.left+r.width/2)+'px';bm.style.top=(r.top-zr.top+r.height*.33)+'px';bm.innerHTML=boom(b.dataset.c);z.append(bm);setTimeout(()=>bm.remove(),450);
+    b.remove();S.boom();n++;
+    if(n%10===0){stars++;starN.textContent=stars;try{localStorage.setItem('vinn-stars',stars)}catch(x){}confetti();S.yay();S.clap();say('Yaşasın!')}};
+  /* dokunulan noktaya en yakın balonu patlat: hareket eden balonlarda tek dokunuş yeter */
+  z.onpointerdown=e=>{e.preventDefault();let best=null,bd=1e9;
+    for(const b of z.querySelectorAll('.bal')){const r=b.firstElementChild.getBoundingClientRect(),pad=Math.max(28,r.width*.35);
+      if(e.clientX<r.left-pad||e.clientX>r.right+pad||e.clientY<r.top-pad||e.clientY>r.bottom+pad)continue;
+      const d=Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height*.33));if(d<bd){bd=d;best=b}}
+    if(best)pop(best)};
   spawn()}
 
 function menu(){mode='menu';
