@@ -149,7 +149,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <button id="go">Oyna</button>
   <div class="vbox"><label for="vsel">Ses</label><select id="vsel"></select><button id="vtest">Dinle</button></div>
   <p>Anne-baba notu: telefonun sesini açın. iPhone'da yan taraftaki sessiz düğmesi açıksa sesler duyulmaz.</p>
-  <small style="opacity:.7;font-weight:600">Sürüm 5</small>
+  <small style="opacity:.7;font-weight:600">Sürüm 6</small>
 </div>
 
 <script>
@@ -254,7 +254,9 @@ function win(el,text,cls='drive'){lock=true;stars++;starN.textContent=stars;try{
   const g=gen;setTimeout(()=>{if(g!==gen)return;if(stars%5===0){const b=$('#big');b.classList.add('on');S.yay();say('Yaşasın! Çok güzel oynadın!');setTimeout(()=>{b.classList.remove('on');if(g===gen)next()},2600)}else next()},2300)}
 function next(){lock=false;({colors,count,size,shapes,farm,puzzle,wash})[mode]()}
 
-function go(m){gen++;lock=false;mode=m;({menu,explore,colors,count,size,balloons,shapes,farm,puzzle,wash})[m]()}
+const GN={explore:'Araçlar',colors:'Renkler',count:'Sayalım',size:'Büyük Küçük',balloons:'Balonlar',shapes:'Şekiller',farm:'Çiftlik',puzzle:'Yapboz',wash:'Oto Yıkama'};
+const track=(p,t)=>{try{const g=window.goatcounter;if(g&&g.count)g.count({path:p,title:t,event:true})}catch(e){}};
+function go(m){gen++;lock=false;mode=m;if(GN[m])track('oyun-'+m,GN[m]);({menu,explore,colors,count,size,balloons,shapes,farm,puzzle,wash})[m]()}
 
 let sLv=0,fLv=0,pLv=0;
 function shapes(){
@@ -375,10 +377,11 @@ function size(){
     if(s===want)win(b.querySelector('.veh'),`Bu ${want}!`);else{no(b);say(`Bu ${s}. ${ask}`)}})}
 
 $('#heroV').innerHTML=V.araba('#e8392f');
-$('#go').onclick=()=>{A();S.engine();$('#start').style.display='none';go('menu')};
+$('#go').onclick=()=>{A();track((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone?'acilis-ana-ekran':'acilis-tarayici','Oyuna başlandı');S.engine();$('#start').style.display='none';go('menu')};
 $('#home').onclick=()=>{S.pop();go('menu')};
 $('#again').onclick=()=>say(cur);
 }
 </script>
+<script data-goatcounter="https://vinvin.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
