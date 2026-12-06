@@ -1,0 +1,19 @@
+name: ingilizce-ses
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  s:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg espeak-ng >/dev/null
+          pip install -q "kokoro>=0.9.2" soundfile
+          python en_uret.py
+          git config user.name github-actions; git config user.email actions@github.com
+          git pull -q --rebase origin main || true
+          git add din/en && git commit -m "İngilizce kelime sesleri (Kokoro-82M, af_heart)" && git push
