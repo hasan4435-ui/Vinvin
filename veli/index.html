@@ -103,6 +103,8 @@ function item(txt){const parts=txt.split(' | ').map(s=>s.trim());let ic='•',co
  else if(/^GÜNÜN DERSLERİNİ BİTİRDİ/.test(parts[0])){ic='✓';col='#2f8f47';title='Günün bütün derslerini bitirdi';sub=parts[1]||''}
  else if(parts[0]==='ÖDÜL İSTEDİ'){ic='🎁';col='#f2b632';title='Ödül istedi: '+parts[1];sub='Tabletteki Veli panelinden onaylayabilirsiniz'}
  else if(parts[0]==="Kur'an Kursu"){ic='☾';col='#3d6aa8';title=parts[1];sub=parts[2]?"Kur'an Kursu · "+parts[2]:"Kur'an Kursu"}
+ else if(parts[0]==='Sordu'){ic='?';col='#f2b632';title='Sordu: '+parts[1];sub='Sor Bakalım · cevabı uygulamada vardı'}
+ else if(parts[0]==='CEVAPSIZ SORU'){ic='?';col='#d1493b';title='Sordu: "'+parts.slice(1).join(' | ')+'"';sub='Uygulama bilemedi, ona sen anlatabilirsin'}
  else if(parts[0]==='Rapor gönderildi'){ic='✉';col='#6b7680';title='WhatsApp raporu açtı'}
  else if(/Hediye paketledi|Boyama yaptı|Kombin kaydetti|Resim kaydetti/.test(parts[0])){ic='✎';col='#ef6fa0';title=parts[0]+(parts[1]?': '+parts[1]:'');sub='Oyun / atölye'}
  else if(score){const a=+score[1],b=+score[2],r=a/b;ic=parts[0].slice(0,2);col='#2b6f77';title=parts[0]+' · '+parts[1];sub='Ders tamamlandı';sc=`<span class="sc ${r>=.75?'good':r>=.5?'mid':'low'}">${a}/${b}</span>`}

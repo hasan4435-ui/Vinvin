@@ -135,7 +135,7 @@ function sozBul(q){const Q=fold(q).replace(STOP,' ').replace(/\s+/g,' ').trim();
  const keys=SOZ.map((e,i)=>({i,e,ks:[e[1],...e[3]].map(fold)}));let best=null,bs=99;
  for(const x of keys)for(const k of x.ks){let s=99;if(Q===k)s=0;else if((' '+Q+' ').includes(' '+k+' '))s=1+(10-Math.min(10,k.length))/20;else if(k.length>4&&Q.length>3&&(k.includes(Q)))s=2;else if(k.length>4){const l=lev(Q,k);if(l<=2)s=2+l}
   if(s<99&&!mine(x.e))s+=.5;if(s<bs){bs=s;best=x}}
- const near=keys.map(x=>({x,d:Math.min(...x.ks.map(k=>lev(Q.slice(0,k.length+2),k)))})).filter(o=>mine(o.x.e)).sort((a,b)=>a.d-b.d).slice(0,3).map(o=>o.x);
+ const near=keys.map(x=>({x,d:Math.min(...x.ks.map(k=>lev(Q.slice(0,k.length+2),k)))})).filter(o=>mine(o.x.e)&&o.d<=2).sort((a,b)=>a.d-b.d).slice(0,3).map(o=>o.x);
  return{hit:bs<5?best:null,near,Q}}
 let SA=null;
 function sozCal(i,txt){try{speechSynthesis.cancel()}catch(e){}if(!SA)SA=new Audio();SA.onerror=()=>{try{const u=new SpeechSynthesisUtterance(txt);u.lang='tr-TR';speechSynthesis.speak(u)}catch(e){}};SA.src=`../din/soz/${SOZ_V}/${i}.mp3`;const p=SA.play();if(p&&p.catch)p.catch(()=>{})}
