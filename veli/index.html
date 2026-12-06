@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Veli Takip</title>
+<meta name="theme-color" content="#2b6f77">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Veli Takip">
+<meta name="robots" content="noindex">
+<style>
+:root{--ink:#1f2a33;--mut:#6b7680;--line:#e6dccb;--paper:#f7f3ec;--teal:#2b6f77}
+*{box-sizing:border-box}html,body{margin:0;background:var(--paper);color:var(--ink);font:500 16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--teal);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+header h1{margin:0;font-size:1.25rem}header p{margin:2px 0 0;opacity:.85;font-size:.85rem}
+main{max-width:860px;margin:0 auto;padding:12px 12px 40px}
+.tabs{display:flex;gap:6px;margin:4px 0 12px;flex-wrap:wrap}.tabs button{flex:1;min-width:90px;border:2px solid var(--teal);background:#fff;color:var(--teal);font:700 .95rem system-ui;padding:9px;border-radius:12px}.tabs button.on{background:var(--teal);color:#fff}
+.kid{background:#fff;border-radius:18px;border:1px solid var(--line);margin-bottom:14px;overflow:hidden}
+.kid h2{margin:0;padding:12px 16px;font-size:1.15rem;display:flex;align-items:center;gap:10px;color:#fff}.kid h2 small{margin-left:auto;font-weight:600;font-size:.8rem;opacity:.9}
+.kid .body{padding:6px 16px 14px}.sum{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.sum span{background:var(--paper);border-radius:99px;padding:4px 10px;font-size:.85rem;font-weight:700}
+.day{font-weight:800;color:var(--mut);font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;margin:12px 0 4px}
+.it{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px dashed var(--line)}.it:last-child{border-bottom:0}
+.it .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-weight:900;font-size:.8rem;flex:none;color:#fff}
+.it .tx{flex:1}.it .tx b{display:block;font-size:.95rem}.it .tx span{color:var(--mut);font-size:.85rem}.it .sc{font-weight:900;white-space:nowrap}
+.good{color:#2f8f47}.mid{color:#c27a1f}.low{color:#d1493b}
+.empty{color:var(--mut);padding:10px 0;font-size:.92rem}
+.alert{background:#fff3c4;border:2px solid #f2b632;border-radius:14px;padding:10px 12px;margin:8px 0;font-weight:700}
+.setup{background:#fff;border-radius:18px;border:1px solid var(--line);padding:16px}.setup ol{padding-left:20px}.setup li{margin:8px 0}.setup code{background:var(--paper);padding:1px 6px;border-radius:6px;font-weight:700}
+input{width:100%;font:600 1rem system-ui;padding:12px;border:2px solid var(--line);border-radius:12px;margin:8px 0}
+.btn{background:var(--teal);color:#fff;border:0;font:800 1rem system-ui;padding:12px 18px;border-radius:12px;width:100%}.btn.ghost{background:#fff;color:var(--teal);border:2px solid var(--teal)}
+.muted{color:var(--mut);font-size:.85rem}.row{display:flex;gap:8px}.row .btn{flex:1}
+.spin{text-align:center;padding:30px;color:var(--mut)}
+</style>
+</head>
+<body>
+<header><h1>Veli Takip</h1><p>Erva, Asel ve Ömer'in uygulamalarda yaptıkları</p></header>
+<main id="m"></main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),m=$('#m');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SITE='https://vinvin.goatcounter.com';
+let KEY='';try{KEY=localStorage.getItem('gc-key')||''}catch(e){}
+let RANGE='bugun';
+const GN={explore:'Araçlar',colors:'Renkler',count:'Sayalım',size:'Büyük Küçük',balloons:'Balonlar',shapes:'Şekiller',farm:'Çiftlik',puzzle:'Yapboz',wash:'Oto Yıkama',zoo:'Vahşi Hayvanlar',gol:'Gol',boya:'Boyama',yol:'Yol Yap',sekilev:'Şekil Evi',insaat:'İnşaat'};
+const KIDS=[{k:'Erva',c:'#2b6f77'},{k:'Asel',c:'#8e6bbf'},{k:'Ömer',c:'#e8664f'}];
+const TRD=d=>new Date(d+'T12:00').toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'});
+
+function setup(err){m.innerHTML=`<div class="setup"><h2>Bir kerelik kurulum</h2>
+ ${err?`<div class="alert">${esc(err)}</div>`:''}
+ <p>Bu sayfa, GoatCounter'daki bilgileri Türkçe ve sade gösterir. Bunun için GoatCounter'dan bir <b>erişim anahtarı</b> almamız gerekiyor:</p>
+ <ol>
+  <li><a href="${SITE}" target="_blank" rel="noopener">vinvin.goatcounter.com</a> sayfasını aç ve giriş yap.</li>
+  <li>Sağ üstte <b>e-posta adresine</b> dokun, üstteki menüden <code>API</code> seç.</li>
+  <li><code>Add new API Token</code> (Yeni anahtar ekle) bölümünde <b>Name</b> kutusuna <code>Veli</code> yaz.</li>
+  <li><b>Permissions</b> (İzinler) altında sadece <code>Read statistics</code> (istatistikleri oku) kutusunu işaretle.</li>
+  <li><code>Add new</code> (Ekle) düğmesine bas. Listede çıkan uzun kodu kopyala.</li>
+  <li>Buraya yapıştır ve <b>Kaydet</b>'e bas.</li>
+ </ol>
+ <p class="muted">Not: Sayfa "You need to verify your email" diyorsa önce GoatCounter'ın e-postana gönderdiği onay bağlantısına tıkla.</p>
+ <input id="k" placeholder="Anahtarı buraya yapıştır" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(KEY)}">
+ <button class="btn" id="s">Kaydet</button>
+ <p class="muted">Anahtar sadece bu telefonda saklanır, başka hiçbir yere gönderilmez. Sadece okuma izni olduğu için bu anahtarla hiçbir şey değiştirilemez.</p></div>`;
+ $('#s').onclick=()=>{KEY=$('#k').value.trim();if(!KEY)return;try{localStorage.setItem('gc-key',KEY)}catch(e){}load()}}
+
+function range(){const now=new Date(),d0=new Date(now.getFullYear(),now.getMonth(),now.getDate());let s=d0,e=new Date(d0.getTime()+864e5);
+ if(RANGE==='dun'){s=new Date(d0.getTime()-864e5);e=d0}else if(RANGE==='hafta'){s=new Date(d0.getTime()-6*864e5)}
+ return{s,e}}
+async function api(params){const r=await fetch(SITE+'/api/v0/stats/hits?'+params,{headers:{Authorization:'Bearer '+KEY,'Content-Type':'application/json'}});
+ if(r.status===401||r.status===403)throw new Error('ANAHTAR');if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+async function fetchAll(){const {s,e}=range(),out=[],ex=[];
+ for(let page=0;page<10;page++){const q=new URLSearchParams({start:s.toISOString(),end:e.toISOString(),limit:'100',group:'day'});if(ex.length)q.set('exclude_paths',ex.join(','));
+  const j=await api(q.toString());for(const h of j.hits||[]){out.push(h);ex.push(h.path_id)}if(!j.more)break}
+ return out}
+
+function classify(hits){const by={Erva:[],Asel:[],Ömer:[]},opens={Erva:0,Asel:0,Ömer:0};
+ for(const h of hits){const days=(h.stats||[]).filter(x=>x.daily>0).map(x=>x.day);if(!days.length&&h.count)days.push('');const p=h.path||'';
+  let kid=null,txt=null;
+  const mm=p.match(/^(Erva|Asel) \| (.*)$/);
+  if(mm){kid=mm[1];txt=mm[2]}
+  else if(/^oyun-/.test(p)){kid='Ömer';txt='OYUN | '+(GN[p.slice(5)]||p.slice(5))}
+  else if(/^gorev-/.test(p)){kid='Ömer';txt='GÖREV | '+p.slice(6)}
+  else if(/^acilis-/.test(p)){kid='Ömer';txt='AÇILIŞ'}
+  else if(/\/erva\/?$/.test(p)){opens.Erva+=h.count;continue}
+  else if(/\/asel\/?$/.test(p)){opens.Asel+=h.count;continue}
+  else if(/^\/(Vinvin\/?)?$/i.test(p)){opens['Ömer']+=h.count;continue}
+  if(!kid)continue;for(const d of days)by[kid].push({d,txt,n:h.count,days:days.length})}
+ return{by,opens}}
+
+function item(txt){const parts=txt.split(' | ').map(s=>s.trim());let ic='•',col='#9aa1ab',title=txt,sub='',sc='';
+ const score=parts.length>=3&&/^(\d+)\/(\d+) doğru$/.exec(parts[parts.length-1]);
+ if(parts[0]==='OYUN'){ic='▶';col='#e8664f';title=parts[1];sub='Vın Vın oyunu'}
+ else if(parts[0]==='GÖREV'){ic='★';col='#e8664f';title='Görev: '+parts[1];sub='Vın Vın'}
+ else if(parts[0]==='AÇILIŞ'){return null}
+ else if(/^GÜNÜN DERSLERİNİ BİTİRDİ/.test(parts[0])){ic='✓';col='#2f8f47';title='Günün bütün derslerini bitirdi';sub=parts[1]||''}
+ else if(parts[0]==='ÖDÜL İSTEDİ'){ic='🎁';col='#f2b632';title='Ödül istedi: '+parts[1];sub='Tabletteki Veli panelinden onaylayabilirsiniz'}
+ else if(parts[0]==="Kur'an Kursu"){ic='☾';col='#3d6aa8';title=parts[1];sub=parts[2]?"Kur'an Kursu · "+parts[2]:"Kur'an Kursu"}
+ else if(parts[0]==='Rapor gönderildi'){ic='✉';col='#6b7680';title='WhatsApp raporu açtı'}
+ else if(/Hediye paketledi|Boyama yaptı|Kombin kaydetti|Resim kaydetti/.test(parts[0])){ic='✎';col='#ef6fa0';title=parts[0]+(parts[1]?': '+parts[1]:'');sub='Oyun / atölye'}
+ else if(score){const a=+score[1],b=+score[2],r=a/b;ic=parts[0].slice(0,2);col='#2b6f77';title=parts[0]+' · '+parts[1];sub='Ders tamamlandı';sc=`<span class="sc ${r>=.75?'good':r>=.5?'mid':'low'}">${a}/${b}</span>`}
+ return `<div class="it"><span class="ic" style="background:${col}">${esc(ic)}</span><span class="tx"><b>${esc(title)}</b>${sub?`<span>${esc(sub)}</span>`:''}</span>${sc}</div>`}
+
+function render(hits){const {by,opens}=classify(hits);
+ m.innerHTML=`<div class="tabs">${[['bugun','Bugün'],['dun','Dün'],['hafta','Son 7 gün']].map(([k,n])=>`<button data-r="${k}" class="${k===RANGE?'on':''}">${n}</button>`).join('')}</div>
+ ${KIDS.map(K=>{const L=by[K.k].sort((a,b)=>b.d.localeCompare(a.d));const lessons=L.filter(x=>/doğru$/.test(x.txt)&&!/^Kur/.test(x.txt));
+  const done=L.some(x=>/^GÜNÜN DERSLERİNİ BİTİRDİ/.test(x.txt)),req=L.filter(x=>/^ÖDÜL İSTEDİ/.test(x.txt));
+  const games=L.filter(x=>/^OYUN/.test(x.txt));const groups={};for(const x of L){(groups[x.d]=groups[x.d]||[]).push(x)}
+  const sum=K.k==='Ömer'?`<span>${games.length} farklı oyun</span>`:`<span>${lessons.length} ders</span>${done?'<span class="good">Günü bitirdi ✓</span>':''}${req.length?`<span class="mid">${req.length} ödül isteği</span>`:''}`;
+  return `<section class="kid"><h2 style="background:${K.c}">${K.k}<small>${(opens[K.k]?'Uygulamayı açtı':'')}</small></h2><div class="body"><div class="sum">${sum}</div>
+  ${Object.keys(groups).length?Object.keys(groups).sort().reverse().map(d=>`${RANGE==='hafta'&&d?`<div class="day">${TRD(d)}</div>`:''}${groups[d].map(x=>item(x.txt)).filter(Boolean).join('')}`).join(''):`<p class="empty">${RANGE==='bugun'?'Bugün henüz bir şey yapmamış.':'Bu tarihlerde kayıt yok.'}</p>`}</div></section>`}).join('')}
+ <div class="row"><button class="btn ghost" id="rf">Yenile</button><button class="btn ghost" id="ky">Anahtarı değiştir</button></div>
+ <p class="muted">Her satır o gün bir kez yapılan bir işi gösterir; aynı ders aynı puanla tekrar çözülürse bir kez görünür. Yanıtlar, resimler ve fotoğraflar buraya gelmez, çocukların cihazında kalır.</p>`;
+ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{RANGE=b.dataset.r;load()});$('#rf').onclick=load;$('#ky').onclick=()=>setup()}
+
+async function load(){if(!KEY)return setup();m.innerHTML='<div class="spin">Yükleniyor…</div>';
+ try{render(await fetchAll())}catch(e){if(e.message==='ANAHTAR')setup('Anahtar kabul edilmedi. "Read statistics" izniyle yeni bir anahtar oluşturup tekrar yapıştır.');else m.innerHTML=`<div class="setup"><div class="alert">Bilgiler alınamadı (${esc(e.message)}). İnternet bağlantını kontrol edip tekrar dene.</div><button class="btn" onclick="location.reload()">Tekrar dene</button><p></p><button class="btn ghost" id="ky">Anahtarı değiştir</button></div>`;const k=$('#ky');if(k)k.onclick=()=>setup()}}
+load();
+</script>
+</body>
+</html>
