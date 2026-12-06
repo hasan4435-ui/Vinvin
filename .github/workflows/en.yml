@@ -16,4 +16,4 @@ jobs:
           python en_uret.py
           git config user.name github-actions; git config user.email actions@github.com
           git pull -q --rebase origin main || true
-          git add din/en && git commit -m "İngilizce kelime sesleri (Kokoro-82M, af_heart)" && git push
+          python3 tools/make_sw.py && git add sw.js erva/sw.js asel/sw.js && git add din/en && git commit -m "İngilizce kelime sesleri (Kokoro-82M, af_heart)" && git push

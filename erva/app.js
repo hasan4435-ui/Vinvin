@@ -223,7 +223,11 @@ const BADGES=[{n:'İlk Adım',d:'İlk sorunu çözdün',ok:()=>D.totN>0},{n:'3 G
  {n:'Genç Ressam',d:'3 resim dersi tamamladın',ok:()=>D.artDone.length>=3},{n:'Usta Ressam',d:'Bütün resim derslerini bitirdin',ok:()=>D.artDone.length>=ART.length},{n:'Matematik Kahramanı',d:'Matematikte 50 doğru',ok:()=>SUBJ.mat.topics.reduce((a,t)=>a+((D.stats[t.id]||{}).c||0),0)>=50}];
 
 const WHO='Erva';
-const track=(p)=>{try{const g=window.goatcounter;if(g&&g.count)g.count({path:WHO+' | '+p,title:WHO,event:true})}catch(e){}};
+const GQ='gc-kuyruk';const gcSend=(o)=>{try{const g=window.goatcounter;if(navigator.onLine&&g&&g.count){g.count(o);return true}}catch(e){}return false};
+const gcFlush=()=>{let q=[];try{q=JSON.parse(localStorage.getItem(GQ)||'[]')}catch(e){}if(!q.length||!navigator.onLine||!(window.goatcounter&&window.goatcounter.count))return;const rest=q.filter(o=>!gcSend(o));try{localStorage.setItem(GQ,JSON.stringify(rest))}catch(e){}};
+addEventListener('online',()=>setTimeout(gcFlush,1500));addEventListener('load',()=>setTimeout(gcFlush,3000));
+const gcQueue=(o)=>{if(gcSend(o))return;try{const q=JSON.parse(localStorage.getItem(GQ)||'[]');q.push(o);localStorage.setItem(GQ,JSON.stringify(q.slice(-200)))}catch(e){}};
+const track=(p)=>gcQueue({path:WHO+' | '+p,title:WHO,event:true});
 function report(){ensureDay();const t=new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'}),d=D.days[today()]||{q:0,c:0};
  const weak=Object.entries(D.stats).filter(([,s])=>s.n>=3).map(([id,s])=>{const k=Object.keys(SUBJ).find(k=>SUBJ[k].topics.some(x=>x.id===id));return{k,p:Math.round(s.c/s.n*100),t:topicOf(k,id)}}).sort((a,b)=>a.p-b.p).slice(0,3);
  const L1=[`📚 ${WHO} – ${t}`,'',...D.plan.items.map(it=>`${it.done?'✅':'⬜'} ${SUBJ[it.s].n} (${topicOf(it.s,it.t).n}): ${it.done?it.score+'/'+it.n+' doğru':'yapılmadı'}`),'',`Bugün çözülen soru: ${d.q}, doğru: ${d.c}`,`Seri: ${D.streak} gün · Yıldız: ${D.stars}`];

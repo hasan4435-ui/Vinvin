@@ -16,4 +16,4 @@ jobs:
           python vox_uret.py soz_liste.json
           git config user.name github-actions; git config user.email actions@github.com
           git pull -q --rebase origin main || true
-          git add din/soz din/konu && git commit -m "Sor Bakalım ve konu anlatımı sesleri" && git push
+          python3 tools/make_sw.py && git add sw.js erva/sw.js asel/sw.js && git add din/soz din/konu && git commit -m "Sor Bakalım ve konu anlatımı sesleri" && git push

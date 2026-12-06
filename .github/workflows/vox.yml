@@ -16,4 +16,4 @@ jobs:
           python vox_uret.py vox_liste.json
           git config user.name github-actions; git config user.email actions@github.com
           git pull -q --rebase origin main || true
-          git add vox && git commit -m "Vın Vın: doğal kadın sesiyle konuşmalar (yazgı-tts-1, female-04)" && git push
+          python3 tools/make_sw.py && git add sw.js erva/sw.js asel/sw.js && git add vox && git commit -m "Vın Vın: doğal kadın sesiyle konuşmalar (yazgı-tts-1, female-04)" && git push
