@@ -56,16 +56,20 @@ function setup(err){m.innerHTML=`<div class="setup"><h2>Bir kerelik kurulum</h2>
  <ol>
   <li><a href="${SITE}" target="_blank" rel="noopener">vinvin.goatcounter.com</a> sayfasını aç ve giriş yap.</li>
   <li>Sağ üstte <b>e-posta adresine</b> dokun, üstteki menüden <code>API</code> seç.</li>
+  <li><b>Daha önce "veli" anahtarını oluşturduysan:</b> tablodaki <b>göster</b> yazısına dokun, çıkan koda <b>iki kez hızlıca dokun</b> (kodun tamamı seçilir), <b>Kopyala</b> de ve 6. adıma geç.</li>
   <li><code>Add new API Token</code> (Yeni anahtar ekle) bölümünde <b>Name</b> kutusuna <code>Veli</code> yaz.</li>
   <li><b>Permissions</b> (İzinler) altında sadece <code>Read statistics</code> (istatistikleri oku) kutusunu işaretle.</li>
   <li><code>Add new</code> (Ekle) düğmesine bas. Listede çıkan uzun kodu kopyala.</li>
   <li>Buraya yapıştır ve <b>Kaydet</b>'e bas.</li>
  </ol>
  <p class="muted">Not: Sayfa "You need to verify your email" diyorsa önce GoatCounter'ın e-postana gönderdiği onay bağlantısına tıkla.</p>
- <input id="k" placeholder="Anahtarı buraya yapıştır" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(KEY)}">
+ <button class="btn" id="pb" style="margin:8px 0">📋 Kopyaladığım anahtarı yapıştır</button>
+ <input id="k" placeholder="ya da buraya basılı tutup Yapıştır de" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(KEY)}">
  <button class="btn" id="s">Kaydet</button>
  <p class="muted">Anahtar sadece bu telefonda saklanır, başka hiçbir yere gönderilmez. Sadece okuma izni olduğu için bu anahtarla hiçbir şey değiştirilemez.</p></div>`;
- $('#s').onclick=()=>{KEY=$('#k').value.trim();if(!KEY)return;try{localStorage.setItem('gc-key',KEY)}catch(e){}load()}}
+ const clean=v=>(v||'').replace(/\s+/g,'').replace(/^.*?([a-z0-9]{30,}).*$/i,'$1');
+ $('#pb').onclick=async()=>{try{const t=await navigator.clipboard.readText();$('#k').value=clean(t);if($('#k').value){$('#s').click()}}catch(e){alert('Telefon izin vermedi. Kutunun içine basılı tutup "Yapıştır" deyin.')}};
+ $('#s').onclick=()=>{KEY=clean($('#k').value);if(!KEY)return;try{localStorage.setItem('gc-key',KEY)}catch(e){}load()}}
 
 function range(){const now=new Date(),d0=new Date(now.getFullYear(),now.getMonth(),now.getDate());let s=d0,e=new Date(d0.getTime()+864e5);
  if(RANGE==='dun'){s=new Date(d0.getTime()-864e5);e=d0}else if(RANGE==='hafta'){s=new Date(d0.getTime()-6*864e5)}
