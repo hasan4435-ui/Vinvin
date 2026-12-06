@@ -1,0 +1,1316 @@
+[
+{
+"f": "vox/s1",
+"v": "female-04",
+"t": "2 yolcu bekliyor.",
+"k": "2 yolcu bekliyor."
+},
+{
+"f": "vox/s2",
+"v": "female-04",
+"t": "3 yolcu bekliyor.",
+"k": "3 yolcu bekliyor."
+},
+{
+"f": "vox/s3",
+"v": "female-04",
+"t": "4 yolcu bekliyor.",
+"k": "4 yolcu bekliyor."
+},
+{
+"f": "vox/s4",
+"v": "female-04",
+"t": "Aaa iii!",
+"k": "Aaa iii!"
+},
+{
+"f": "vox/s5",
+"v": "female-04",
+"t": "Aferin itfaiyeci!",
+"k": "Aferin itfaiyeci!"
+},
+{
+"f": "vox/s6",
+"v": "female-04",
+"t": "Aferin sana!",
+"k": "Aferin sana!"
+},
+{
+"f": "vox/s7",
+"v": "female-04",
+"t": "Ambulans hastaları hastaneye götürür.",
+"k": "Ambulans hastaları hastaneye götürür."
+},
+{
+"f": "vox/s8",
+"v": "female-04",
+"t": "Ambulans hastaneye gidiyor.",
+"k": "Ambulans hastaneye gidiyor."
+},
+{
+"f": "vox/s9",
+"v": "female-04",
+"t": "Ambulans tamam!",
+"k": "Ambulans tamam!"
+},
+{
+"f": "vox/s10",
+"v": "female-04",
+"t": "Ambulans çamur olmuş!",
+"k": "Ambulans çamur olmuş!"
+},
+{
+"f": "vox/s11",
+"v": "female-04",
+"t": "Ambulans!",
+"k": "Ambulans!"
+},
+{
+"f": "vox/s12",
+"v": "female-04",
+"t": "Araba bizi gezmeye götürür.",
+"k": "Araba bizi gezmeye götürür."
+},
+{
+"f": "vox/s13",
+"v": "female-04",
+"t": "Araba tamam!",
+"k": "Araba tamam!"
+},
+{
+"f": "vox/s14",
+"v": "female-04",
+"t": "Araba çamur olmuş!",
+"k": "Araba çamur olmuş!"
+},
+{
+"f": "vox/s15",
+"v": "female-04",
+"t": "Araba!",
+"k": "Araba!"
+},
+{
+"f": "vox/s16",
+"v": "female-04",
+"t": "Arabayı tut ve yolda sür!",
+"k": "Arabayı tut ve yolda sür!"
+},
+{
+"f": "vox/s17",
+"v": "female-04",
+"t": "Arabayı yol boyunca sür, eve götür!",
+"k": "Arabayı yol boyunca sür, eve götür!"
+},
+{
+"f": "vox/s18",
+"v": "female-04",
+"t": "Aslan kükrer!",
+"k": "Aslan kükrer!"
+},
+{
+"f": "vox/s19",
+"v": "female-04",
+"t": "Aslan ormanların kralıdır.",
+"k": "Aslan ormanların kralıdır."
+},
+{
+"f": "vox/s20",
+"v": "female-04",
+"t": "Aslan!",
+"k": "Aslan!"
+},
+{
+"f": "vox/s21",
+"v": "female-04",
+"t": "At kişner.",
+"k": "At kişner."
+},
+{
+"f": "vox/s22",
+"v": "female-04",
+"t": "At!",
+"k": "At!"
+},
+{
+"f": "vox/s23",
+"v": "female-04",
+"t": "Auuuu!",
+"k": "Auuuu!"
+},
+{
+"f": "vox/s24",
+"v": "female-04",
+"t": "Balonları patlat!",
+"k": "Balonları patlat!"
+},
+{
+"f": "vox/s25",
+"v": "female-04",
+"t": "Balyaları römorka yükle!",
+"k": "Balyaları römorka yükle!"
+},
+{
+"f": "vox/s26",
+"v": "female-04",
+"t": "Başka parçayı dene!",
+"k": "Başka parçayı dene!"
+},
+{
+"f": "vox/s27",
+"v": "female-04",
+"t": "Beyaz daireye dokun.",
+"k": "Beyaz daireye dokun."
+},
+{
+"f": "vox/s28",
+"v": "female-04",
+"t": "Beş",
+"k": "Beş"
+},
+{
+"f": "vox/s29",
+"v": "female-04",
+"t": "Beş balya!",
+"k": "Beş balya!"
+},
+{
+"f": "vox/s30",
+"v": "female-04",
+"t": "Bir",
+"k": "Bir"
+},
+{
+"f": "vox/s31",
+"v": "female-04",
+"t": "Bir araca dokun, görevini yapalım!",
+"k": "Bir araca dokun, görevini yapalım!"
+},
+{
+"f": "vox/s32",
+"v": "female-04",
+"t": "Bir balya!",
+"k": "Bir balya!"
+},
+{
+"f": "vox/s33",
+"v": "female-04",
+"t": "Bir boya seç, araba resmine dokunarak boya!",
+"k": "Bir boya seç, araba resmine dokunarak boya!"
+},
+{
+"f": "vox/s34",
+"v": "female-04",
+"t": "Bir boya seç, ev resmine dokunarak boya!",
+"k": "Bir boya seç, ev resmine dokunarak boya!"
+},
+{
+"f": "vox/s35",
+"v": "female-04",
+"t": "Bir boya seç, gökkuşağı resmine dokunarak boya!",
+"k": "Bir boya seç, gökkuşağı resmine dokunarak boya!"
+},
+{
+"f": "vox/s36",
+"v": "female-04",
+"t": "Bir boya seç, kamyon resmine dokunarak boya!",
+"k": "Bir boya seç, kamyon resmine dokunarak boya!"
+},
+{
+"f": "vox/s37",
+"v": "female-04",
+"t": "Bir boya seç, traktör resmine dokunarak boya!",
+"k": "Bir boya seç, traktör resmine dokunarak boya!"
+},
+{
+"f": "vox/s38",
+"v": "female-04",
+"t": "Bravo!",
+"k": "Bravo!"
+},
+{
+"f": "vox/s39",
+"v": "female-04",
+"t": "Bu bir daire!",
+"k": "Bu bir daire!"
+},
+{
+"f": "vox/s40",
+"v": "female-04",
+"t": "Bu bir daire.",
+"k": "Bu bir daire."
+},
+{
+"f": "vox/s41",
+"v": "female-04",
+"t": "Bu bir kalp!",
+"k": "Bu bir kalp!"
+},
+{
+"f": "vox/s42",
+"v": "female-04",
+"t": "Bu bir kalp.",
+"k": "Bu bir kalp."
+},
+{
+"f": "vox/s43",
+"v": "female-04",
+"t": "Bu bir kare!",
+"k": "Bu bir kare!"
+},
+{
+"f": "vox/s44",
+"v": "female-04",
+"t": "Bu bir kare.",
+"k": "Bu bir kare."
+},
+{
+"f": "vox/s45",
+"v": "female-04",
+"t": "Bu bir yıldız!",
+"k": "Bu bir yıldız!"
+},
+{
+"f": "vox/s46",
+"v": "female-04",
+"t": "Bu bir yıldız.",
+"k": "Bu bir yıldız."
+},
+{
+"f": "vox/s47",
+"v": "female-04",
+"t": "Bu bir üçgen!",
+"k": "Bu bir üçgen!"
+},
+{
+"f": "vox/s48",
+"v": "female-04",
+"t": "Bu bir üçgen.",
+"k": "Bu bir üçgen."
+},
+{
+"f": "vox/s49",
+"v": "female-04",
+"t": "Bu büyük!",
+"k": "Bu büyük!"
+},
+{
+"f": "vox/s50",
+"v": "female-04",
+"t": "Bu büyük.",
+"k": "Bu büyük."
+},
+{
+"f": "vox/s51",
+"v": "female-04",
+"t": "Bu küçük!",
+"k": "Bu küçük!"
+},
+{
+"f": "vox/s52",
+"v": "female-04",
+"t": "Bu küçük.",
+"k": "Bu küçük."
+},
+{
+"f": "vox/s53",
+"v": "female-04",
+"t": "Bu kırmızı!",
+"k": "Bu kırmızı!"
+},
+{
+"f": "vox/s54",
+"v": "female-04",
+"t": "Bu kırmızı.",
+"k": "Bu kırmızı."
+},
+{
+"f": "vox/s55",
+"v": "female-04",
+"t": "Bu mavi!",
+"k": "Bu mavi!"
+},
+{
+"f": "vox/s56",
+"v": "female-04",
+"t": "Bu mavi.",
+"k": "Bu mavi."
+},
+{
+"f": "vox/s57",
+"v": "female-04",
+"t": "Bu mor!",
+"k": "Bu mor!"
+},
+{
+"f": "vox/s58",
+"v": "female-04",
+"t": "Bu mor.",
+"k": "Bu mor."
+},
+{
+"f": "vox/s59",
+"v": "female-04",
+"t": "Bu parça uymuyor.",
+"k": "Bu parça uymuyor."
+},
+{
+"f": "vox/s60",
+"v": "female-04",
+"t": "Bu sarı!",
+"k": "Bu sarı!"
+},
+{
+"f": "vox/s61",
+"v": "female-04",
+"t": "Bu sarı.",
+"k": "Bu sarı."
+},
+{
+"f": "vox/s62",
+"v": "female-04",
+"t": "Bu ses hangi hayvanın?",
+"k": "Bu ses hangi hayvanın?"
+},
+{
+"f": "vox/s63",
+"v": "female-04",
+"t": "Bu turuncu!",
+"k": "Bu turuncu!"
+},
+{
+"f": "vox/s64",
+"v": "female-04",
+"t": "Bu turuncu.",
+"k": "Bu turuncu."
+},
+{
+"f": "vox/s65",
+"v": "female-04",
+"t": "Bu yeşil!",
+"k": "Bu yeşil!"
+},
+{
+"f": "vox/s66",
+"v": "female-04",
+"t": "Bu yeşil.",
+"k": "Bu yeşil."
+},
+{
+"f": "vox/s67",
+"v": "female-04",
+"t": "Büyük ambulansı bul!",
+"k": "Büyük ambulansı bul!"
+},
+{
+"f": "vox/s68",
+"v": "female-04",
+"t": "Büyük arabayı bul!",
+"k": "Büyük arabayı bul!"
+},
+{
+"f": "vox/s69",
+"v": "female-04",
+"t": "Büyük itfaiyeyi bul!",
+"k": "Büyük itfaiyeyi bul!"
+},
+{
+"f": "vox/s70",
+"v": "female-04",
+"t": "Büyük kamyonu bul!",
+"k": "Büyük kamyonu bul!"
+},
+{
+"f": "vox/s71",
+"v": "female-04",
+"t": "Büyük kepçeyi bul!",
+"k": "Büyük kepçeyi bul!"
+},
+{
+"f": "vox/s72",
+"v": "female-04",
+"t": "Büyük otobüsü bul!",
+"k": "Büyük otobüsü bul!"
+},
+{
+"f": "vox/s73",
+"v": "female-04",
+"t": "Büyük traktörü bul!",
+"k": "Büyük traktörü bul!"
+},
+{
+"f": "vox/s74",
+"v": "female-04",
+"t": "Daire şeklinin yerini bul!",
+"k": "Daire şeklinin yerini bul!"
+},
+{
+"f": "vox/s75",
+"v": "female-04",
+"t": "Daire!",
+"k": "Daire!"
+},
+{
+"f": "vox/s76",
+"v": "female-04",
+"t": "Daireyi römorka koy!",
+"k": "Daireyi römorka koy!"
+},
+{
+"f": "vox/s77",
+"v": "female-04",
+"t": "Deve çölde yaşar.",
+"k": "Deve çölde yaşar."
+},
+{
+"f": "vox/s78",
+"v": "female-04",
+"t": "Deve!",
+"k": "Deve!"
+},
+{
+"f": "vox/s79",
+"v": "female-04",
+"t": "Doğru yol parçasını boşluğa sürükle.",
+"k": "Doğru yol parçasını boşluğa sürükle."
+},
+{
+"f": "vox/s80",
+"v": "female-04",
+"t": "Dört",
+"k": "Dört"
+},
+{
+"f": "vox/s81",
+"v": "female-04",
+"t": "Dört balya!",
+"k": "Dört balya!"
+},
+{
+"f": "vox/s82",
+"v": "female-04",
+"t": "Dört yolcu bindi!",
+"k": "Dört yolcu bindi!"
+},
+{
+"f": "vox/s83",
+"v": "female-04",
+"t": "Ev bitti!",
+"k": "Ev bitti!"
+},
+{
+"f": "vox/s84",
+"v": "female-04",
+"t": "Ev tamamlandı!",
+"k": "Ev tamamlandı!"
+},
+{
+"f": "vox/s85",
+"v": "female-04",
+"t": "Eve vardık!",
+"k": "Eve vardık!"
+},
+{
+"f": "vox/s86",
+"v": "female-04",
+"t": "Evet!",
+"k": "Evet!"
+},
+{
+"f": "vox/s87",
+"v": "female-04",
+"t": "Eşek anırır.",
+"k": "Eşek anırır."
+},
+{
+"f": "vox/s88",
+"v": "female-04",
+"t": "Eşek!",
+"k": "Eşek!"
+},
+{
+"f": "vox/s89",
+"v": "female-04",
+"t": "Fil çok büyüktür.",
+"k": "Fil çok büyüktür."
+},
+{
+"f": "vox/s90",
+"v": "female-04",
+"t": "Fil!",
+"k": "Fil!"
+},
+{
+"f": "vox/s91",
+"v": "female-04",
+"t": "Geçmiş olsun!",
+"k": "Geçmiş olsun!"
+},
+{
+"f": "vox/s92",
+"v": "female-04",
+"t": "Gol attın!",
+"k": "Gol attın!"
+},
+{
+"f": "vox/s93",
+"v": "female-04",
+"t": "Gooool!",
+"k": "Goool!"
+},
+{
+"f": "vox/s94",
+"v": "female-04",
+"t": "Hadi birlikte oynayalım.",
+"k": "Hadi birlikte oynayalım."
+},
+{
+"f": "vox/s95",
+"v": "female-04",
+"t": "Harika bir inşaat!",
+"k": "Harika bir inşaat!"
+},
+{
+"f": "vox/s96",
+"v": "female-04",
+"t": "Harika sürdün!",
+"k": "Harika sürdün!"
+},
+{
+"f": "vox/s97",
+"v": "female-04",
+"t": "Harika!",
+"k": "Harika!"
+},
+{
+"f": "vox/s98",
+"v": "female-04",
+"t": "Hasta çocuğu ambulansa taşı!",
+"k": "Hasta çocuğu ambulansa taşı!"
+},
+{
+"f": "vox/s99",
+"v": "female-04",
+"t": "Horoz sabahları öter.",
+"k": "Horoz sabahları öter."
+},
+{
+"f": "vox/s100",
+"v": "female-04",
+"t": "Horoz!",
+"k": "Horoz!"
+},
+{
+"f": "vox/s101",
+"v": "female-04",
+"t": "Hortumuyla ses çıkarır.",
+"k": "Hortumuyla ses çıkarır."
+},
+{
+"f": "vox/s102",
+"v": "female-04",
+"t": "Kahverengi",
+"k": "Kahverengi"
+},
+{
+"f": "vox/s103",
+"v": "female-04",
+"t": "Kalbi römorka koy!",
+"k": "Kalbi römorka koy!"
+},
+{
+"f": "vox/s104",
+"v": "female-04",
+"t": "Kaleye şut çek!",
+"k": "Kaleye şut çek!"
+},
+{
+"f": "vox/s105",
+"v": "female-04",
+"t": "Kalp şeklinin yerini bul!",
+"k": "Kalp şeklinin yerini bul!"
+},
+{
+"f": "vox/s106",
+"v": "female-04",
+"t": "Kalp!",
+"k": "Kalp!"
+},
+{
+"f": "vox/s107",
+"v": "female-04",
+"t": "Kamyon ağır yükleri taşır.",
+"k": "Kamyon ağır yükleri taşır."
+},
+{
+"f": "vox/s108",
+"v": "female-04",
+"t": "Kamyon kutuları taşıyor!",
+"k": "Kamyon kutuları taşıyor!"
+},
+{
+"f": "vox/s109",
+"v": "female-04",
+"t": "Kamyon tamam!",
+"k": "Kamyon tamam!"
+},
+{
+"f": "vox/s110",
+"v": "female-04",
+"t": "Kamyon çamur olmuş!",
+"k": "Kamyon çamur olmuş!"
+},
+{
+"f": "vox/s111",
+"v": "female-04",
+"t": "Kamyon!",
+"k": "Kamyon!"
+},
+{
+"f": "vox/s112",
+"v": "female-04",
+"t": "Kare şeklinin yerini bul!",
+"k": "Kare şeklinin yerini bul!"
+},
+{
+"f": "vox/s113",
+"v": "female-04",
+"t": "Kare!",
+"k": "Kare!"
+},
+{
+"f": "vox/s114",
+"v": "female-04",
+"t": "Kareyi römorka koy!",
+"k": "Kareyi römorka koy!"
+},
+{
+"f": "vox/s115",
+"v": "female-04",
+"t": "Kedi miyav der.",
+"k": "Kedi miyav der."
+},
+{
+"f": "vox/s116",
+"v": "female-04",
+"t": "Kedi!",
+"k": "Kedi!"
+},
+{
+"f": "vox/s117",
+"v": "female-04",
+"t": "Kepçe tamam!",
+"k": "Kepçe tamam!"
+},
+{
+"f": "vox/s118",
+"v": "female-04",
+"t": "Kepçe toprağı kazar.",
+"k": "Kepçe toprağı kazar."
+},
+{
+"f": "vox/s119",
+"v": "female-04",
+"t": "Kepçe çamur olmuş!",
+"k": "Kepçe çamur olmuş!"
+},
+{
+"f": "vox/s120",
+"v": "female-04",
+"t": "Kepçe çukuru kazdı, ağaç diktik!",
+"k": "Kepçe çukuru kazdı, ağaç diktik!"
+},
+{
+"f": "vox/s121",
+"v": "female-04",
+"t": "Kepçe!",
+"k": "Kepçe!"
+},
+{
+"f": "vox/s122",
+"v": "female-04",
+"t": "Kepçeyle çukur kazalım!",
+"k": "Kepçeyle çukur kazalım!"
+},
+{
+"f": "vox/s123",
+"v": "female-04",
+"t": "Koyun mee der.",
+"k": "Koyun mee der."
+},
+{
+"f": "vox/s124",
+"v": "female-04",
+"t": "Koyun!",
+"k": "Koyun!"
+},
+{
+"f": "vox/s125",
+"v": "female-04",
+"t": "Kurt uluur.",
+"k": "Kurt uluur."
+},
+{
+"f": "vox/s126",
+"v": "female-04",
+"t": "Kurt!",
+"k": "Kurt!"
+},
+{
+"f": "vox/s127",
+"v": "female-04",
+"t": "Kutuları kamyona yükle!",
+"k": "Kutuları kamyona yükle!"
+},
+{
+"f": "vox/s128",
+"v": "female-04",
+"t": "Köpek hav hav der.",
+"k": "Köpek hav hav der."
+},
+{
+"f": "vox/s129",
+"v": "female-04",
+"t": "Köpek!",
+"k": "Köpek!"
+},
+{
+"f": "vox/s130",
+"v": "female-04",
+"t": "Küçük ambulansı bul!",
+"k": "Küçük ambulansı bul!"
+},
+{
+"f": "vox/s131",
+"v": "female-04",
+"t": "Küçük arabayı bul!",
+"k": "Küçük arabayı bul!"
+},
+{
+"f": "vox/s132",
+"v": "female-04",
+"t": "Küçük itfaiyeyi bul!",
+"k": "Küçük itfaiyeyi bul!"
+},
+{
+"f": "vox/s133",
+"v": "female-04",
+"t": "Küçük kamyonu bul!",
+"k": "Küçük kamyonu bul!"
+},
+{
+"f": "vox/s134",
+"v": "female-04",
+"t": "Küçük kepçeyi bul!",
+"k": "Küçük kepçeyi bul!"
+},
+{
+"f": "vox/s135",
+"v": "female-04",
+"t": "Küçük otobüsü bul!",
+"k": "Küçük otobüsü bul!"
+},
+{
+"f": "vox/s136",
+"v": "female-04",
+"t": "Küçük traktörü bul!",
+"k": "Küçük traktörü bul!"
+},
+{
+"f": "vox/s137",
+"v": "female-04",
+"t": "Kırmızı",
+"k": "Kırmızı"
+},
+{
+"f": "vox/s138",
+"v": "female-04",
+"t": "Kırmızı arabayı bul!",
+"k": "Kırmızı arabayı bul!"
+},
+{
+"f": "vox/s139",
+"v": "female-04",
+"t": "Mavi",
+"k": "Mavi"
+},
+{
+"f": "vox/s140",
+"v": "female-04",
+"t": "Mavi arabayı bul!",
+"k": "Mavi arabayı bul!"
+},
+{
+"f": "vox/s141",
+"v": "female-04",
+"t": "Maymun ağaçlara tırmanır, muz yer.",
+"k": "Maymun ağaçlara tırmanır, muz yer."
+},
+{
+"f": "vox/s142",
+"v": "female-04",
+"t": "Maymun!",
+"k": "Maymun!"
+},
+{
+"f": "vox/s143",
+"v": "female-04",
+"t": "Merhaba!",
+"k": "Merhaba!"
+},
+{
+"f": "vox/s144",
+"v": "female-04",
+"t": "Mor",
+"k": "Mor"
+},
+{
+"f": "vox/s145",
+"v": "female-04",
+"t": "Mor arabayı bul!",
+"k": "Mor arabayı bul!"
+},
+{
+"f": "vox/s146",
+"v": "female-04",
+"t": "Ne oynayalım?",
+"k": "Ne oynayalım?"
+},
+{
+"f": "vox/s147",
+"v": "female-04",
+"t": "Oldu!",
+"k": "Oldu!"
+},
+{
+"f": "vox/s148",
+"v": "female-04",
+"t": "Otobüs gidiyor.",
+"k": "Otobüs gidiyor."
+},
+{
+"f": "vox/s149",
+"v": "female-04",
+"t": "Otobüs insanları taşır.",
+"k": "Otobüs insanları taşır."
+},
+{
+"f": "vox/s150",
+"v": "female-04",
+"t": "Otobüs tamam!",
+"k": "Otobüs tamam!"
+},
+{
+"f": "vox/s151",
+"v": "female-04",
+"t": "Otobüs çamur olmuş!",
+"k": "Otobüs çamur olmuş!"
+},
+{
+"f": "vox/s152",
+"v": "female-04",
+"t": "Otobüs!",
+"k": "Otobüs!"
+},
+{
+"f": "vox/s153",
+"v": "female-04",
+"t": "Parmağınla ateşe su sık!",
+"k": "Parmağınla ateşe su sık!"
+},
+{
+"f": "vox/s154",
+"v": "female-04",
+"t": "Parmağını çamura sür, su sıkalım!",
+"k": "Parmağını çamura sür, su sıkalım!"
+},
+{
+"f": "vox/s155",
+"v": "female-04",
+"t": "Parçaları yerine koy!",
+"k": "Parçaları yerine koy!"
+},
+{
+"f": "vox/s156",
+"v": "female-04",
+"t": "Parçayı tut ve yerine sürükle!",
+"k": "Parçayı tut ve yerine sürükle!"
+},
+{
+"f": "vox/s157",
+"v": "female-04",
+"t": "Pembe",
+"k": "Pembe"
+},
+{
+"f": "vox/s158",
+"v": "female-04",
+"t": "Pırıl pırıl oldu!",
+"k": "Pırıl pırıl oldu!"
+},
+{
+"f": "vox/s159",
+"v": "female-04",
+"t": "Römorka 1 balya koy!",
+"k": "Römorka 1 balya koy!"
+},
+{
+"f": "vox/s160",
+"v": "female-04",
+"t": "Römorka 2 balya koy!",
+"k": "Römorka 2 balya koy!"
+},
+{
+"f": "vox/s161",
+"v": "female-04",
+"t": "Römorka 3 balya koy!",
+"k": "Römorka 3 balya koy!"
+},
+{
+"f": "vox/s162",
+"v": "female-04",
+"t": "Römorka 4 balya koy!",
+"k": "Römorka 4 balya koy!"
+},
+{
+"f": "vox/s163",
+"v": "female-04",
+"t": "Römorka 5 balya koy!",
+"k": "Römorka 5 balya koy!"
+},
+{
+"f": "vox/s164",
+"v": "female-04",
+"t": "Sarı",
+"k": "Sarı"
+},
+{
+"f": "vox/s165",
+"v": "female-04",
+"t": "Sarı arabayı bul!",
+"k": "Sarı arabayı bul!"
+},
+{
+"f": "vox/s166",
+"v": "female-04",
+"t": "Süper!",
+"k": "Süper!"
+},
+{
+"f": "vox/s167",
+"v": "female-04",
+"t": "Süpersin!",
+"k": "Süpersin!"
+},
+{
+"f": "vox/s168",
+"v": "female-04",
+"t": "Sırtında hörgücü vardır.",
+"k": "Sırtında hörgücü vardır."
+},
+{
+"f": "vox/s169",
+"v": "female-04",
+"t": "Tavuk gıt gıdak der.",
+"k": "Tavuk gıt gıdak der."
+},
+{
+"f": "vox/s170",
+"v": "female-04",
+"t": "Tavuk!",
+"k": "Tavuk!"
+},
+{
+"f": "vox/s171",
+"v": "female-04",
+"t": "Temel hazır!",
+"k": "Temel hazır!"
+},
+{
+"f": "vox/s172",
+"v": "female-04",
+"t": "Topa dokun ve kaleye doğru kaydır.",
+"k": "Topa dokun ve kaleye doğru kaydır."
+},
+{
+"f": "vox/s173",
+"v": "female-04",
+"t": "Traktör balyaları götürüyor!",
+"k": "Traktör balyaları götürüyor!"
+},
+{
+"f": "vox/s174",
+"v": "female-04",
+"t": "Traktör tamam!",
+"k": "Traktör tamam!"
+},
+{
+"f": "vox/s175",
+"v": "female-04",
+"t": "Traktör tarlada çalışır.",
+"k": "Traktör tarlada çalışır."
+},
+{
+"f": "vox/s176",
+"v": "female-04",
+"t": "Traktör çamur olmuş!",
+"k": "Traktör çamur olmuş!"
+},
+{
+"f": "vox/s177",
+"v": "female-04",
+"t": "Traktör!",
+"k": "Traktör!"
+},
+{
+"f": "vox/s178",
+"v": "female-04",
+"t": "Turuncu",
+"k": "Turuncu"
+},
+{
+"f": "vox/s179",
+"v": "female-04",
+"t": "Turuncu arabayı bul!",
+"k": "Turuncu arabayı bul!"
+},
+{
+"f": "vox/s180",
+"v": "female-04",
+"t": "Tut ve sürükle!",
+"k": "Tut ve sürükle!"
+},
+{
+"f": "vox/s181",
+"v": "female-04",
+"t": "Yangın söndü!",
+"k": "Yangın söndü!"
+},
+{
+"f": "vox/s182",
+"v": "female-04",
+"t": "Yangın var!",
+"k": "Yangın var!"
+},
+{
+"f": "vox/s183",
+"v": "female-04",
+"t": "Yaşasın!",
+"k": "Yaşasın!"
+},
+{
+"f": "vox/s184",
+"v": "female-04",
+"t": "Yeşil",
+"k": "Yeşil"
+},
+{
+"f": "vox/s185",
+"v": "female-04",
+"t": "Yeşil arabayı bul!",
+"k": "Yeşil arabayı bul!"
+},
+{
+"f": "vox/s186",
+"v": "female-04",
+"t": "Yolculara dokun, otobüse binsinler!",
+"k": "Yolculara dokun, otobüse binsinler!"
+},
+{
+"f": "vox/s187",
+"v": "female-04",
+"t": "Yolu sen yaptın!",
+"k": "Yolu sen yaptın!"
+},
+{
+"f": "vox/s188",
+"v": "female-04",
+"t": "Yolu tamamla!",
+"k": "Yolu tamamla!"
+},
+{
+"f": "vox/s189",
+"v": "female-04",
+"t": "Yıldız şeklinin yerini bul!",
+"k": "Yıldız şeklinin yerini bul!"
+},
+{
+"f": "vox/s190",
+"v": "female-04",
+"t": "Yıldız!",
+"k": "Yıldız!"
+},
+{
+"f": "vox/s191",
+"v": "female-04",
+"t": "Yıldızı römorka koy!",
+"k": "Yıldızı römorka koy!"
+},
+{
+"f": "vox/s192",
+"v": "female-04",
+"t": "Çok güzel boyadın!",
+"k": "Çok güzel boyadın!"
+},
+{
+"f": "vox/s193",
+"v": "female-04",
+"t": "Çok güzel oynadın!",
+"k": "Çok güzel oynadın!"
+},
+{
+"f": "vox/s194",
+"v": "female-04",
+"t": "Çok güzel!",
+"k": "Çok güzel!"
+},
+{
+"f": "vox/s195",
+"v": "female-04",
+"t": "Çukur hazır!",
+"k": "Çukur hazır!"
+},
+{
+"f": "vox/s196",
+"v": "female-04",
+"t": "Önce kepçeyle temel kazalım!",
+"k": "Önce kepçeyle temel kazalım!"
+},
+{
+"f": "vox/s197",
+"v": "female-04",
+"t": "Ördek vak vak der.",
+"k": "Ördek vak vak der."
+},
+{
+"f": "vox/s198",
+"v": "female-04",
+"t": "Ördek!",
+"k": "Ördek!"
+},
+{
+"f": "vox/s199",
+"v": "female-04",
+"t": "Ü ürü üüü!",
+"k": "Ü ürü üüü!"
+},
+{
+"f": "vox/s200",
+"v": "female-04",
+"t": "Üç",
+"k": "Üç"
+},
+{
+"f": "vox/s201",
+"v": "female-04",
+"t": "Üç balya!",
+"k": "Üç balya!"
+},
+{
+"f": "vox/s202",
+"v": "female-04",
+"t": "Üç yolcu bindi!",
+"k": "Üç yolcu bindi!"
+},
+{
+"f": "vox/s203",
+"v": "female-04",
+"t": "Üçgen şeklinin yerini bul!",
+"k": "Üçgen şeklinin yerini bul!"
+},
+{
+"f": "vox/s204",
+"v": "female-04",
+"t": "Üçgen!",
+"k": "Üçgen!"
+},
+{
+"f": "vox/s205",
+"v": "female-04",
+"t": "Üçgeni römorka koy!",
+"k": "Üçgeni römorka koy!"
+},
+{
+"f": "vox/s206",
+"v": "female-04",
+"t": "İhihihi!",
+"k": "İhihihi!"
+},
+{
+"f": "vox/s207",
+"v": "female-04",
+"t": "İki",
+"k": "İki"
+},
+{
+"f": "vox/s208",
+"v": "female-04",
+"t": "İki balya!",
+"k": "İki balya!"
+},
+{
+"f": "vox/s209",
+"v": "female-04",
+"t": "İki yolcu bindi!",
+"k": "İki yolcu bindi!"
+},
+{
+"f": "vox/s210",
+"v": "female-04",
+"t": "İnek möö der.",
+"k": "İnek möö der."
+},
+{
+"f": "vox/s211",
+"v": "female-04",
+"t": "İnek!",
+"k": "İnek!"
+},
+{
+"f": "vox/s212",
+"v": "female-04",
+"t": "İtfaiye tamam!",
+"k": "İtfaiye tamam!"
+},
+{
+"f": "vox/s213",
+"v": "female-04",
+"t": "İtfaiye yangını söndürür.",
+"k": "İtfaiye yangını söndürür."
+},
+{
+"f": "vox/s214",
+"v": "female-04",
+"t": "İtfaiye yola çıkıyor!",
+"k": "İtfaiye yola çıkıyor!"
+},
+{
+"f": "vox/s215",
+"v": "female-04",
+"t": "İtfaiye çamur olmuş!",
+"k": "İtfaiye çamur olmuş!"
+},
+{
+"f": "vox/s216",
+"v": "female-04",
+"t": "İtfaiye!",
+"k": "İtfaiye!"
+},
+{
+"f": "vox/s217",
+"v": "female-04",
+"t": "Şekilleri evdeki yerlerine koy!",
+"k": "Şekilleri evdeki yerlerine koy!"
+},
+{
+"f": "vox/s218",
+"v": "female-04",
+"t": "Şimdi ağaç dikelim.",
+"k": "Şimdi ağaç dikelim."
+},
+{
+"f": "vox/s219",
+"v": "female-04",
+"t": "Şimdi vince dokun, duvarları örelim.",
+"k": "Şimdi vince dokun, duvarları örelim."
+}
+]
