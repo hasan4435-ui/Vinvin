@@ -4,3 +4,4 @@
 - Yazı tipi: Amiri Quran — SIL Open Font License (OFL-AmiriQuran.txt).
 - Hikâyeler: Buhârî, Müslim, Nesâî, Ebû Dâvûd, Tirmizî rivayetleri ve siyer kaynaklarına dayanarak çocuklar için sadeleştirilmiştir. Peygamberimiz ve sahabeler resmedilmemiştir.
 - Hikâye ve hadis seslendirmeleri: yazgı-tts-1 (Apache-2.0, https://huggingface.co/erkamk/yazgi-tts-1) ile üretilmiştir. Asel: female-04, Erva: male-01.
+- İngilizce kelime sesleri: Kokoro-82M (Apache-2.0), af_heart sesi. Türkçe soru sesleri: yazgı-tts-1 female-04.
