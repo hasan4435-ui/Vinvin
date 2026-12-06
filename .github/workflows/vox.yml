@@ -13,7 +13,7 @@ jobs:
       - run: |
           sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null
           pip install -q "yazgi-tts[hub] @ https://huggingface.co/erkamk/yazgi-tts-1/resolve/main/dist/yazgi_tts-0.1.0-py3-none-any.whl" soundfile
-          python vox_uret.py
+          python vox_uret.py vox_liste.json
           git config user.name github-actions; git config user.email actions@github.com
           git pull -q --rebase origin main || true
           git add vox && git commit -m "Vın Vın: doğal kadın sesiyle konuşmalar (yazgı-tts-1, female-04)" && git push
