@@ -29,6 +29,8 @@ const TRQ={'Dinle ve doğru rengi seç.':1,'Dinle ve doğru sayıyı seç.':2,'D
 function trThenEn(q){const n=TRQ[q.q];if(!n||!ENW[q.say]){speak(q.say,true);return}try{speechSynthesis.cancel()}catch(e){}if(!ENA)ENA=new Audio();
  ENA.onended=()=>{setTimeout(()=>playEn(q.say),300)};ENA.muted=false;ENA.src='../din/tr/q'+n+'.mp3';const p=ENA.play();if(p&&p.catch)p.catch(()=>playEn(q.say))}
 function playEn(t,then){const f=ENW[String(t).trim()];if(!f)return false;try{speechSynthesis.cancel()}catch(e){}if(!ENA)ENA=new Audio();ENA.onended=then||null;ENA.muted=false;ENA.src='../din/en/'+f+'.mp3';const p=ENA.play();if(p&&p.catch)p.catch(()=>{});return true}
+let KA=null;function konuCal(id,fb){try{speechSynthesis.cancel()}catch(e){}if(!KA)KA=new Audio();KA.onerror=()=>{KA.onerror=null;fb()};KA.src='../din/konu/asel/'+id+'.mp3';const p=KA.play();if(p&&p.catch)p.catch(()=>{})}
+const konuDur=()=>{try{KA&&KA.pause()}catch(e){}};
 function speak(t,en,then){if(en&&playEn(t,then))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(strip(t));u.lang=en?'en-US':'tr-TR';const v=en?enV:trV;if(v)u.voice=v;u.rate=en?.8:.95;u.pitch=en?1.05:1.1;if(then)u.onend=then;speechSynthesis.speak(u)}catch(e){}}
 const snd=n=>{try{const a=new Audio('../sounds/'+n+'.mp3');a.volume=.7;a.play().catch(()=>{})}catch(e){}};
 
@@ -48,7 +50,7 @@ const ICON={moon:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/><
 const ico=(k,s=24)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
 const NAV=[['home','Bugün','home'],['play','Oyun Odası','play'],['din',"Kur'an Kursu",'moon'],['dersler','Dersler','book'],['odul','Ödüller','gift'],['veli','Veli','lock']];
 let view='home';
-function go(v,arg){view=v;try{speechSynthesis.cancel()}catch(e){}$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(v==='ders'&&b.dataset.v==='home')||(['giydir','hediye','boya','resim','galeri','board'].includes(v)&&b.dataset.v==='play')));
+function go(v,arg){view=v;try{speechSynthesis.cancel()}catch(e){}konuDur();$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(v==='ders'&&b.dataset.v==='home')||(['giydir','hediye','boya','resim','galeri','board'].includes(v)&&b.dataset.v==='play')));
  ({home:vHome,dersler:vDersler,play:vPlay,odul:vOdul,din:vDin,veli:vVeli,ders:vLesson,giydir:vGiydir,hediye:vHediye,boya:vBoya,resim:vResim,galeri:vGaleri})[v](arg);window.scrollTo(0,0);hdr()}
 function hdr(){$('#hstats').innerHTML=`<span class="chip st">★ ${D.stars}</span><span class="chip kt">${giftMini()} ${D.kutu}</span><span class="chip fl">${D.streak} gün</span>`}
 const giftMini=()=>`<svg viewBox="0 0 24 24" width="16" height="16"><rect x="4" y="10" width="16" height="11" fill="#ef6fa0" stroke="#3a2a4a" stroke-width="1.5"/><rect x="3" y="7" width="18" height="4" fill="#ef6fa0" stroke="#3a2a4a" stroke-width="1.5"/><path d="M12 7v14" stroke="#f6c344" stroke-width="3"/><path d="M12 7C9 2 6 5 9 7M12 7c3-5 6-2 3 0" stroke="#f6c344" stroke-width="2" fill="none"/></svg>`;
@@ -84,8 +86,8 @@ function vLesson(){if(!L)return go('home');const S=SUBJ[L.s],t=L.t;
   <div class="teacher">${FAIRY}<div class="bubble big"><b>${esc(t.n)}</b><br>Önce birlikte bakalım, sonra oyuna geçelim!</div></div>
   <div class="learn">${t.learn.map(x=>`<div class="lc">${x}</div>`).join('')}${t.voc?`<div class="voc">${t.voc.map(w=>`<button class="vw" data-en="${esc(w[0])}">${/^#/.test(w[1])?sw(w[1]):''}<b>${esc(w[0])}</b>${/^#/.test(w[1])?'':`<span>${esc(w[1])}</span>`}</button>`).join('')}</div>`:''}</div>
   <div class="acts"><button class="btn ghost" id="lis">${ico('snd',18)} Dinle</button><button class="btn" id="goQ">Hadi başlayalım →</button></div></div>`;
-  $('#bk').onclick=()=>go(L.pi!==null?'home':'dersler');$('#lis').onclick=()=>speak(t.n+'. '+t.learn.join('. '));$('#goQ').onclick=()=>{L.phase='q';vLesson()};$$('.vw').forEach(b=>b.onclick=()=>speak(b.dataset.en,true));
-  if(AUTO)setTimeout(()=>speak(t.n+'. '+t.learn.join('. ')),300);return}
+  $('#bk').onclick=()=>go(L.pi!==null?'home':'dersler');$('#lis').onclick=()=>konuCal(t.id,()=>speak(t.n+'. '+t.learn.join('. ')));$('#goQ').onclick=()=>{L.phase='q';vLesson()};$$('.vw').forEach(b=>b.onclick=()=>speak(b.dataset.en,true));
+  if(AUTO)setTimeout(()=>konuCal(t.id,()=>speak(t.n+'. '+t.learn.join('. '))),300);return}
  if(L.phase==='end')return vEnd();
  const q=L.qs[L.i],N=L.qs.length;L.tries=0;L.lock=false;
  M().innerHTML=`<div class="lesson" style="--c:${S.c}"><div class="lhead"><button class="back" id="bk">‹ Çık</button><span class="sub">${esc(t.n)}</span><span class="dots">${L.qs.map((_,j)=>`<i class="${j<L.i?'d':j===L.i?'c':''}"></i>`).join('')}</span></div>
