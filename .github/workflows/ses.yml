@@ -1,0 +1,20 @@
+name: seslendirme
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  s:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null
+          pip install -q "yazgi-tts[hub] @ https://huggingface.co/erkamk/yazgi-tts-1/resolve/main/dist/yazgi_tts-0.1.0-py3-none-any.whl" soundfile
+          python din/seslendir.py
+          du -sh din/anlatim; ls din/anlatim/*/ | head
+          git config user.name github-actions; git config user.email actions@github.com
+          git pull -q --rebase origin main || true
+          git add din/anlatim && git commit -m "Hikâye seslendirmeleri (yazgı-tts-1)" && git push
