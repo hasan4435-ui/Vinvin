@@ -3,3 +3,4 @@
 - Tilavet: Şeyh Ali el-Huzeyfî, Kral Fahd Kur'an-ı Kerim Basım Kompleksi kaydı (ayet ayet dosyalar everyayah.com üzerinden). Kompleks, tilavetlerinin uygulama ve internet sitelerinde ücretsiz kullanımına izin verir.
 - Yazı tipi: Amiri Quran — SIL Open Font License (OFL-AmiriQuran.txt).
 - Hikâyeler: Buhârî, Müslim, Nesâî, Ebû Dâvûd, Tirmizî rivayetleri ve siyer kaynaklarına dayanarak çocuklar için sadeleştirilmiştir. Peygamberimiz ve sahabeler resmedilmemiştir.
+- Hikâye ve hadis seslendirmeleri: yazgı-tts-1 (Apache-2.0, https://huggingface.co/erkamk/yazgi-tts-1) ile üretilmiştir. Asel: female-04, Erva: male-01.

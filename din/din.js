@@ -255,6 +255,7 @@ function scene(t){const W=400,H=220;const sky={gece:['#0f2147','#2c3f73'],dag:['
  return `<svg class="scene" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="sk${t}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#sk${t})"/>${g}</svg>`}
 
 /* ---------- Kur'an Kursu sekmesi (Erva ve Asel ortak) ---------- */
+const DIN_VOICE=(window.DIN_AGE==='kucuk')?'female-04':'male-01';
 const DIN_AGE=window.DIN_AGE||'buyuk',DIN_APP=window.DIN_APP||'app',DBASE='../din/';
 const dstate=()=>{if(!D.din)D.din={read:{},quiz:{},sure:{},ezber:{}};return D.din};
 const myStories=()=>HIKAYE.filter(h=>h.k==='her'||h.k===DIN_AGE).sort((a,b)=>DIN_AGE==='kucuk'?(a.k==='kucuk'?-1:1)-(b.k==='kucuk'?-1:1):(a.k==='buyuk'?-1:1)-(b.k==='buyuk'?-1:1));
@@ -265,10 +266,13 @@ const IDB={db:null,open(){return this.db?Promise.resolve(this.db):new Promise((o
  get(k){return this.open().then(db=>new Promise(ok=>{const q=db.transaction('k').objectStore('k').get(k);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})).catch(()=>null)},
  set(k,v){return this.open().then(db=>new Promise(ok=>{const t=db.transaction('k','readwrite');t.objectStore('k').put(v,k);t.oncomplete=()=>ok(true)}))},
  del(k){return this.open().then(db=>new Promise(ok=>{const t=db.transaction('k','readwrite');t.objectStore('k').delete(k);t.oncomplete=()=>ok(true)}))}};
-let DA=null;const stopAll=()=>{try{speechSynthesis.cancel()}catch(e){}if(DA){DA.pause();DA=null}$$('.hl').forEach(e=>e.classList.remove('hl'))};
+let DA=null;const stopAll=()=>{try{speechSynthesis.cancel()}catch(e){}if(DA){DA.onended=null;DA.onerror=null;DA.pause();DA=null}$$('.hl').forEach(e=>e.classList.remove('hl'))};
 const clean=t=>String(t).replace(/<[^>]+>/g,' ').replace(/ﷺ/g,' ').replace(/\((a\.s\.|s\.a\.v\.)\)/g,' ').replace(/\s+/g,' ').trim();
 function ttsChain(items,i=0,done){if(i>=items.length){done&&done();return}const [txt,el]=items[i];$$('.hl').forEach(e=>e.classList.remove('hl'));if(el){el.classList.add('hl');el.scrollIntoView({behavior:'smooth',block:'center'})}
  try{const u=new SpeechSynthesisUtterance(clean(txt));u.lang='tr-TR';if(typeof trV!=='undefined'&&trV)u.voice=trV;u.rate=DIN_AGE==='kucuk'?.9:.95;u.onend=()=>ttsChain(items,i+1,done);speechSynthesis.speak(u)}catch(e){}}
+function fileChain(items,i=0,fail,done){if(i>=items.length){$$('.hl').forEach(e=>e.classList.remove('hl'));done&&done();return}const [u,el]=items[i];$$('.hl').forEach(e=>e.classList.remove('hl'));if(el){el.classList.add('hl');el.scrollIntoView({behavior:'smooth',block:'center'})}
+ stopA();DA=new Audio(u);DA.onended=()=>{DA=null;setTimeout(()=>fileChain(items,i+1,fail,done),350)};DA.onerror=()=>{DA=null;fail&&fail(i)};DA.play().catch(()=>{})}
+const stopA=()=>{if(DA){DA.onended=null;DA.onerror=null;DA.pause();DA=null}};
 function playUrl(u,onend){stopAll();DA=new Audio(u);DA.onended=()=>{DA=null;onend&&onend()};DA.play().catch(()=>toast('Ses açılamadı'))}
 const MOSQUE=`<svg viewBox="0 0 400 120" class="dinban"><defs><linearGradient id="dbg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1e3a6b"/><stop offset="1" stop-color="#3d6aa8"/></linearGradient></defs><rect width="400" height="120" fill="url(#dbg)"/>${[...Array(26)].map((_,i)=>`<circle cx="${(i*67)%400}" cy="${(i*29)%60+6}" r="${i%3?1:1.8}" fill="#fff" opacity=".8"/>`).join('')}<path d="M330 20a16 16 0 1 0 10 28a13 13 0 1 1-10-28z" fill="#ffe08a"/><g fill="#f3ead6"><path d="M150 120V78Q200 28 250 78V120Z"/><rect x="120" y="84" width="160" height="36"/><path d="M96 120V44L101 30L106 44V120Z"/><path d="M294 120V44L299 30L304 44V120Z"/><circle cx="200" cy="40" r="4" fill="#ffe08a"/></g><g fill="#d9a520"><path d="M190 120V100Q200 90 210 100V120Z"/><path d="M140 108V98Q146 92 152 98V108Z"/><path d="M248 108V98Q254 92 260 98V108Z"/></g></svg>`;
 function vDin(sub){stopAll();const S=dstate();if(sub&&sub.h)return dinStory(sub.h);if(sub&&sub.s)return dinSure(sub.s);if(sub==='hadis')return dinHadis();
@@ -282,15 +286,17 @@ function vDin(sub){stopAll();const S=dstate();if(sub&&sub.h)return dinStory(sub.
  <div class="acts"><button class="btn ghost" id="allh">Bütün hadis kartları</button></div>
  <p class="muted small">Kur'an metni: Tanzil Projesi (tanzil.net), değiştirilmeden. Tilavet: Şeyh Ali el-Huzeyfî, Kral Fahd Kur'an-ı Kerim Basım Kompleksi kaydı (everyayah.com). Hikâyeler sahih kaynaklardaki rivayetlerin çocuklar için sadeleştirilmiş anlatımıdır; kaynakları her hikâyede yazılıdır.</p></div>`;
  $$('.scard').forEach(b=>b.onclick=()=>vDin({h:b.dataset.h}));$$('.sucard').forEach(b=>b.onclick=()=>vDin({s:+b.dataset.s}));
- $('#hday').onclick=()=>ttsChain([[hd.t+'. '+hd.a]]);$('#allh').onclick=()=>vDin('hadis')}
+ $('#hday').onclick=()=>{stopAll();fileChain([[`${DBASE}anlatim/${DIN_VOICE}/hadis_${dayI}.mp3`,$('#hday')]],0,()=>ttsChain([[hd.t+'. '+hd.a]]))};$('#allh').onclick=()=>vDin('hadis')}
 
 async function dinStory(id){const h=HIKAYE.find(x=>x.id===id),S=dstate(),key=DIN_APP+'-'+id,rec=await IDB.get(key);
  M().innerHTML=`<div class="din story"><div class="shead"><button class="back" id="bk">‹ Kur'an Kursu</button></div><div class="sc">${scene(h.sc)}</div><h1>${esc(h.t)}</h1><p class="src">Kaynak: ${esc(h.src)}</p>
- <div class="acts sticky"><button class="btn" id="play">${rec?'Annemin/Babamın sesiyle dinle':'Dinle'}</button><button class="btn ghost" id="stop">Durdur</button><button class="btn ghost sm" id="recb">${rec?'Kaydı yönet':'Kendi sesinizle kaydedin'}</button></div>
+ <div class="acts sticky"><button class="btn" id="play">${rec?'Annemin/Babamın sesiyle dinle':'Dinle'}</button><button class="btn ghost" id="stop">Durdur</button><button class="btn ghost sm" id="recb">${rec?'Kaydı yönet':'Kendi sesinizle kaydet (isteğe bağlı)'}</button></div>
  <div class="paras">${h.p.map((x,i)=>`<p data-i="${i}">${esc(x)}</p>`).join('')}</div>
  <div class="ders"><b>Ne öğrendik?</b><p>${esc(h.ders)}</p></div><div id="dq"></div></div>`;
  $('#bk').onclick=()=>{stopAll();vDin()};$('#stop').onclick=stopAll;
- $('#play').onclick=()=>{stopAll();if(rec){playUrl(URL.createObjectURL(rec))}else ttsChain([[h.t,null],...h.p.map((x,i)=>[x,$(`.paras p[data-i="${i}"]`)]),['Ne öğrendik? '+h.ders,$('.ders')]],0,()=>$$('.hl').forEach(e=>e.classList.remove('hl')))};
+ const tts=(from=0)=>{const all=[[h.t,null],...h.p.map((x,i)=>[x,$(`.paras p[data-i="${i}"]`)]),['Ne öğrendik? '+h.ders,$('.ders')]];ttsChain(all.slice(from),0,()=>$$('.hl').forEach(e=>e.classList.remove('hl')))};
+ $('#play').onclick=()=>{stopAll();if(rec){playUrl(URL.createObjectURL(rec));return}
+  const b=`${DBASE}anlatim/${DIN_VOICE}/${h.id}_`;fileChain([[b+'t.mp3',null],...h.p.map((x,i)=>[b+i+'.mp3',$(`.paras p[data-i="${i}"]`)]),[b+'d.mp3',$('.ders')]],0,i=>tts(i))};
  $('#recb').onclick=()=>pinThen(()=>recorder(key,h));
  dinQuiz(h)}
 function pinThen(f){modal(`<h2>Veli şifresi</h2><p class="muted">Hikâyeyi kendi sesinizle kaydetmek için.</p><input id="dp" type="password" inputmode="numeric" maxlength="8"><div class="acts"><button class="btn ghost" id="mc">Vazgeç</button><button class="btn" id="ms">Devam</button></div>`);$('#dp').focus();
@@ -332,4 +338,4 @@ function dinSure(no){const s=SURELER.find(x=>x.no===no),A=TANZIL[no],S=dstate();
 function dinHadis(){let i=0;const show=()=>{const h=HADIS[i];M().innerHTML=`<div class="din"><div class="shead"><button class="back" id="bk">‹ Kur'an Kursu</button><b>Hadis Kartları</b></div>
  <div class="hbig"><span class="lbl">${i+1} / ${HADIS.length}</span><q>${esc(h.t)}</q><em>${esc(h.k)}</em><p>${esc(h.a)}</p></div>
  <div class="acts center"><button class="btn ghost" id="pv">‹ Önceki</button><button class="btn" id="ls">Dinle</button><button class="btn ghost" id="nx">Sonraki ›</button></div></div>`;
- $('#bk').onclick=()=>{stopAll();vDin()};$('#ls').onclick=()=>ttsChain([[h.t+'. '+h.a,$('.hbig')]]);$('#pv').onclick=()=>{i=(i+HADIS.length-1)%HADIS.length;stopAll();show()};$('#nx').onclick=()=>{i=(i+1)%HADIS.length;stopAll();show()}};show()}
+ $('#bk').onclick=()=>{stopAll();vDin()};$('#ls').onclick=()=>{stopAll();fileChain([[`${DBASE}anlatim/${DIN_VOICE}/hadis_${i}.mp3`,$('.hbig')]],0,()=>ttsChain([[h.t+'. '+h.a,$('.hbig')]]))};$('#pv').onclick=()=>{i=(i+HADIS.length-1)%HADIS.length;stopAll();show()};$('#nx').onclick=()=>{i=(i+1)%HADIS.length;stopAll();show()}};show()}
