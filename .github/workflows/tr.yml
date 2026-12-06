@@ -16,4 +16,4 @@ jobs:
           python vox_uret.py tr_liste.json
           git config user.name github-actions; git config user.email actions@github.com
           git pull -q --rebase origin main || true
-          git add din/tr && git commit -m "Türkçe soru sesleri" && git push
+          python3 tools/make_sw.py && git add sw.js erva/sw.js asel/sw.js && git add din/tr && git commit -m "Türkçe soru sesleri" && git push
