@@ -201,7 +201,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <label class="facebtn" id="faceL"><span id="faceP"></span><b id="faceT">Golcüye fotoğraf koy</b><input type="file" accept="image/*" id="facein" hidden></label>
   <div class="vbox"><label for="vsel">Ses</label><select id="vsel"></select><button id="vtest">Dinle</button></div>
   <p>Anne-baba notu: telefonun sesini açın. iPhone'da yan taraftaki sessiz düğmesi açıksa sesler duyulmaz.<br><span style="font-size:12px;opacity:.75">Sesler ve fotoğraflar: GCompris (GPL-3.0), BigSoundBank (CC0), OpenTTD OpenSFX, Wikimedia Commons. Ayrıntılar: CREDITS.md</span></p>
-  <small style="opacity:.7;font-weight:600">Sürüm 19</small>
+  <small style="opacity:.7;font-weight:600">Sürüm 20</small>
 </div>
 
 <script>
@@ -338,11 +338,20 @@ function win(el,text,cls='drive'){lock=true;stars++;starN.textContent=stars;try{
 function next(){lock=false;if(mode==='task'){mode='explore';return explore()}({colors,count,size,shapes,farm,puzzle,wash,zoo,gol,boya,yol,sekilev,insaat})[mode]()}
 
 const GN={explore:'Araçlar',colors:'Renkler',count:'Sayalım',size:'Büyük Küçük',balloons:'Balonlar',shapes:'Şekiller',farm:'Çiftlik',puzzle:'Yapboz',wash:'Oto Yıkama',zoo:'Vahşi Hayvanlar',gol:'Gol',boya:'Boyama',yol:'Yol Yap',sekilev:'Şekil Evi',insaat:'İnşaat'};
-const GQ='gc-kuyruk';const gcSend=(o)=>{try{const g=window.goatcounter;if(navigator.onLine&&g&&g.count){g.count(o);return true}}catch(e){}return false};
-const gcFlush=()=>{let q=[];try{q=JSON.parse(localStorage.getItem(GQ)||'[]')}catch(e){}if(!q.length||!navigator.onLine||!(window.goatcounter&&window.goatcounter.count))return;const rest=q.filter(o=>!gcSend(o));try{localStorage.setItem(GQ,JSON.stringify(rest))}catch(e){}};
-addEventListener('online',()=>setTimeout(gcFlush,1500));addEventListener('load',()=>setTimeout(gcFlush,3000));
-const gcQueue=(o)=>{if(gcSend(o))return;try{const q=JSON.parse(localStorage.getItem(GQ)||'[]');q.push(o);localStorage.setItem(GQ,JSON.stringify(q.slice(-200)))}catch(e){}};
-const track=(p,t)=>gcQueue({path:p,title:t,event:true});
+/* Veli Takip kayıtları: kendi gönderimiz (sayaç koduna bağlı değil). Her kayıt yapıldığı günün tarihini taşır;
+   internet yoksa ya da gönderilemezse telefonda bekler, internet gelince yeniden denenir. */
+const GQ='gc-kuyruk',GCU='https://vinvin.goatcounter.com/count';
+const gcDay=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const gcURL=o=>GCU+'?'+[['p',o.path],['t',o.title||''],['e','true'],['s',(screen&&screen.width)||0],['b','0'],['rnd',Math.random().toString(36).slice(2,7)]].filter(x=>x[1]!=='').map(x=>x[0]+'='+encodeURIComponent(x[1])).join('&');
+let gcBusy=false;
+const gcLoad=()=>{try{return JSON.parse(localStorage.getItem(GQ)||'[]')}catch(e){return[]}};
+const gcSave=q=>{try{localStorage.setItem(GQ,JSON.stringify(q.slice(-300)))}catch(e){}};
+async function gcFlush(){if(gcBusy||!navigator.onLine)return;let q=gcLoad();if(!q.length)return;if(q.some(x=>!x.id)){q=q.map(x=>x.id?x:Object.assign({},x,{id:'e'+Math.random().toString(36).slice(2,9)}));gcSave(q)}gcBusy=true;
+ try{for(const o of q.slice()){try{await fetch(gcURL(o),{mode:'no-cors',cache:'no-store',keepalive:true});q=gcLoad().filter(x=>x.id!==o.id);gcSave(q);try{localStorage.setItem('gc-son',String(Date.now()))}catch(e){}}catch(e){try{localStorage.setItem('gc-hata',String(Date.now()))}catch(z){}break}}}finally{gcBusy=false}}
+const gcQueue=o=>{o.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);const q=gcLoad();q.push(o);gcSave(q);gcFlush()};
+addEventListener('online',()=>setTimeout(gcFlush,1000));addEventListener('load',()=>setTimeout(gcFlush,1500));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(gcFlush,800)});setInterval(gcFlush,60000);
+const track=(p,t)=>gcQueue({path:p+' | @'+gcDay(),title:t,event:true});
 function go(m){gen++;lock=false;mode=m;waterOff();againFn=null;if(m==='farm'||m==='zoo')farmQ=false;if(GN[m])track('oyun-'+m,GN[m]);({menu,explore,colors,count,size,balloons,shapes,farm,puzzle,wash,zoo,gol,boya,yol,sekilev,insaat})[m]()}
 
 let sLv=0,fLv=0,pLv=0;

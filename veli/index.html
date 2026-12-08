@@ -76,13 +76,17 @@ function range(){const now=new Date(),d0=new Date(now.getFullYear(),now.getMonth
  return{s,e}}
 async function api(params){const r=await fetch(SITE+'/api/v0/stats/hits?'+params,{headers:{Authorization:'Bearer '+KEY,'Content-Type':'application/json'}});
  if(r.status===401||r.status===403)throw new Error('ANAHTAR');if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
-async function fetchAll(){const {s,e}=range(),out=[],ex=[];
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function wanted(){const {s,e}=range(),set=new Set();for(let d=new Date(s);d<e;d=new Date(d.getTime()+864e5))set.add(ymd(d));return set}
+async function fetchAll(){const {s}=range(),e=new Date(Math.ceil(Date.now()/36e5)*36e5),out=[],ex=[];
  for(let page=0;page<10;page++){const q=new URLSearchParams({start:s.toISOString(),end:e.toISOString(),limit:'100',group:'day'});if(ex.length)q.set('exclude_paths',ex.join(','));
   const j=await api(q.toString());for(const h of j.hits||[]){out.push(h);ex.push(h.path_id)}if(!j.more)break}
  return out}
 
-function classify(hits){const by={Erva:[],Asel:[],Ömer:[]},opens={Erva:0,Asel:0,Ömer:0};
- for(const h of hits){const days=(h.stats||[]).filter(x=>x.daily>0).map(x=>x.day);if(!days.length&&h.count)days.push('');const p=h.path||'';
+function classify(hits){const by={Erva:[],Asel:[],Ömer:[]},opens={Erva:0,Asel:0,Ömer:0},W=wanted();
+ for(const h of hits){let p=h.path||'',days;const dm=/ \| @(\d{4}-\d\d-\d\d)$/.exec(p);
+  if(dm){p=p.slice(0,dm.index);days=W.has(dm[1])?[dm[1]]:[]}else{days=(h.stats||[]).filter(x=>x.daily>0&&W.has(x.day)).map(x=>x.day);if(!days.length&&h.count&&RANGE==='bugun'&&(h.stats||[]).every(x=>!x.daily))days.push('')}
+  if(!days.length)continue;
   let kid=null,txt=null;
   const mm=p.match(/^(Erva|Asel) \| (.*)$/);
   if(mm){kid=mm[1];txt=mm[2]}

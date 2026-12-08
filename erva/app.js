@@ -149,7 +149,7 @@ function vVeli(){if(!veliOk){M().innerHTML=`<div class="pin"><h1>Veli Paneli</h1
  <section class="card"><h2>Desteğe ihtiyaç duyduğu konular</h2>${weak.length?weak.map(w=>`<p><b>${SUBJ[w.k].n}</b> · ${esc(w.t.n)}: %${w.p} (${w.n} soru)</p>`).join(''):'<p class="muted">Yeterli veri oluşunca burada görünecek (konu başına en az 3 soru).</p>'}</section>
  <section class="card"><h2>Ödül istekleri</h2>${D.reqs.filter(q=>q.st==='bekliyor').map(q=>`<div class="rq"><b>${esc(q.n)}</b> <span>${q.d}</span> <button class="btn sm" data-a="${q.id}">Onayla</button> <button class="btn sm ghost" data-r="${q.id}">Reddet</button></div>`).join('')||'<p class="muted">Bekleyen istek yok.</p>'}</section>
  <section class="card"><h2>Ödülleri düzenle</h2><div id="rwe">${D.rewards.map(r=>`<div class="rwe"><input value="${esc(r.n)}" data-n="${r.id}"><input type="number" min="10" value="${r.c}" data-c="${r.id}"><button class="btn sm ghost" data-del="${r.id}">Sil</button></div>`).join('')}</div><div class="acts"><button class="btn sm ghost" id="addR">+ Ödül ekle</button><button class="btn sm" id="saveR">Kaydet</button></div></section>
- <section class="card"><h2>Ayarlar</h2><div class="acts"><button class="btn sm ghost" id="unl">Atölyeyi bugün için aç</button><button class="btn sm ghost" id="np">Şifreyi değiştir</button><button class="btn sm ghost" id="fc">Erva'nın fotoğrafını değiştir</button>${FACE?'<button class="btn sm ghost" id="fx">Fotoğrafı kaldır</button>':''}<button class="btn sm" id="rep">WhatsApp'la rapor gönder</button><button class="btn sm ghost" id="out">Panelden çık</button></div><p class="muted">Veriler bu cihazda saklanır. Uygulama telefonun diğer uygulamalarını kısıtlayamaz; ekran süresini iPhone/iPad'de "Ekran Süresi", Android'de "Family Link" ile ayarlayabilirsiniz.</p></section>`;
+ <section class="card"><h2>Ayarlar</h2><div class="acts"><button class="btn sm ghost" id="unl">Atölyeyi bugün için aç</button><button class="btn sm ghost" id="np">Şifreyi değiştir</button><button class="btn sm ghost" id="fc">Erva'nın fotoğrafını değiştir</button>${FACE?'<button class="btn sm ghost" id="fx">Fotoğrafı kaldır</button>':''}<button class="btn sm" id="rep">WhatsApp'la rapor gönder</button><button class="btn sm ghost" id="gcnow">Veli Takip'e şimdi gönder</button><button class="btn sm ghost" id="out">Panelden çık</button></div><p class="muted">Veli Takip: ${gcLoad().length?`<b>${gcLoad().length} kayıt gönderilmeyi bekliyor</b>`:"bekleyen kayıt yok ✓"}${(()=>{const t=+localStorage.getItem("gc-son")||0;return t?" · son gönderim "+new Date(t).toLocaleString("tr-TR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):""})()}</p><p class="muted">Veriler bu cihazda saklanır. Uygulama telefonun diğer uygulamalarını kısıtlayamaz; ekran süresini iPhone/iPad'de "Ekran Süresi", Android'de "Family Link" ile ayarlayabilirsiniz.</p></section>`;
  $$('[data-a]').forEach(b=>b.onclick=()=>{const q=D.reqs.find(x=>x.id==b.dataset.a);q.st='onay';save();toast('Onaylandı');vVeli()});
  $$('[data-r]').forEach(b=>b.onclick=()=>{const q=D.reqs.find(x=>x.id==b.dataset.r);q.st='red';D.stars+=q.c;save();hdr();vVeli()});
  $$('[data-del]').forEach(b=>b.onclick=()=>{D.rewards=D.rewards.filter(r=>r.id!=b.dataset.del);save();vVeli()});
@@ -159,6 +159,7 @@ function vVeli(){if(!veliOk){M().innerHTML=`<div class="pin"><h1>Veli Paneli</h1
  $('#np').onclick=()=>{modal(`<h2>Yeni şifre</h2><input id="np1" type="password" inputmode="numeric" maxlength="8"><div class="acts"><button class="btn ghost" id="mc">Vazgeç</button><button class="btn" id="ms">Kaydet</button></div>`);$('#mc').onclick=closeModal;$('#ms').onclick=()=>{const v=$('#np1').value.trim();if(v.length<4)return toast('En az 4 hane');D.pin=v;save();closeModal();toast('Şifre değişti')}};
  $('#fc').onclick=pickFace;if($('#fx'))$('#fx').onclick=()=>{FACE=null;try{localStorage.setItem('erva-face','none')}catch(e){}vVeli()};
  $('#rep').onclick=report;
+ $('#gcnow').onclick=async()=>{const n=gcLoad().length;if(!navigator.onLine)return toast('İnternet yok, bağlanınca kendiliğinden gönderilecek');await gcFlush();const k=gcLoad().length;toast(k?k+' kayıt gönderilemedi. İnternet bağlantısını kontrol edin.':(n?n+' kayıt gönderildi ✓':'Bekleyen kayıt yok, hepsi gönderilmiş ✓'));vVeli()};
  $('#out').onclick=()=>{veliOk=false;go('home')}}
 
 /* ---------- ATÖLYE ---------- */
@@ -223,11 +224,20 @@ const BADGES=[{n:'İlk Adım',d:'İlk sorunu çözdün',ok:()=>D.totN>0},{n:'3 G
  {n:'Genç Ressam',d:'3 resim dersi tamamladın',ok:()=>D.artDone.length>=3},{n:'Usta Ressam',d:'Bütün resim derslerini bitirdin',ok:()=>D.artDone.length>=ART.length},{n:'Matematik Kahramanı',d:'Matematikte 50 doğru',ok:()=>SUBJ.mat.topics.reduce((a,t)=>a+((D.stats[t.id]||{}).c||0),0)>=50}];
 
 const WHO='Erva';
-const GQ='gc-kuyruk';const gcSend=(o)=>{try{const g=window.goatcounter;if(navigator.onLine&&g&&g.count){g.count(o);return true}}catch(e){}return false};
-const gcFlush=()=>{let q=[];try{q=JSON.parse(localStorage.getItem(GQ)||'[]')}catch(e){}if(!q.length||!navigator.onLine||!(window.goatcounter&&window.goatcounter.count))return;const rest=q.filter(o=>!gcSend(o));try{localStorage.setItem(GQ,JSON.stringify(rest))}catch(e){}};
-addEventListener('online',()=>setTimeout(gcFlush,1500));addEventListener('load',()=>setTimeout(gcFlush,3000));
-const gcQueue=(o)=>{if(gcSend(o))return;try{const q=JSON.parse(localStorage.getItem(GQ)||'[]');q.push(o);localStorage.setItem(GQ,JSON.stringify(q.slice(-200)))}catch(e){}};
-const track=(p)=>gcQueue({path:WHO+' | '+p,title:WHO,event:true});
+/* Veli Takip kayıtları: kendi gönderimiz (sayaç koduna bağlı değil). Her kayıt yapıldığı günün tarihini taşır;
+   internet yoksa ya da gönderilemezse telefonda bekler, internet gelince yeniden denenir. */
+const GQ='gc-kuyruk',GCU='https://vinvin.goatcounter.com/count';
+const gcDay=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const gcURL=o=>GCU+'?'+[['p',o.path],['t',o.title||''],['e','true'],['s',(screen&&screen.width)||0],['b','0'],['rnd',Math.random().toString(36).slice(2,7)]].filter(x=>x[1]!=='').map(x=>x[0]+'='+encodeURIComponent(x[1])).join('&');
+let gcBusy=false;
+const gcLoad=()=>{try{return JSON.parse(localStorage.getItem(GQ)||'[]')}catch(e){return[]}};
+const gcSave=q=>{try{localStorage.setItem(GQ,JSON.stringify(q.slice(-300)))}catch(e){}};
+async function gcFlush(){if(gcBusy||!navigator.onLine)return;let q=gcLoad();if(!q.length)return;if(q.some(x=>!x.id)){q=q.map(x=>x.id?x:Object.assign({},x,{id:'e'+Math.random().toString(36).slice(2,9)}));gcSave(q)}gcBusy=true;
+ try{for(const o of q.slice()){try{await fetch(gcURL(o),{mode:'no-cors',cache:'no-store',keepalive:true});q=gcLoad().filter(x=>x.id!==o.id);gcSave(q);try{localStorage.setItem('gc-son',String(Date.now()))}catch(e){}}catch(e){try{localStorage.setItem('gc-hata',String(Date.now()))}catch(z){}break}}}finally{gcBusy=false}}
+const gcQueue=o=>{o.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);const q=gcLoad();q.push(o);gcSave(q);gcFlush()};
+addEventListener('online',()=>setTimeout(gcFlush,1000));addEventListener('load',()=>setTimeout(gcFlush,1500));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(gcFlush,800)});setInterval(gcFlush,60000);
+const track=(p)=>gcQueue({path:WHO+' | '+p+' | @'+gcDay(),title:WHO,event:true});
 function report(){ensureDay();const t=new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'}),d=D.days[today()]||{q:0,c:0};
  const weak=Object.entries(D.stats).filter(([,s])=>s.n>=3).map(([id,s])=>{const k=Object.keys(SUBJ).find(k=>SUBJ[k].topics.some(x=>x.id===id));return{k,p:Math.round(s.c/s.n*100),t:topicOf(k,id)}}).sort((a,b)=>a.p-b.p).slice(0,3);
  const L1=[`📚 ${WHO} – ${t}`,'',...D.plan.items.map(it=>`${it.done?'✅':'⬜'} ${SUBJ[it.s].n} (${topicOf(it.s,it.t).n}): ${it.done?it.score+'/'+it.n+' doğru':'yapılmadı'}`),'',`Bugün çözülen soru: ${d.q}, doğru: ${d.c}`,`Seri: ${D.streak} gün · Yıldız: ${D.stars}`];
