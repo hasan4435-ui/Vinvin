@@ -8,7 +8,7 @@ const KEY='erva-akademi-v1',GKEY='erva-galeri-v1';
 const DEF={xp:0,stars:0,streak:0,lastDone:null,plan:null,stats:{},mist:[],days:{},totC:0,totN:0,fixed:0,
  rewards:[{id:1,n:'Dışarıda yemek',c:150},{id:2,n:'Gezmeye gitmek',c:250},{id:3,n:'Hediye',c:400}],reqs:[],pin:'1234',artDone:[],unlock:null};
 let D;try{D=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){D=Object.assign({},DEF)}
-let FACE='erva.jpg';try{const f=localStorage.getItem('erva-face');if(f)FACE=f==='none'?null:f}catch(e){}
+let FACE=null;try{const f=localStorage.getItem('erva-face');if(f)FACE=f==='none'?null:f}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
 let GAL=[];try{GAL=JSON.parse(localStorage.getItem(GKEY)||'[]')}catch(e){}
 const saveGal=()=>{try{localStorage.setItem(GKEY,JSON.stringify(GAL))}catch(e){toast('Galeri dolu, eski bir resmi sil.')}};
@@ -64,9 +64,10 @@ function vHome(){ensureDay();const P=D.plan,doneN=P.items.filter(i=>i.done).leng
  <h2>Bugünkü özel dersin</h2><div class="plan">${P.items.map((it,i)=>{const S=SUBJ[it.s],T=topicOf(it.s,it.t);return `<button class="pcard${it.done?' done':''}" data-i="${i}" style="--c:${S.c}"><span class="sub">${S.n}</span><b>${esc(T.n)}</b><span class="meta">${it.n} soru · ${it.done?'Tamamlandı · '+it.score+'/'+it.n:'Başla'}</span></button>`}).join('')}</div>
  <div class="row2"><button class="acard ${artOpen()?'open':''}" id="toArt">${PAINT}<div><b>Resim Atölyesi</b><span>${artOpen()?'Açık! Ressam öğretmen seni bekliyor.':'Bugünkü 3 dersi bitirince açılır.'}</span></div></button>
  <button class="acard" id="toMist"><div class="bigN">${D.mist.length}</div><div><b>Hata Defteri</b><span>${D.mist.length?'Yanlışlarını tekrar et, puan kazan.':'Hiç yanlışın yok, harika!'}</span></div></button></div>
+ <button class="msgbtn" id="gb">💬 Babama mesaj gönder (öneri / hata)</button>
  <h2>Rozetlerin</h2><div class="badges">${badges}</div>`;
  $$('.pcard').forEach(b=>b.onclick=()=>{const it=P.items[b.dataset.i];startLesson(it.s,it.t,it.n,+b.dataset.i)});
- $('#face').onclick=pickFace;$('#toArt').onclick=()=>go('atolye');$('#toMist').onclick=()=>go('hata')}
+ $('#face').onclick=faceMenu;$('#toArt').onclick=()=>go('atolye');$('#gb').onclick=geriBildirim;$('#toMist').onclick=()=>go('hata')}
 
 /* ---------- DERSLER ---------- */
 function vDersler(){M().innerHTML=`<h1>Dersler</h1><p class="muted">Bir konuya dokunarak ekstra çalışabilirsin. Çubuklar o konudaki başarını gösterir.</p>${Object.entries(SUBJ).map(([k,S])=>`<section class="subj" style="--c:${S.c}"><h2>${S.n}</h2><div class="topics">${S.topics.map(t=>{const s=D.stats[t.id],p=s?Math.round(s.c/s.n*100):null;return `<button class="topic" data-s="${k}" data-t="${t.id}"><b>${esc(t.n)}</b><span class="th">${esc(t.th)}</span><span class="bar"><i style="width:${p??0}%"></i></span><span class="pc">${p===null?'Henüz çalışılmadı':'%'+p+' başarı · '+s.n+' soru'}</span></button>`}).join('')}${OPEN[k]?`<button class="topic open" data-s="${k}" data-o="1"><b>Yazılı Provası</b><span class="th">Açık uçlu sorular</span><span class="pc">Cevabını yaz, örnek cevapla karşılaştır</span></button>`:''}</div></section>`).join('')}`;
@@ -157,7 +158,7 @@ function vVeli(){if(!veliOk){M().innerHTML=`<div class="pin"><h1>Veli Paneli</h1
  $('#saveR').onclick=()=>{D.rewards.forEach(r=>{const n=$(`[data-n="${r.id}"]`),c=$(`[data-c="${r.id}"]`);if(n)r.n=n.value.trim()||r.n;if(c)r.c=Math.max(10,parseInt(c.value)||r.c)});save();toast('Ödüller kaydedildi')};
  $('#unl').onclick=()=>{D.unlock=today();save();toast('Atölye bugün için açıldı')};
  $('#np').onclick=()=>{modal(`<h2>Yeni şifre</h2><input id="np1" type="password" inputmode="numeric" maxlength="8"><div class="acts"><button class="btn ghost" id="mc">Vazgeç</button><button class="btn" id="ms">Kaydet</button></div>`);$('#mc').onclick=closeModal;$('#ms').onclick=()=>{const v=$('#np1').value.trim();if(v.length<4)return toast('En az 4 hane');D.pin=v;save();closeModal();toast('Şifre değişti')}};
- $('#fc').onclick=pickFace;if($('#fx'))$('#fx').onclick=()=>{FACE=null;try{localStorage.setItem('erva-face','none')}catch(e){}vVeli()};
+ $('#fc').onclick=faceMenu;if($('#fx'))$('#fx').onclick=()=>{FACE=null;try{localStorage.setItem('erva-face','none')}catch(e){}vVeli()};
  $('#rep').onclick=report;
  $('#gcnow').onclick=async()=>{const n=gcLoad().length;if(!navigator.onLine)return toast('İnternet yok, bağlanınca kendiliğinden gönderilecek');await gcFlush();const k=gcLoad().length;toast(k?k+' kayıt gönderilemedi. İnternet bağlantısını kontrol edin.':(n?n+' kayıt gönderildi ✓':'Bekleyen kayıt yok, hepsi gönderilmiş ✓'));vVeli()};
  $('#out').onclick=()=>{veliOk=false;go('home')}}
@@ -245,6 +246,23 @@ function report(){ensureDay();const t=new Date().toLocaleDateString('tr-TR',{day
  const rq=D.reqs.filter(q=>q.st==='bekliyor');if(rq.length)L1.push('','Onay bekleyen ödül: '+rq.map(q=>q.n).join(', '));
  const txt=L1.join('\n');track('Rapor gönderildi');
  if(navigator.share)navigator.share({text:txt}).catch(()=>{});else location.href='https://wa.me/?text='+encodeURIComponent(txt)}
+/* ---------- fotoğraf: aile koduyla şifreli dosyadan, ya da galeriden (sadece bu cihazda saklanır) ---------- */
+async function faceFromCode(code){const r=await fetch('yuz.enc',{cache:'no-cache'});const j=await r.json();const b=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+ const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(String(code).toUpperCase().replace(/[^A-Z0-9]/g,'')),'PBKDF2',false,['deriveKey']);
+ const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b(j.s),iterations:250000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+ return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b(j.i)},k,b(j.c)))}
+function setFace(d){FACE=d;try{localStorage.setItem('erva-face',FACE)}catch(e){}}
+function faceMenu(){modal(`<h2>Fotoğraf</h2><p class="muted">Aile kodunu girersen fotoğrafın kendiliğinden gelir. Fotoğraf sadece bu cihazda saklanır.</p><input id="fk" placeholder="Aile kodu (örnek: ABCD-EFGH-JKLM)" autocomplete="off" autocapitalize="characters" spellcheck="false"><div class="acts"><button class="btn" id="fko">Kodla yükle</button><button class="btn ghost" id="fgal">Galeriden seç</button><button class="btn ghost" id="mc">Kapat</button></div>`);
+ $('#mc').onclick=closeModal;$('#fgal').onclick=()=>{closeModal();pickFace()};
+ $('#fko').onclick=async()=>{const c=$('#fk').value.trim();if(!c)return;$('#fko').textContent='Açılıyor…';try{setFace(await faceFromCode(c));closeModal();toast('Fotoğraf yüklendi!');go(view==='veli'?'veli':'home')}catch(e){$('#fko').textContent='Kodla yükle';toast(navigator.onLine?'Kod yanlış görünüyor, tekrar dene':'İnternet gerekiyor, bağlanınca tekrar dene')}}}
+/* eski sürümden kalan fotoğrafı cihaza taşı (bir kereye mahsus) */
+(async()=>{try{if(FACE||localStorage.getItem('erva-face')||!('caches' in window))return;const r=await caches.match('erva.jpg',{ignoreSearch:true});if(!r)return;const bl=await r.blob();const fr=new FileReader();fr.onload=()=>{setFace(fr.result);if(view==='home')vHome()};fr.readAsDataURL(bl)}catch(e){}})();
+/* ---------- öneri / hata bildirimi (Veli Takip'e gider; WhatsApp ve SIM kart gerekmez) ---------- */
+function geriBildirim(){modal(`<h2>Babama mesaj gönder</h2><p class="muted">Uygulamada bir hata mı buldun ya da bir şey eklensin mi istiyorsun? Yaz, babana gitsin.</p>
+ <div class="chips">${['Fikrim var','Hata buldum','Şunu ekleyin'].map((t,i)=>`<button class="pill${i===0?' on':''}" data-t="${t}">${t}</button>`).join('')}</div>
+ <textarea id="gbt" rows="4" maxlength="300" placeholder="Buraya yaz..."></textarea><div class="acts"><button class="btn ghost" id="mc">Vazgeç</button><button class="btn" id="gbs">Gönder</button></div>`);
+ let tur='Fikrim var';$$('.mbox .pill').forEach(b=>b.onclick=()=>{tur=b.dataset.t;$$('.mbox .pill').forEach(x=>x.classList.toggle('on',x===b))});$('#mc').onclick=closeModal;
+ $('#gbs').onclick=()=>{const t=$('#gbt').value.trim().replace(/\s+/g,' ');if(t.length<2)return toast('Önce bir şeyler yaz');track('MESAJ | '+tur+' | '+t.slice(0,300)+' | ekran: '+view);closeModal();confetti(30);toast(navigator.onLine?'Mesajın babana gönderildi!':'Mesajın kaydedildi, internet gelince gidecek.')}}
 /* ---------- başlat ---------- */
 $('#nav').innerHTML=NAV.map(([v,n,i])=>`<button data-v="${v}" class="${v==='home'?'on':''}">${ico(i)}<span>${n}</span></button>`).join('');
 $$('#nav button').forEach(b=>b.onclick=()=>{if(b.dataset.v!=='veli')veliOk=false;go(b.dataset.v)});
