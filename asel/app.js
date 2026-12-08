@@ -50,8 +50,8 @@ const ICON={moon:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/><
 const ico=(k,s=24)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
 const NAV=[['home','Bugün','home'],['play','Oyun Odası','play'],['din',"Kur'an Kursu",'moon'],['dersler','Dersler','book'],['odul','Ödüller','gift'],['veli','Veli','lock']];
 let view='home';
-function go(v,arg){view=v;try{speechSynthesis.cancel()}catch(e){}konuDur();$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(v==='ders'&&b.dataset.v==='home')||(['giydir','hediye','boya','resim','galeri','board'].includes(v)&&b.dataset.v==='play')));
- ({home:vHome,dersler:vDersler,play:vPlay,odul:vOdul,din:vDin,veli:vVeli,ders:vLesson,giydir:vGiydir,hediye:vHediye,boya:vBoya,resim:vResim,galeri:vGaleri})[v](arg);window.scrollTo(0,0);hdr()}
+function go(v,arg){if(typeof stopGame==='function')stopGame();view=v;document.body.classList.toggle('nofab',v==='oyun');try{speechSynthesis.cancel()}catch(e){}konuDur();$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(v==='ders'&&b.dataset.v==='home')||(['giydir','hediye','boya','resim','galeri','board','oyun'].includes(v)&&b.dataset.v==='play')));
+ ({home:vHome,dersler:vDersler,play:vPlay,odul:vOdul,oyun:vOyun,din:vDin,veli:vVeli,ders:vLesson,giydir:vGiydir,hediye:vHediye,boya:vBoya,resim:vResim,galeri:vGaleri})[v](arg);window.scrollTo(0,0);hdr()}
 function hdr(){$('#hstats').innerHTML=`<span class="chip st">★ ${D.stars}</span><span class="chip kt">${giftMini()} ${D.kutu}</span><span class="chip fl">${D.streak} gün</span>`}
 const giftMini=()=>`<svg viewBox="0 0 24 24" width="16" height="16"><rect x="4" y="10" width="16" height="11" fill="#ef6fa0" stroke="#3a2a4a" stroke-width="1.5"/><rect x="3" y="7" width="18" height="4" fill="#ef6fa0" stroke="#3a2a4a" stroke-width="1.5"/><path d="M12 7v14" stroke="#f6c344" stroke-width="3"/><path d="M12 7C9 2 6 5 9 7M12 7c3-5 6-2 3 0" stroke="#f6c344" stroke-width="2" fill="none"/></svg>`;
 const M=()=>$('#main');
@@ -125,8 +125,8 @@ function vPlay(){if(!playOpen()){M().innerHTML=`<div class="empty">${FAIRY}<h1>O
  <button class="room" data-v="hediye" style="--c:#8e6bbf">${giftSvg({paper:2,pat:'kalp',rib:7,bow:'fiyonk',shape:'kare'},120)}<b>Hediye Atölyesi</b><span>${D.kutu} kutun var</span></button>
  <button class="room" data-v="boya" style="--c:#4a90e2"><svg viewBox="0 0 120 120" width="110"><rect x="10" y="10" width="100" height="100" rx="12" fill="#fff" stroke="#3a2a4a" stroke-width="3"/><path d="M60 40C40 10 15 25 25 50C30 62 50 60 60 55C70 60 90 62 95 50C105 25 80 10 60 40Z" fill="#ef6fa0" stroke="#3a2a4a" stroke-width="3"/><path d="M58 56C40 60 30 80 40 90C52 96 58 78 60 64C62 78 68 96 80 90C90 80 80 60 62 56Z" fill="#c3a9ec" stroke="#3a2a4a" stroke-width="3"/></svg><b>Boyama</b><span>Dokun ve boya</span></button>
  <button class="room" data-v="resim" style="--c:#4fb36b"><svg viewBox="0 0 120 120" width="110"><rect x="14" y="14" width="92" height="74" rx="6" fill="#fff" stroke="#3a2a4a" stroke-width="3"/><path d="M20 80L46 52L62 68L76 56L100 80Z" fill="#4fb36b"/><circle cx="84" cy="34" r="10" fill="#f6c344"/><path d="M40 88L30 110M80 88L90 110" stroke="#8a5a2b" stroke-width="5"/></svg><b>Resim Yap</b><span>Ressam öğretmenle çiz</span></button>
- </div><div class="acts"><button class="btn ghost" id="gal">Galerim (${GAL.length+D.gifts.length+D.looks.length})</button></div>`;
- $$('.room').forEach(b=>b.onclick=()=>go(b.dataset.v));$('#gal').onclick=()=>go('galeri')}
+ </div><h2>Oyunlar</h2><div class="rooms oyunlar">${OYUNLAR.map(oyunKart).join('')}</div><div class="acts"><button class="btn ghost" id="gal">Galerim (${GAL.length+D.gifts.length+D.looks.length})</button></div>`;
+ $$('.room[data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));$$('.room[data-o]').forEach(b=>b.onclick=()=>go('oyun',b.dataset.o));$('#gal').onclick=()=>go('galeri')}
 
 /* ---------- GİYDİR ---------- */
 let wCat='elbise';
@@ -192,7 +192,7 @@ function vResim(){M().innerHTML=`<div class="shead"><button class="back" id="bk"
  <div class="acts"><button class="btn" id="free">Serbest çizim</button></div><div class="arts">${AL.map(a=>`<button class="art${D.artDone.includes(a.id)?' done':''}" data-id="${a.id}"><svg viewBox="0 0 1200 900"><rect width="1200" height="900" fill="#fff"/><g fill="none" stroke="#8e6bbf" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">${a.steps.map(s=>s[1]).join('')}</g></svg><b>${a.n}</b><span>${D.artDone.includes(a.id)?'Tamamlandı':'+5 yıldız'}</span></button>`).join('')}</div>`;
  $('#bk').onclick=()=>go('play');$('#free').onclick=()=>board(null);$$('.art').forEach(b=>b.onclick=()=>board(AL.find(a=>a.id===b.dataset.id)))}
 const PALC=['#2b2b2b','#ffffff','#e5484d','#f28c38','#f6c344','#ffe680','#4fb36b','#9fd36b','#4a90e2','#9ed0f5','#8e6bbf','#c3a9ec','#ef6fa0','#f7a8c8','#8a5a2b','#e7b98f'];
-function board(lesson){view='board';let color='#2b2b2b',size=9,er=false,step=0,guide=true;const strokes=[];
+function board(lesson){view='board';document.body.classList.add('nofab');let color='#2b2b2b',size=9,er=false,step=0,guide=true;const strokes=[];
  M().innerHTML=`<div class="shead"><button class="back" id="bk">‹ Resim</button><b>${lesson?esc(lesson.n):'Serbest çizim'}</b></div>
  ${lesson?`<div class="steach">${FAIRY}<div class="bubble"><b id="stn"></b><span id="stx"></span><div class="acts"><button class="btn sm ghost" id="sp">‹ Önceki</button><button class="btn sm ghost" id="sl">Dinle</button><button class="btn sm ghost" id="sg">Rehberi gizle</button><button class="btn sm" id="sn">Sonraki ›</button></div></div></div>`:''}
  <div class="sbody"><div class="canvaswrap"><canvas id="cv" width="1200" height="900"></canvas><svg id="gd" viewBox="0 0 1200 900"></svg></div>
@@ -220,7 +220,7 @@ function board(lesson){view='board';let color='#2b2b2b',size=9,er=false,step=0,g
 
 /* ---------- GALERİ ---------- */
 function vGaleri(){const all=[...GAL.map((g,i)=>({...g,src:'gal',i})),...D.looks.map((l,i)=>({k:'look',l,n:'Kombin',t:l.t,src:'look',i})),...D.gifts.map((g,i)=>({k:'gift',g,n:g.to+' için hediye',t:g.t,src:'gift',i}))];
- const view1=x=>x.k==='img'?`<img src="${x.d}" alt="">`:x.k==='svg'?`<svg viewBox="0 0 400 400"><g fill="#fff" stroke="#3a2a4a" stroke-width="4" stroke-linejoin="round">${x.d}</g></svg>`:x.k==='look'?dollSvg(x.l,x.l.face&&FACE,140):giftSvg(x.g,150);
+ const view1=x=>x.k==='raw'?x.d:x.k==='img'?`<img src="${x.d}" alt="">`:x.k==='svg'?`<svg viewBox="0 0 400 400"><g fill="#fff" stroke="#3a2a4a" stroke-width="4" stroke-linejoin="round">${x.d}</g></svg>`:x.k==='look'?dollSvg(x.l,x.l.face&&FACE,140):giftSvg(x.g,150);
  M().innerHTML=`<div class="shead"><button class="back" id="bk">‹ Oyun Odası</button><b>Galerim</b></div>${all.length?`<div class="gal">${all.map((x,j)=>`<button class="gi" data-j="${j}">${view1(x)}<span>${esc(x.n)} · ${x.t||''}</span></button>`).join('')}</div>`:'<div class="empty"><p>Henüz bir şey kaydetmedin. Boya, çiz, giydir!</p></div>'}<p class="muted">Galerin sadece bu cihazda saklanır.</p>`;
  $('#bk').onclick=()=>go('play');
  $$('.gi').forEach(b=>b.onclick=()=>{const x=all[+b.dataset.j];modal(`<div class="big">${view1(x)}</div><p>${esc(x.n)}</p><div class="acts"><button class="btn ghost" id="mdel">Sil</button><button class="btn" id="mc">Kapat</button></div>`);$('#mc').onclick=closeModal;

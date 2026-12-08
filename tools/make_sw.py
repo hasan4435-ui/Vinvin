@@ -7,7 +7,7 @@ APPS={
  'erva':{'files':['erva/index.html','erva/app.js','erva/content.js','erva/art.js','erva/manifest.webmanifest','erva/icon-192.png','erva/icon-512.png','erva/apple-touch-icon.png','erva/yuz.enc',
    'din/din.js','din/din.css','din/sozluk.js','din/AmiriQuran.woff2','sounds/basari.mp3','sounds/alkis.mp3'],
    'globs':['din/ses/*.mp3','din/anlatim/male-01/*.mp3','din/en/*.mp3','din/soz/male-01/*.mp3','din/konu/erva/*.mp3']},
- 'asel':{'files':['asel/index.html','asel/app.js','asel/content.js','asel/fun.js','asel/manifest.webmanifest','asel/icon-192.png','asel/icon-512.png','asel/apple-touch-icon.png','asel/yuz.enc','erva/art.js',
+ 'asel':{'files':['asel/index.html','asel/app.js','asel/content.js','asel/fun.js','asel/oyunlar.js','asel/manifest.webmanifest','asel/icon-192.png','asel/icon-512.png','asel/apple-touch-icon.png','asel/yuz.enc','erva/art.js',
    'din/din.js','din/din.css','din/sozluk.js','din/AmiriQuran.woff2','sounds/basari.mp3','sounds/alkis.mp3'],
    'globs':['din/ses/*.mp3','din/anlatim/female-04/*.mp3','din/en/*.mp3','din/tr/*.mp3','din/soz/female-04/*.mp3','din/konu/asel/*.mp3']}}
 TPL=open('tools/sw_template.js').read()
