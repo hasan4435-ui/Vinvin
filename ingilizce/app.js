@@ -26,6 +26,7 @@ function grade(id,ok){const n=dayNum(today());const c=S.c[id]||{b:0,d:n};c.b=ok?
 /* ---------- ses ---------- */
 let AU=new Audio();
 function play(src,rate){return new Promise(res=>{try{AU.pause()}catch(e){}AU=new Audio(src);AU.onended=AU.onerror=()=>res();AU.play().catch(()=>{fallbackTTS(src);res()})})}
+const auto=src=>S.sessiz?Promise.resolve():play(src); // sessiz modda kendiliğinden ses çıkmaz
 const sesYol=(id,slow)=>'ses/'+id+(slow?'s':'')+'.mp3';
 function fallbackTTS(){} // sesler önceden kaydedildi; çevrimdışı ve ilk açılışta da önbellekten çalar
 /* ---------- telaffuz kontrolü ---------- */
@@ -50,13 +51,14 @@ async function konus(btn,hedef,lang,out){
 /* ---------- ekranlar ---------- */
 function vHome(){stopAll();scrollTo(0,0);const t=todayCount(),d=due().length;const cur=UNITS.find(u=>seen(u)<u.items.length)||UNITS[0];
  APP.innerHTML=`<div class="top"><h1>Cep İngilizcesi 🇬🇧</h1><button class="back" id="bilgi">Nasıl?</button></div>
+ <button class="unit" id="ses" style="justify-content:center;font-weight:600">${S.sessiz?'🔇 Sessiz mod AÇIK — ses sadece 🔊 tuşuna basınca çalar':'🔊 Sesli mod — sessiz moda geçmek için dokun'}</button>
  <div class="stats"><div class="stat"><b>🔥 ${S.streak}</b><span>gün seri</span></div><div class="stat"><b>${learned()}</b><span>öğrenilen cümle</span></div><div class="stat"><b>${d}</b><span>tekrar bekliyor</span></div></div>
  <div class="hero"><h2>${t>=GUNLUK?'Bugünkü hedef tamam ✅':'Bugünkü ders'}</h2><p>${t>=GUNLUK?'İstersen bir tur daha at, ne kadar çok o kadar iyi.':'Yaklaşık 3 dakika · Şu an: '+esc(cur.n)}</p>
  <div class="bar"><i style="width:${Math.min(100,t/GUNLUK*100)}%"></i></div><button class="big" id="basla">${t?'Devam et ▶':'Başla ▶'}</button></div>
  <div class="sec">İngilizce üniteler</div>${UNITS.map((u,k)=>unitRow(u,k+1)).join('')}
  <div class="sec">Bonus: Arapça (umre ve Suriye)</div>${ARAPCA.map((u,k)=>unitRow(u,'ع')).join('')}
  <p class="mini">Uygulama internetsiz de çalışır. İlerlemen bu telefonda saklanır.</p>`;
- $('#basla').onclick=()=>ders();$('#bilgi').onclick=vBilgi;$$('.unit').forEach(b=>b.onclick=()=>vUnit(b.dataset.u))}
+ $('#ses').onclick=()=>{S.sessiz=!S.sessiz;save();vHome()};$('#basla').onclick=()=>ders();$('#bilgi').onclick=vBilgi;$$('.unit[data-u]').forEach(b=>b.onclick=()=>vUnit(b.dataset.u))}
 function unitRow(u,no){const s=seen(u),n=u.items.length;return `<button class="unit${s>=n?' done':''}" data-u="${u.id}"><span class="no">${s>=n?'✓':no}</span><span class="t"><b>${esc(u.n)}</b><small>${esc(u.d)}</small></span><span class="p">${s}/${n}</span></button>`}
 function vBilgi(){APP.innerHTML=`<div class="top"><button class="back" id="b">‹ Geri</button><h1>Nasıl çalışıyoruz?</h1><span></span></div>
  <div class="tip"><b>Her boş anda 3 dakika.</b> Reels'e girecekken buraya gir. "Başla"ya bas: önce eski cümleleri tekrar edersin, sonra birkaç yeni cümle öğrenirsin, en sonda küçük bir test.</div>
@@ -86,8 +88,8 @@ function ders(onlyUnit){stopFlag=false;Q=[];const tekrar=due().filter(id=>!onlyU
  const test=shuffle(yeni).slice(0,3).map((id,k)=>({t:k%2||findItem(id).u.ar?'mc':'build',id}));Q.push(...test);
  if(!Q.length){toast('Bu ünitede tekrar edecek bir şey kalmadı 👏');return}
  qi=0;show()}
-function header(){return `<div class="top"><button class="back" id="x">✕ Bitir</button><span class="mini" style="margin:0">${qi+1} / ${Q.length}</span></div><div class="prog">${Q.map((_,k)=>`<i class="${k<=qi?'on':''}"></i>`).join('')}</div>`}
-function show(){scrollTo(0,0);if(qi>=Q.length)return bitti();const q=Q[qi];({card:vCard,mc:vMC,build:vBuild})[q.t](q);$('#x').onclick=vHome}
+function header(){return `<div class="top"><button class="back" id="x">✕ Bitir</button><button class="back" id="sm">${S.sessiz?'🔇':'🔊'}</button><span class="mini" style="margin:0">${qi+1} / ${Q.length}</span></div><div class="prog">${Q.map((_,k)=>`<i class="${k<=qi?'on':''}"></i>`).join('')}</div>`}
+function show(){scrollTo(0,0);if(qi>=Q.length)return bitti();const q=Q[qi];({card:vCard,mc:vMC,build:vBuild})[q.t](q);$('#x').onclick=vHome;$('#sm').onclick=()=>{S.sessiz=!S.sessiz;save();if(S.sessiz)try{AU.pause()}catch(e){};toast(S.sessiz?'Sessiz mod: ses sadece 🔊 tuşuna basınca çalar':'Sesli mod açık');$('#sm').textContent=S.sessiz?'🔇':'🔊'}}
 const nxt=()=>{qi++;show()};
 function vCard(q){const {u,it,id}=findItem(q.id);const ar=!!u.ar,lang=ar?'ar-SA':'en-US';
  APP.innerHTML=header()+`<div class="card"><div class="kind">${q.rev?'Tekrar':'Yeni cümle'} · ${esc(u.n)}</div>
@@ -100,12 +102,12 @@ function vCard(q){const {u,it,id}=findItem(q.id);const ar=!!u.ar,lang=ar?'ar-SA'
  if($('#rv'))$('#rv').onclick=()=>{$('#gz').classList.remove('hide');$('#rv').remove()};
  $('#no').onclick=()=>{grade(id,false);tick();if(!q.again)Q.splice(Math.min(Q.length,qi+4),0,{t:'card',id,again:1});nxt()};
  $('#ok').onclick=()=>{grade(id,true);tick();nxt()};
- p1().then(()=>{if(!stopFlag&&!q.rev&&APP.contains($('#p2')))setTimeout(()=>{if(!stopFlag)p2()},500)})}
+ if(!S.sessiz)p1().then(()=>{if(!stopFlag&&!q.rev&&!S.sessiz&&APP.contains($('#p2')))setTimeout(()=>{if(!stopFlag&&!S.sessiz)p2()},500)})}
 function vMC(q){const {u,it,id}=findItem(q.id);const ar=!!u.ar;
  const others=shuffle(ALL.filter(x=>!!x.ar===ar).flatMap(x=>x.items).filter(x=>x[1]!==it[1])).slice(0,3);const opts=shuffle([it,...others]);
- APP.innerHTML=header()+`<div class="card"><div class="kind">Dinle · anlamını seç</div><div class="tools" style="margin:0 0 6px"><button class="tool" id="p1"><i>🔊</i>Dinle</button><button class="tool" id="p2"><i>🐢</i>Yavaş</button></div>
- <div class="${ar?'ar':'en'} hide" id="sh" style="font-size:22px">${esc(it[0])}</div><div class="opts">${opts.map((o,k)=>`<button class="opt" data-k="${k}">${esc(o[1])}</button>`).join('')}</div></div><div id="ft"></div>`;
- $('#p1').onclick=()=>play(sesYol(id));$('#p2').onclick=()=>play(sesYol(id,1));play(sesYol(id));
+ APP.innerHTML=header()+`<div class="card"><div class="kind">${S.sessiz?'Oku':'Dinle'} · anlamını seç</div><div class="tools" style="margin:0 0 6px"><button class="tool" id="p1"><i>🔊</i>Dinle</button><button class="tool" id="p2"><i>🐢</i>Yavaş</button></div>
+ <div class="${ar?'ar':'en'}${S.sessiz?'':' hide'}" id="sh" style="font-size:22px">${esc(it[0])}</div><div class="opts">${opts.map((o,k)=>`<button class="opt" data-k="${k}">${esc(o[1])}</button>`).join('')}</div></div><div id="ft"></div>`;
+ $('#p1').onclick=()=>play(sesYol(id));$('#p2').onclick=()=>play(sesYol(id,1));auto(sesYol(id));
  $$('.opt').forEach(b=>b.onclick=()=>{if($('.opt.good'))return;const ok=opts[+b.dataset.k]===it;$$('.opt').forEach(x=>{if(opts[+x.dataset.k]===it)x.classList.add('good')});if(!ok)b.classList.add('bad');
   $('#sh').classList.remove('hide');grade(id,ok);tick();if(!ok&&!q.again)Q.push({t:'card',id,rev:true,again:1});
   $('#ft').innerHTML=`<button class="btn next" id="n">${ok?'Doğru! Devam ▶':'Devam ▶'}</button>`;$('#n').onclick=nxt})}
@@ -119,7 +121,7 @@ function vBuild(q){const {u,it,id}=findItem(q.id);const words=it[0].split(/\s+/)
   $$('#tl .tile').forEach(b=>b.onclick=()=>{const p=pool[+b.dataset.t];if(picked.includes(p))return;picked.push(p);draw();if(picked.length===words.length)check()})};
  const check=()=>{const ok=picked.map(p=>p.w).join(' ')===it[0];grade(id,ok);tick();
   $('#res').innerHTML=ok?'<b style="color:var(--ok)">Doğru! 👏</b>':`<b style="color:var(--bad)">Doğrusu:</b> ${esc(it[0])}`;$$('.tile').forEach(b=>b.onclick=null);
-  if(!ok&&!q.again)Q.push({t:'card',id,rev:true,again:1});play(sesYol(id));$('#ft').innerHTML=`<button class="btn next" id="n">Devam ▶</button>`;$('#n').onclick=nxt};
+  if(!ok&&!q.again)Q.push({t:'card',id,rev:true,again:1});auto(sesYol(id));$('#ft').innerHTML=`<button class="btn next" id="n">Devam ▶</button>`;$('#n').onclick=nxt};
  $('#ip').onclick=()=>play(sesYol(id,1));draw()}
 function bitti(){const t=todayCount();
  APP.innerHTML=`<div class="done"><div class="e">${t>=GUNLUK?'🏆':'👏'}</div><h2>Bravo!</h2><p>Bugün ${t} kart çalıştın. Seri: 🔥 ${S.streak} gün.</p><p class="mini">${t>=GUNLUK?'Günlük hedef tamam. Bir tur daha atarsan daha da iyi.':'Hedefe '+(GUNLUK-t)+' kart kaldı. Bir sonraki boş anında 3 dakika daha!'}</p>
@@ -128,14 +130,15 @@ function bitti(){const t=todayCount();
 /* ---------- diyalog ---------- */
 async function vDlg(u,rol){stopFlag=false;
  APP.innerHTML=`<div class="top"><button class="back" id="b">‹ Geri</button><h1>${rol?'🎭 Rol yap':'🎧 Diyalog'}</h1><span></span></div>
- ${rol?'<div class="tip">Mavi balonlar senin. Sıra sana gelince Türkçesine bak, İngilizcesini 🎤 ile söyle. Takılırsan "Göster"e bas.</div>':''}
+ ${rol?'<div class="tip">Mavi balonlar senin. Sıra sana gelince Türkçesine bak, İngilizcesini 🎤 ile söyle. Takılırsan "Göster"e bas. Konuşamayacağın bir ortamdaysan içinden söyle, "Göster" ile kontrol et, "Geç" ile ilerle.</div>':''}
  <div class="dl">${u.dlg.map((d,k)=>`<div class="msg ${d[0]}${rol&&d[0]==='A'?' you':''}" id="m${k}"><div class="who">${d[0]==='A'?'Sen':'Karşındaki'}</div><b>${esc(d[1])}</b><small>${esc(d[2])}</small></div>`).join('')}</div>
  <div id="ctl" style="margin-top:14px"></div>`;
  $('#b').onclick=()=>{stopAll();vUnit(u.id)};
  for(let k=0;k<u.dlg.length;k++){if(stopFlag)return;const d=u.dlg[k],m=$('#m'+k);if(!m)return;$$('.msg').forEach(x=>x.classList.remove('cur'));m.classList.add('cur');m.scrollIntoView({block:'center',behavior:'smooth'});
   if(rol&&d[0]==='A'){await new Promise(res=>{$('#ctl').innerHTML=`<div class="res" id="res" style="text-align:center"></div><div class="tools"><button class="tool" id="mic"><i>🎤</i>Söyle</button><button class="tool" id="gs"><i>👁</i>Göster</button><button class="tool" id="go"><i>⏭</i>Geç</button></div>`;
     $('#mic').onclick=async e=>{const p=await konus(e.currentTarget,d[1],'en-US',$('#res'));if(p>=60){m.classList.remove('you');await play(sesYol(u.id+'_d'+k));res()}};
-    $('#gs').onclick=()=>{m.classList.remove('you');play(sesYol(u.id+'_d'+k))};$('#go').onclick=()=>{m.classList.remove('you');res()}});$('#ctl').innerHTML=''}
+    $('#gs').onclick=()=>{m.classList.remove('you');auto(sesYol(u.id+'_d'+k))};$('#go').onclick=()=>{m.classList.remove('you');res()}});$('#ctl').innerHTML=''}
+  else if(S.sessiz){await new Promise(res=>{$('#ctl').innerHTML=`<div class="tools"><button class="tool" id="dn"><i>🔊</i>Dinle</button><button class="tool" id="go"><i>⏭</i>Sonraki</button></div>`;$('#dn').onclick=()=>play(sesYol(u.id+'_d'+k));$('#go').onclick=()=>res()});$('#ctl').innerHTML=''}
   else{await play(sesYol(u.id+'_d'+k));await new Promise(r=>setTimeout(r,450))}}
  if(stopFlag)return;$$('.msg').forEach(x=>x.classList.remove('cur'));S.dlg[u.id]=(S.dlg[u.id]||0)+1;tick(2);
  $('#ctl').innerHTML=`<div class="ans"><button class="btn ghost" id="t1">Tekrar dinle</button><button class="btn" id="t2">${rol?'Tekrar oyna':'Şimdi rol yap 🎭'}</button></div>`;
