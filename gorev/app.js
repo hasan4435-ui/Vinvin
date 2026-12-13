@@ -277,7 +277,7 @@ async function vBaba(){yenile=vBaba;const s=BABA_SEKME;
  if(!GK_DOSYA&&GCKEY){const blob=await aesEnc(KEY,{k:GCKEY});const t=$('#gkt');if(t){t.value='GOREV-KURULUM:'+blob;$('#gkc').onclick=async()=>{try{await navigator.clipboard.writeText(t.value);toast('Kopyalandı! Şimdi Claude\'a yapıştır.')}catch(e){t.select();toast('Seçildi: basılı tutup Kopyala de')}}}}}
 let AYAR_K='erva';
 function ayarHTML(){const k=AYAR_K;return `<div class="card"><h3>Görevler</h3><div class="tabs">${HEDEF.map(x=>`<button class="tab ak${x===k?' on':''}" data-k="${x}" style="--c:${KISI[x].c}">${KISI[x].ad}</button>`).join('')}</div>
- ${CFG.gorev[k].map(g=>`<div class="ed"><span>${g.e} ${esc(g.ad)}<small class="mut"> · ${g.gun.length?g.gun.map(x=>GUNAD[x-1]).join(', '):'her gün'}</small></span><button class="lnk del" data-id="${g.id}">Sil</button></div>`).join('')}
+ ${CFG.gorev[k].map(g=>`<div class="ed"><span>${g.e} ${esc(g.ad)}<small class="mut"> · ${g.gun.length?g.gun.map(x=>GUNAD[x-1]).join(', '):'her gün'}</small></span><span style="display:flex;gap:4px;flex:none"><button class="lnk duz" data-id="${g.id}">Düzelt</button><button class="lnk del" data-id="${g.id}">Sil</button></span></div>`).join('')}
  <div class="add"><input id="ge" class="inp" style="width:64px" value="✅" maxlength="4"><input id="ga" class="inp" placeholder="Yeni görev (ör. Odamı süpürdüm)"></div>
  <div class="chips" id="gg">${GUNAD.map((x,i)=>`<button class="chip" data-d="${i+1}">${x}</button>`).join('')}</div><p class="mut">Gün seçmezsen her gün olur.</p><button class="btn" id="gekle">Görev ekle</button></div>
  <div class="card"><h3>Saat sınırı</h3><input id="saat" type="time" class="inp" value="${esc(CFG.saat)}"></div>
@@ -287,9 +287,17 @@ function ayarHTML(){const k=AYAR_K;return `<div class="card"><h3>Görevler</h3><
  <div class="card"><h3>Şifre değiştir</h3><div class="row"><select id="pk" class="inp">${['anne','erva','asel'].map(x=>`<option value="${x}">${KISI[x].ad}</option>`).join('')}</select><input id="pv" class="inp" inputmode="numeric" type="password" placeholder="Yeni şifre"></div><button class="btn ghost" id="pd">Şifreyi değiştir</button></div>
  <div class="card"><h3>🔑 Aile kodu</h3><p class="mut">Yeni bir cihaz eklerken ya da kodu unutursan buradan bakarsın. Sadece senin panelinde görünür.</p><p id="kodg" style="font-size:22px;font-weight:800;letter-spacing:2px">••••-••••-••••</p><button class="btn ghost" id="kodb">Göster</button></div>
  <button class="btn" id="kaydet">Ayarları kaydet</button><p class="mut c">Ayarlar herkesin cihazına kendiliğinden gider.</p>`}
+function onayla(soru,btn,cb){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="sheet"><h3>${esc(soru)}</h3><div class="row"><button class="btn ghost" id="vz">Vazgeç</button><button class="btn" id="ev" style="background:var(--bad)">${btn}</button></div></div>`;
+ document.body.appendChild(m);$('#vz').onclick=()=>m.remove();$('#ev').onclick=()=>{m.remove();cb()}}
+function gorevDuzelt(g){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="sheet"><h3>Görevi düzelt</h3><div class="add"><input id="de" class="inp" style="width:64px" value="${esc(g.e)}" maxlength="4"><input id="da" class="inp" value="${esc(g.ad)}"></div>
+ <div class="chips" id="dg">${GUNAD.map((x,i)=>`<button class="chip${g.gun.includes(i+1)?' on':''}" data-d="${i+1}">${x}</button>`).join('')}</div><p class="mut">Gün seçmezsen her gün olur.</p>
+ <div class="row"><button class="btn ghost" id="vz">Vazgeç</button><button class="btn" id="dk">Kaydet</button></div></div>`;
+ document.body.appendChild(m);m.querySelectorAll('#dg .chip').forEach(b=>b.onclick=()=>b.classList.toggle('on'));$('#vz').onclick=()=>m.remove();
+ $('#dk').onclick=async()=>{const ad=$('#da').value.trim();if(ad.length<3)return toast('Görevi yaz');const x=CFG.gorev[AYAR_K].find(y=>y.id===g.id);x.ad=ad;x.e=$('#de').value.trim()||'✅';x.gun=[...m.querySelectorAll('#dg .chip.on')].map(c=>+c.dataset.d);m.remove();await cfgKaydet('Düzeltildi');vBaba()}}
 async function cfgKaydet(msg){await kayit('cfg',CFG);cfgYukle();toast(msg||'Kaydedildi ✓')}
 function ayarBagla(){$('#kodb').onclick=()=>{$('#kodg').textContent=KOD?KOD.replace(/(.{4})(?=.)/g,'$1-'):'Bulunamadı';};$$('.ak').forEach(b=>b.onclick=()=>{AYAR_K=b.dataset.k;vBaba()});
- $$('.del').forEach(b=>b.onclick=async()=>{const g=CFG.gorev[AYAR_K].find(x=>x.id===b.dataset.id);if(!confirm(`"${g.ad}" silinsin mi?`))return;CFG.gorev[AYAR_K]=CFG.gorev[AYAR_K].filter(x=>x!==g);await cfgKaydet('Silindi');vBaba()});
+ $$('.del').forEach(b=>b.onclick=()=>{const g=CFG.gorev[AYAR_K].find(x=>x.id===b.dataset.id);onayla(`"${g.ad}" silinsin mi?`,'Sil',async()=>{CFG.gorev[AYAR_K]=CFG.gorev[AYAR_K].filter(x=>x.id!==g.id);await cfgKaydet('Silindi');vBaba()})});
+ $$('.duz').forEach(b=>b.onclick=()=>gorevDuzelt(CFG.gorev[AYAR_K].find(x=>x.id===b.dataset.id)));
  $$('#gg .chip').forEach(b=>b.onclick=()=>b.classList.toggle('on'));
  $('#gekle').onclick=async()=>{const ad=$('#ga').value.trim();if(ad.length<3)return toast('Görevi yaz');CFG.gorev[AYAR_K].push({id:rid(),e:$('#ge').value.trim()||'✅',ad,gun:$$('#gg .chip.on').map(x=>+x.dataset.d)});await cfgKaydet('Görev eklendi');vBaba()};
  $('#kaydet').onclick=async()=>{CFG.saat=$('#saat').value||'20:00';CFG.kurallar=$('#kr').value.split('\n').map(x=>x.trim()).filter(Boolean);CFG.odul=$('#od').value.trim();CFG.surpriz=$('#sp').value.trim();await cfgKaydet()};
