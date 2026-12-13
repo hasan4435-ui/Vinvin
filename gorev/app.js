@@ -105,19 +105,22 @@ function saatGecti(){const [h,m]=(CFG.saat||'20:00').split(':').map(Number);cons
 function sonuc(D,kisi,g,d=new Date()){const c=D[kisi+'_'+g.id+'_c'],a=D[kisi+'_'+g.id+'_a'];
  const gecti=ymd(d)<ymd()||(ymd(d)===ymd()&&saatGecti());
  if(a&&a.a==='y')return{s:'ok',a,c};if(a&&a.a==='n')return{s:'no',a,c};
- if(c&&c.d)return{s:'done',c};return{s:gecti?'late':'open'}}
+ if(c&&c.d)return{s:'done',c,a};return{s:gecti?'late':'open',a}}
 const tamam=r=>r.s==='ok'||r.s==='done';
 const IKON={ok:'✅',done:'☑️',no:'❌',late:'⏰',open:'⬜'};
 const olaylar=()=>Object.values(ST.recs).filter(r=>r.key.startsWith('o:')&&r.t>Date.now()-35*864e5).sort((x,y)=>y.t-x.t);
 async function olayEkle(o,babaMetni){if(babaMetni)o.c=await babayaSifrele(babaMetni);return kayit('o:'+rid(),o)}
 const gunYaz=(d,ad,obj)=>kayit('g:'+ymd(d)+':'+ad,obj);
+const yardimlar=()=>Object.values(ST.recs).filter(r=>r.key.startsWith('y:')&&r.t>Date.now()-35*864e5).map(r=>Object.assign({},r,{o:ST.recs['yo:'+r.key.slice(2)]})).sort((x,y)=>y.t-x.t);
+const ONAYCI=k=>(k==='omer'||k==='anne')?'anne':k;
 /* puanlar: görev +10, "yapmadı" −5, tam gün +20, anne yıldızı ×4, aldığı teşekkür +5 (günde en çok 3) */
 function gunPuan(k,d){const D=gunDurum(d),G=bugunGorev(k,d);let p=0,n=0;
  for(const g of G){const r=sonuc(D,k,g,d);if(tamam(r)){p+=10;n++}else if(r.s==='no')p-=5}
  const tam=G.length>0&&n===G.length;if(tam)p+=20;
  const y=ST.recs['p:'+ymd(d)+':'+k];if(y&&y.y)p+=y.y*4;
  const tsk=olaylar().filter(o=>o.tip==='tsk'&&o.kime===k&&ymd(new Date(o.t))===ymd(d)).length;p+=Math.min(3,tsk)*5;
- return {p,n,top:G.length,tam,y:y&&y.y||0,tsk}}
+ const yrd=yardimlar().filter(r=>r.kimden===k&&r.o&&r.o.onay==='y'&&ymd(new Date(r.t))===ymd(d)).length;p+=Math.min(3,yrd)*10;
+ return {p,n,top:G.length,tam,y:y&&y.y||0,tsk,yrd}}
 const pazartesi=(d=new Date())=>{const x=addDays(d,-(wd(d)-1));x.setHours(12,0,0,0);return x};
 function hafta(k,pzt=pazartesi()){const gunler=[];let tam=0,puan=0;
  for(let i=0;i<7;i++){const d=addDays(pzt,i);if(ymd(d)>ymd()){gunler.push({ad:GUNAD[i],gelecek:true});continue}
@@ -199,7 +202,7 @@ const feedSatir=o=>o.tip==='s'?`📣 <b>${KISI[o.kimden].ad}</b> → <b>${KISI[o
 function sampiyonKart(){const s=sampiyon(pazartesi()),g=sampiyon(addDays(pazartesi(),-7));
  return `<div class="card champ"><h3>🏆 Haftanın şampiyonu</h3><div class="lb">${s.liste.sort((a,b)=>b.puan-a.puan).map(x=>`<div class="lbr${s.kim.includes(x.k)?' lead':''}"><span>${s.kim.includes(x.k)?'👑':''} ${KISI[x.k].ad}</span><b>${x.puan} puan</b><small>${x.tam}/7 tam gün</small></div>`).join('')}</div>
  ${g.kim.length?`<p class="mut">Geçen haftanın şampiyonu: <b>${g.kim.map(k=>KISI[k].ad).join(' ve ')}</b> 👑</p>`:''}<p class="mut">${esc(CFG.odul)}</p></div>`}
-function puanBilgi(){return `<details class="card"><summary><b>Puan nasıl kazanılır?</b></summary><p>✅ Her görev: +10 · ❌ Anne "yapmadı" derse: −5 · 🌟 Bütün görevler tamam: +20 · ⭐ Annenin yıldızı: her yıldız +4 · 💐 Kardeşinden teşekkür: +5 (günde en çok 3)</p><p>🎁 Haftanın 7 gününü eksiksiz yapan ebeveynlerinden <b>sürpriz</b> kazanır!</p></details>`}
+function puanBilgi(){return `<details class="card"><summary><b>Puan nasıl kazanılır?</b></summary><p>✅ Her görev: +10 · ❌ Anne "yapmadı" derse: −5 · 🌟 Bütün görevler tamam: +20 · ⭐ Annenin yıldızı: her yıldız +4 · 💐 Kardeşinden teşekkür: +5 (günde en çok 3) · 🤝 Onaylanan yardım: +10 (günde en çok 3)</p><p>🎁 Haftanın 7 gününü eksiksiz yapan ebeveynlerinden <b>sürpriz</b> kazanır!</p></details>`}
 
 /* ---------------- çocuk ekranı ---------------- */
 function vCocuk(){const k=WHO;yenile=vCocuk;const d=new Date();const D=gunDurum(d);const G=bugunGorev(k);
@@ -212,15 +215,42 @@ function vCocuk(){const k=WHO;yenile=vCocuk;const d=new Date();const D=gunDurum(
  <div class="list">${R.map(({g,r})=>`<button class="gv ${r.s}" data-g="${g.id}"><span class="em">${g.e}</span><span class="t">${esc(g.ad)}${r.a&&r.a.n?`<small class="not">Anne: “${esc(r.a.n)}”</small>`:''}</span><span class="st">${IKON[r.s]}</span></button>`).join('')}</div>
  <p class="mut c">Yaptığın göreve dokun. Anne onaylayınca ✅ olur.</p>
  <div class="row"><button class="btn" id="tk">💐 Teşekkür et</button><button class="btn ghost" id="sk">📣 Şikâyet et</button></div>
+ ${yardimKart(k)}
  ${sampiyonKart()}
  <div class="card"><h3>Bu haftam</h3><div class="week">${h.gunler.map(x=>`<span class="${x.tam?'y':(x.gelecek||ymd(x.d)===ymd())?'':'n'}">${x.ad}<br><small>${x.gelecek?'':x.p}</small></span>`).join('')}</div><p class="mut">7 günün hepsi yeşil olursa 🎁 sürpriz!</p></div>
  ${benim.length?`<div class="card"><h3>💬 Annenin notları</h3>${benim.map(o=>`<p class="feed">${saatStr(o.t)} · <b>${esc(o.gorev)}</b>: ${esc(o.n||'yapmadı')}</p>`).join('')}</div>`:''}
  <div class="card"><h3>📣 Teşekkürler ve şikâyetler</h3><p class="mut">Kim kime teşekkür etti, kim kimi şikâyet etti herkes görür. Şikâyetin içeriğini sadece babam okur.</p>${feed.length?feed.map(o=>`<p class="feed">${saatStr(o.t)} · ${feedSatir(o)}</p>`).join(''):'<p class="mut">Henüz yok.</p>'}</div>
  <div class="card"><h3>📜 Kurallarımız</h3><ol>${CFG.kurallar.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>${puanBilgi()}<div class="c">${cikis}</div>`);
- cikisBagla();$('#sk').onclick=vSikayet;$('#tk').onclick=vTesekkur;
+ cikisBagla();yardimBagla();$('#sk').onclick=vSikayet;$('#tk').onclick=vTesekkur;
  $$('.gv').forEach(b=>b.onclick=async()=>{const g=G.find(x=>x.id===b.dataset.g),r=sonuc(gunDurum(d),k,g);if(r.s==='ok')return toast('Anne onayladı, aferin! 🌟');
   const yeni=!(r.c&&r.c.d);if(r.s==='no'&&yeni)toast('Yaptıysan annene söyle, o tekrar baksın.');
   await gunYaz(d,k+'_'+g.id+'_c',{d:yeni});if(yeni)toast('Aferin! +10 puan, anneye haber gitti 👍');vCocuk()})}
+function yardimSatir(r,ben){const o=r.o;const dur=o?(o.onay==='y'?`✅ ${KISI[ONAYCI(r.kime)].ad} onayladı`:`❌ ${KISI[ONAYCI(r.kime)].ad}: yapmadı`):'⏳ onay bekliyor';
+ return `<div class="yr"><p><b>${KISI[r.kimden].ad}</b> → <b>${KISI[r.kime].ad}</b>: ${esc(r.gorev)} <span class="mut">${saatStr(r.t)}</span></p>${r.n?`<p class="mut">📝 ${esc(r.n)}</p>`:''}${o&&o.n?`<p class="mut">💬 ${KISI[ONAYCI(r.kime)].ad}: ${esc(o.n)}</p>`:''}
+ <p class="ydur">${dur}</p>${ben&&!o?`<div class="ab"><button class="nt" data-yn="${r.key.slice(2)}">📝</button><button class="y" data-yo="${r.key.slice(2)}" data-v="y">✓</button><button class="n" data-yo="${r.key.slice(2)}" data-v="n">✗</button></div>`:''}</div>`}
+function yardimKart(k){const Y=yardimlar().filter(r=>Date.now()-r.t<3*864e5);const bekleyen=Y.filter(r=>!r.o&&(ONAYCI(r.kime)===k||k==='anne'));const benim=Y.filter(r=>r.kimden===k).slice(0,6);
+ const diger=k==='anne'?Y.filter(r=>!bekleyen.includes(r)).slice(0,8):[];
+ return `<div class="card"><h3>🤝 Yardımlaşma</h3>${k!=='anne'?'<button class="btn" id="yet">🤝 Kardeşime / anneme yardım ettim</button>':''}
+ ${bekleyen.length?`<p style="margin-top:12px"><b>${k==='anne'?'Onay bekleyen yardımlar':'Sana yardım edildi, onayla:'}</b></p>${bekleyen.map(r=>yardimSatir(r,true)).join('')}`:''}
+ ${benim.length?`<p style="margin-top:12px"><b>Yaptığım yardımlar</b></p>${benim.map(r=>yardimSatir(r,false)).join('')}`:''}
+ ${diger.length?`<p style="margin-top:12px"><b>Son yardımlar</b></p>${diger.map(r=>yardimSatir(r,false)).join('')}`:''}
+ ${!bekleyen.length&&!benim.length&&!diger.length?'<p class="mut">Henüz yok. Yardım eden +10 puan kazanır (yardım edilen onaylayınca).</p>':''}</div>`}
+function yardimBagla(){const k=WHO;const e=$('#yet');if(e)e.onclick=vYardimEttim;
+ $$('[data-yo]').forEach(b=>b.onclick=async()=>{const id=b.dataset.yo,v=b.dataset.v;if(v==='n'){const r=ST.recs['y:'+id];return notIste({e:'🤝',ad:r.gorev},async n=>{await kayit('yo:'+id,{onay:'n',n});toast('Kaydedildi');yenile()})}
+  await kayit('yo:'+id,{onay:'y'});toast('Onaylandı, +10 puan ona 👏');yenile()});
+ $$('[data-yn]').forEach(b=>b.onclick=()=>{const id=b.dataset.yn,r=ST.recs['y:'+id];notIste({e:'🤝',ad:r.gorev},async n=>{await kayit('yo:'+id,{onay:'y',n});toast('Onaylandı ve not eklendi');yenile()},'',WHO==='anne'?true:'kardes')})}
+function vYardimEttim(){const k=WHO;let kime=null,gorev=null;const kimler=['erva','asel','omer','anne'].filter(x=>x!==k);
+ const ANNEYE=['Sofrayı kurmaya yardım ettim','Bulaşıkta yardım ettim','Çamaşırları katlamaya yardım ettim','Alışveriş poşetlerini taşıdım','Ömer\'e baktım'];
+ const m=document.createElement('div');m.className='modal';
+ const ciz=()=>{const L=kime?(kime==='anne'?ANNEYE:bugunGorev(kime).map(g=>g.ad)):[];
+  m.innerHTML=`<div class="sheet"><h3>🤝 Yardım ettim</h3><p class="mut">Kime yardım ettin?</p><div class="chips">${kimler.map(x=>`<button class="chip${x===kime?' on':''}" data-k="${x}">${KISI[x].e} ${KISI[x].ad}</button>`).join('')}</div>
+  ${kime?`<p class="mut">Hangi işte?</p><div class="chips">${L.map((x,i)=>`<button class="chip${x===gorev?' on':''}" data-i="${i}">${esc(x)}</button>`).join('')}</div>`:''}
+  <textarea id="yn" class="inp" rows="2" placeholder="Not (isteğe bağlı): ne yaptın?"></textarea><div class="row"><button class="btn ghost" id="vz">Vazgeç</button><button class="btn" id="yg">Gönder</button></div></div>`;
+  m.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{kime=b.dataset.k;gorev=null;const n=$('#yn').value;ciz();$('#yn').value=n});
+  m.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{gorev=L[+b.dataset.i];const n=$('#yn').value;ciz();$('#yn').value=n});
+  $('#vz').onclick=()=>m.remove();$('#yg').onclick=async()=>{if(!kime)return toast('Kime yardım ettin?');const n=$('#yn').value.trim();if(!gorev&&!n)return toast('Hangi işte yardım ettiğini seç ya da yaz');
+   $('#yg').disabled=true;await kayit('y:'+rid(),{kimden:k,kime,gorev:gorev?(kime==='anne'?gorev:`“${gorev}” görevinde`):'Yardım',n});m.remove();toast(`Gönderildi! ${KISI[ONAYCI(kime)].ad} onaylayınca +10 puan 🤝`);yenile()}};
+ document.body.appendChild(m);ciz()}
 function secimModal(baslik,aciklama,kimler,yer,btn,zorunlu,cb){let kime=null;const m=document.createElement('div');m.className='modal';
  m.innerHTML=`<div class="sheet"><h3>${baslik}</h3><p class="mut">${aciklama}</p><div class="chips">${kimler.map(x=>`<button class="chip" data-k="${x}">${KISI[x].e} ${KISI[x].ad}</button>`).join('')}</div>
  <textarea id="sm" class="inp" rows="3" placeholder="${yer}"></textarea><div class="row"><button class="btn ghost" id="vz">Vazgeç</button><button class="btn" id="gn">${btn}</button></div></div>`;
@@ -240,29 +270,32 @@ function vAnne(){yenile=vAnne;const d=new Date();const D=gunDurum(d);const k=ANN
  kabuk('👩 Anne',`<p class="mut">${trTarih(d)}</p><div class="tabs">${HEDEF.map(x=>{const g=bugunGorev(x);const n=g.filter(q=>tamam(sonuc(D,x,q))).length;return `<button class="tab${x===k?' on':''}" data-k="${x}" style="--c:${KISI[x].c}">${KISI[x].ad} <small>${n}/${g.length}</small></button>`}).join('')}</div>
  ${k==='omer'?`<div class="card"><p class="mut">Ömer'in çıkartma tablosu. Yaptıkça yıldıza dokun, onu çok öv! ⭐</p><div class="stk">${G.map(g=>{const r=sonuc(D,'omer',g);return `<button class="sti${tamam(r)?' on':''}" data-g="${g.id}"><span>${g.e}</span>${esc(g.ad)}<b>${tamam(r)?'⭐':'☆'}</b></button>`}).join('')}</div></div>`
  :`<div class="list">${G.map(g=>{const r=sonuc(D,k,g);return `<div class="gv ${r.s}"><span class="em">${g.e}</span><span class="t">${esc(g.ad)}<small>${r.c&&r.c.d?'☑️ "yaptım" dedi':'— işaretlemedi'}${r.a&&r.a.n?` · not: “${esc(r.a.n)}”`:''}</small></span>
-  <span class="ab"><button class="y${r.a&&r.a.a==='y'?' on':''}" data-g="${g.id}" data-a="y">✓</button><button class="n${r.a&&r.a.a==='n'?' on':''}" data-g="${g.id}" data-a="n">✗</button></span></div>`}).join('')}</div>
+  <span class="ab"><button class="nt" data-g="${g.id}" title="Not yaz">📝</button><button class="y${r.a&&r.a.a==='y'?' on':''}" data-g="${g.id}" data-a="y">✓</button><button class="n${r.a&&r.a.a==='n'?' on':''}" data-g="${g.id}" data-a="n">✗</button></span></div>`}).join('')}</div>
  <div class="card c"><h3>Bugün ${KISI[k].ad}'e anne puanı</h3><div class="stars">${[1,2,3,4,5].map(i=>`<button data-y="${i}">${i<=y?'⭐':'☆'}</button>`).join('')}</div><p class="mut">Tavrı, yardımseverliği, sözünü dinlemesi… Her yıldız +4 puan.</p></div>
  <p class="mut c">✓ yaptı · ✗ yapmadı (kısa not yaz). Bağırmak yok, gerisini program halleder. 🤍</p>`}
  <div class="row"><button class="btn" id="tk">💐 Teşekkür et</button><button class="btn ghost" id="sk">📣 Şikâyet et</button></div>
  <button class="btn wa" id="wa">📲 Akşam raporunu babaya WhatsApp'tan gönder</button>
+ ${yardimKart('anne')}
  ${sampiyonKart()}
  <div class="card"><h3>📣 Teşekkürler ve şikâyetler</h3>${feed.length?feed.map(o=>`<p class="feed">${saatStr(o.t)} · ${feedSatir(o)}</p>`).join(''):'<p class="mut">Henüz yok.</p>'}</div>
  <div class="card"><h3>📜 Kurallar</h3><ol>${CFG.kurallar.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>${puanBilgi()}<div class="c">${cikis}</div>`);
- cikisBagla();$('#sk').onclick=vSikayet;$('#tk').onclick=vTesekkur;$('#wa').onclick=()=>open('https://wa.me/?text='+encodeURIComponent(aksamRaporu()),'_blank');$$('.tab').forEach(b=>b.onclick=()=>{ANNE_SEKME=b.dataset.k;vAnne()});
+ cikisBagla();yardimBagla();$('#sk').onclick=vSikayet;$('#tk').onclick=vTesekkur;$('#wa').onclick=()=>open('https://wa.me/?text='+encodeURIComponent(aksamRaporu()),'_blank');$$('.tab').forEach(b=>b.onclick=()=>{ANNE_SEKME=b.dataset.k;vAnne()});
  $$('.stars button').forEach(b=>b.onclick=async()=>{const v=+b.dataset.y;await kayit('p:'+ymd(d)+':'+k,{y:v===y?0:v});vAnne()});
  $$('.sti').forEach(b=>b.onclick=async()=>{const g=G.find(x=>x.id===b.dataset.g);const on=!b.classList.contains('on');await gunYaz(d,'omer_'+g.id+'_a',{a:on?'y':null});if(on)toast('Aferin Ömer! ⭐');vAnne()});
- $$('.ab button').forEach(b=>b.onclick=async()=>{const g=G.find(x=>x.id===b.dataset.g),a=b.dataset.a,ad=k+'_'+g.id+'_a';const r=sonuc(gunDurum(d),k,g);
-  if(r.a&&r.a.a===a){await gunYaz(d,ad,{a:null});return vAnne()}
-  if(a==='y'){await gunYaz(d,ad,{a:'y'});toast(KISI[k].ad+' için onaylandı ✓');return vAnne()}
+ $$('.ab .nt').forEach(b=>b.onclick=()=>{const g=G.find(x=>x.id===b.dataset.g),ad=k+'_'+g.id+'_a';const r=sonuc(gunDurum(d),k,g);
+  notIste(g,async n=>{await gunYaz(d,ad,{a:r.a?r.a.a:null,n});if(n)await olayEkle({tip:'not',kimden:'anne',kime:k,gorev:g.ad,n});toast('Not kaydedildi. '+KISI[k].ad+' ve baba görecek.');vAnne()},r.a&&r.a.n,true)});
+ $$('.ab button[data-a]').forEach(b=>b.onclick=async()=>{const g=G.find(x=>x.id===b.dataset.g),a=b.dataset.a,ad=k+'_'+g.id+'_a';const r=sonuc(gunDurum(d),k,g);const eskiNot=r.a&&r.a.n||'';
+  if(r.a&&r.a.a===a){await gunYaz(d,ad,{a:null,n:eskiNot});return vAnne()}
+  if(a==='y'){await gunYaz(d,ad,{a:'y',n:eskiNot});toast(KISI[k].ad+' için onaylandı ✓');return vAnne()}
   notIste(g,async n=>{await gunYaz(d,ad,{a:'n',n});await olayEkle({tip:'not',kimden:'anne',kime:k,gorev:g.ad,n});toast('Kaydedildi. '+KISI[k].ad+' ve baba görecek.');vAnne()})})}
 function aksamRaporu(){const d=new Date(),D=gunDurum(d);let t=`📋 Görev raporu – ${trTarih(d)}\n`;
  for(const k of HEDEF){const G=bugunGorev(k);const R=G.map(g=>({g,r:sonuc(D,k,g)}));const n=R.filter(x=>tamam(x.r)).length;
   t+=`\n${KISI[k].e} ${KISI[k].ad}: ${n}/${G.length}`+(k!=='omer'?` · ${gunPuan(k,d).p} puan`:'');const L=R.filter(x=>!tamam(x.r));
   if(!L.length)t+=' – hepsi tamam ✅';else for(const {g,r} of L)t+=`\n  ${r.s==='open'?'⬜':'❌'} ${g.ad}${r.a&&r.a.n?' – '+r.a.n:''}`}
  return t+'\n\nAyrıntılar Görev uygulamasında.'}
-function notIste(g,cb){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="sheet"><h3>${g.e} ${esc(g.ad)}</h3><p class="mut">Yapmadı. Kısa bir açıklama yaz (isteğe bağlı). Çocuk ve baba görecek.</p>
- <div class="chips">${['Hiç yapmadı','Yarım bıraktı','Söyledim, yapmadı','Yaptım dedi ama yapmamış'].map(x=>`<button class="chip">${x}</button>`).join('')}</div>
- <textarea id="nt" class="inp" rows="3" placeholder="Not"></textarea><div class="row"><button class="btn ghost" id="vz">Vazgeç</button><button class="btn" id="ky">Kaydet</button></div></div>`;
+function notIste(g,cb,eski,serbest){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="sheet"><h3>${g.e} ${esc(g.ad)}</h3><p class="mut">${serbest?'Bu görev için not yaz. Çocuk ve baba görecek.':'Yapmadı. Kısa bir açıklama yaz (isteğe bağlı). Çocuk ve baba görecek.'}</p>
+ <div class="chips">${(serbest==='kardes'?['Teşekkür ederim 💐','Çok yardımı oldu','Birlikte yaptık']:serbest?['Aferin, çok güzel yapmış 👏','Biraz daha özenli olmalı','Hatırlattım, sonra yaptı','Yardımla yaptı']:['Hiç yapmadı','Yarım bıraktı','Söyledim, yapmadı','Yaptım dedi ama yapmamış']).map(x=>`<button class="chip">${x}</button>`).join('')}</div>
+ <textarea id="nt" class="inp" rows="3" placeholder="Not">${esc(eski||'')}</textarea><div class="row"><button class="btn ghost" id="vz">Vazgeç</button><button class="btn" id="ky">Kaydet</button></div></div>`;
  document.body.appendChild(m);m.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{$('#nt').value=b.textContent});$('#vz').onclick=()=>m.remove();$('#ky').onclick=()=>{const n=$('#nt').value.trim();m.remove();cb(n)}}
 
 /* ---------------- baba paneli ---------------- */
@@ -278,6 +311,7 @@ async function vBaba(){yenile=vBaba;const s=BABA_SEKME;
    HEDEF.map(k=>{const G=bugunGorev(k);const R=G.map(g=>({g,r:sonuc(D,k,g)}));const n=R.filter(x=>tamam(x.r)).length;const p=k!=='omer'?gunPuan(k,d):null;
    return `<div class="card"><h3 style="color:${KISI[k].c}">${KISI[k].e} ${KISI[k].ad} <small class="mut">${n}/${G.length}${p?` · ${p.p} puan${p.y?' · '+'⭐'.repeat(p.y):''}`:''}</small></h3>${R.map(({g,r})=>`<p class="row2 ${r.s}"><span>${g.e} ${esc(g.ad)}${r.a&&r.a.n?`<small class="not"> — Anne: “${esc(r.a.n)}”</small>`:''}</span><b>${IKON[r.s]}</b></p>`).join('')}</div>`}).join('')
    +`<p class="mut c">✅ anne onayladı · ☑️ çocuk "yaptım" dedi · ❌ anne "yapmadı" dedi · ⏰ süre doldu</p>`+sampiyonKart()
+   +(yardimlar().filter(r=>ymd(new Date(r.t))===ymd()).length?`<div class="card"><h3>🤝 Bugünkü yardımlar</h3>${yardimlar().filter(r=>ymd(new Date(r.t))===ymd()).map(r=>yardimSatir(r,false)).join('')}</div>`:'')
    +(O.length?`<div class="card"><h3>Bugün olanlar</h3>${O.map(o=>`<p class="feed">${saatStr(o.t)} · ${feedSatir(o)}</p>`).join('')}</div>`:'')}
  if(s==='sikayet'){const O=olaylar().filter(o=>o.tip==='s');const metin={};for(const o of O){try{metin[o.id]=BABA_PRIV&&o.c?await babaCoz(o.c):'(açılamadı)'}catch(e){metin[o.id]='(açılamadı)'}}
   ic=`<div class="card"><p class="mut">Şikâyetlerin içeriğini sadece sen görürsün. Diğerleri sadece kimin kimi şikâyet ettiğini görür.</p></div>`+(O.length?O.map(o=>`<div class="card sik"><p><b>${KISI[o.kimden].e} ${KISI[o.kimden].ad}</b> → <b>${KISI[o.kime].e} ${KISI[o.kime].ad}</b> <span class="mut">${saatStr(o.t)}</span></p><p>${esc(metin[o.id])}</p></div>`).join(''):'<p class="mut c">Son 5 haftada şikâyet yok.</p>')}
