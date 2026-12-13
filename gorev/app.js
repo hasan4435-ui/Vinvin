@@ -25,7 +25,7 @@ async function pbk(pass,salt,it,usage=['encrypt','decrypt'],ext=false){const k=a
  return crypto.subtle.deriveKey({name:'PBKDF2',salt:te.encode(salt),iterations:it,hash:'SHA-256'},k,{name:'AES-GCM',length:256},ext,usage)}
 async function aesEnc(key,obj){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,te.encode(JSON.stringify(obj)));const o=new Uint8Array(12+ct.byteLength);o.set(iv);o.set(new Uint8Array(ct),12);return b64(o)}
 async function aesDec(key,s){const b=ub64(s);return JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12))))}
-let KEY=null,FID=null;
+let KEY=null,FID=null,KOD=null;
 async function loadKey(){const r=localStorage.getItem('gv-k'),f=localStorage.getItem('gv-f');if(!r||!f)return false;
  KEY=await crypto.subtle.importKey('raw',ub64(r),'AES-GCM',false,['encrypt','decrypt']);FID=f;return true}
 async function setKod(kod){const k=normKod(kod);if(k.length<8)throw new Error('kısa');
@@ -34,11 +34,13 @@ async function setKod(kod){const k=normKod(kod);if(k.length<8)throw new Error('k
 const pinHash=(kisi,pin)=>sha(FID+'|'+kisi+'|'+pin);
 /* babanın şikâyet anahtarı */
 let BABA_PRIV=null;
+async function sarmala(pk,sifre){const salt=rid();const w=await pbk(sifre,'bp-'+salt,250000);const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},w,pk);return {salt,iv:b64(iv),ct:b64(ct)}}
+async function coz(bp,sifre){const w=await pbk(sifre,'bp-'+bp.salt,250000);return crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(bp.iv)},w,ub64(bp.ct))}
 async function babaAnahtarUret(pin){const kp=await crypto.subtle.generateKey({name:'RSA-OAEP',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['encrypt','decrypt']);
  const pub=await crypto.subtle.exportKey('jwk',kp.publicKey);const pk=await crypto.subtle.exportKey('pkcs8',kp.privateKey);
  const salt=rid();const w=await pbk(pin+'|'+FID,'bp-'+salt,250000);const iv=crypto.getRandomValues(new Uint8Array(12));
- const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},w,pk);return {pub,bp:{salt,iv:b64(iv),ct:b64(ct)}}}
-async function babaAnahtarAc(pin){const bp=CFG.bp;const w=await pbk(pin+'|'+FID,'bp-'+bp.salt,250000);
+ const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},w,pk);return {pub,bp:{salt,iv:b64(iv),ct:b64(ct)},bk:await sarmala(pk,KOD+'|baba-kurtarma|'+FID),kk:await sarmala(te.encode(KOD),pin+'|'+FID)}}
+async function babaAnahtarAc(pin){try{if(CFG.kk)KOD=td.decode(await coz(CFG.kk,pin+'|'+FID))}catch(e){}const bp=CFG.bp;const w=await pbk(pin+'|'+FID,'bp-'+bp.salt,250000);
  const pk=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(bp.iv)},w,ub64(bp.ct));BABA_PRIV=await crypto.subtle.importKey('pkcs8',pk,{name:'RSA-OAEP',hash:'SHA-256'},false,['decrypt'])}
 async function babayaSifrele(text){const pub=await crypto.subtle.importKey('jwk',CFG.pub,{name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt']);
  const k=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt']);const raw=await crypto.subtle.exportKey('raw',k);
@@ -129,7 +131,7 @@ function kabuk(baslik,ic,geri){APP.innerHTML=`<header class="hd"><div>${geri?`<b
 function vKod(hata){kabuk('Aile Görevleri',`<div class="card"><h2>Aile kodu</h2><p class="mut">Bu cihazda ilk kez açılıyor. Aile kodunu bir kere gir, cihaz hatırlar. (Kodu baba bilir.)</p>
  <input id="kod" class="inp" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX">${hata?`<p class="err">${esc(hata)}</p>`:''}<button class="btn" id="ok">Devam</button></div>`);
  $('#ok').onclick=async()=>{const v=$('#kod').value;$('#ok').disabled=true;$('#ok').textContent='Kontrol ediliyor…';
-  try{const {raw,fid}=await setKod(v);localStorage.setItem('gv-k',raw);localStorage.setItem('gv-f',fid);await loadKey();await basla()}catch(e){vKod(e.message==='kısa'?'Kod eksik görünüyor.':'Olmadı: '+e.message)}}}
+  try{const {raw,fid}=await setKod(v);KOD=normKod(v);localStorage.setItem('gv-k',raw);localStorage.setItem('gv-f',fid);await loadKey();await basla()}catch(e){vKod(e.message==='kısa'?'Kod eksik görünüyor.':'Olmadı: '+e.message)}}}
 function vAnahtarYok(){kabuk('Aile Görevleri',`<div class="card"><h2>Babanın kurulumu bekleniyor</h2><p>Babanın telefonunda kurulum bitince bu cihaz da kendiliğinden bağlanır. Biraz sonra tekrar aç.</p>
  <details><summary class="mut">Babaysan: Veli Takip anahtarını elle gir</summary><input id="gk" class="inp" placeholder="Veli Takip anahtarı" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn ghost" id="gkk">Kaydet</button></details></div>`);
  $('#gkk').onclick=()=>{const v=$('#gk').value.replace(/\s+/g,'');if(v.length<20)return toast('Anahtar eksik');localStorage.setItem('gc-key',v);basla()}}
@@ -150,6 +152,7 @@ function vIlkKurulum(){kabuk('İlk kurulum (Baba)',`<div class="card"><p>Bu ekra
   if(!/^\d{6,}$/.test(P.baba))return $('#er').textContent='Babanın şifresi en az 6 rakam olmalı.';
   for(const k of ['anne','erva','asel'])if(!/^\d{4,}$/.test(P[k]))return $('#er').textContent=KISI[k].ad+' için en az 4 rakam gir.';
   if(new Set(Object.values(P)).size<4)return $('#er').textContent='Herkesin şifresi farklı olsun.';
+  if(!KOD){const v=prompt('Güvenlik için aile kodunu bir kez daha yaz:');if(!v||(await sha('gorev|'+normKod(v))).slice(0,32)!==FID)return $('#er').textContent='Aile kodu yanlış.';KOD=normKod(v)}
   $('#ok').disabled=true;$('#ok').textContent='Kuruluyor…';
   const c=normCfg(VARSAYILAN());c.pin={};for(const k in P)c.pin[k]=await pinHash(k,P[k]);Object.assign(c,await babaAnahtarUret(P.baba));
   await kayit('cfg',c);cfgYukle();toast('Kurulum tamam!');vKim()}}
@@ -157,12 +160,20 @@ function vKim(){sessionStorage.removeItem('gv-who');BABA_PRIV=null;WHO=null;
  kabuk('Kim giriyor?',`<div class="kim">${['erva','asel','anne','baba'].map(k=>`<button class="kb" data-k="${k}" style="--c:${KISI[k].c}"><span>${KISI[k].e}</span>${KISI[k].ad}</button>`).join('')}</div>
  <p class="mut c">Herkes sadece kendi şifresiyle girer.</p>`);$$('.kb').forEach(b=>b.onclick=()=>vPin(b.dataset.k))}
 function vPin(k,hata){let v='';kabuk(KISI[k].e+' '+KISI[k].ad,`<div class="card c"><p>Şifreni gir</p><div class="dots" id="dots"></div>${hata?`<p class="err">${hata}</p>`:''}
- <div class="pad">${[1,2,3,4,5,6,7,8,9,'⌫',0,'✓'].map(x=>`<button data-x="${x}">${x}</button>`).join('')}</div></div>`,vKim);
+ <div class="pad">${[1,2,3,4,5,6,7,8,9,'⌫',0,'✓'].map(x=>`<button data-x="${x}">${x}</button>`).join('')}</div>${k==='baba'?'<button class="lnk" id="unut" style="margin-top:14px">Şifremi unuttum</button>':''}</div>`,vKim);
+ if(k==='baba')$('#unut').onclick=vBabaKurtar;
  const dots=()=>$('#dots').textContent='●'.repeat(v.length)||' ';dots();let mesgul=false;
  const dene=async(sessiz)=>{if(mesgul)return;const ok=await pinHash(k,v)===CFG.pin[k];if(!ok){if(sessiz)return;const n=(+sessionStorage.getItem('gv-hata')||0)+1;sessionStorage.setItem('gv-hata',n);return vPin(k,n>=5?'Çok deneme yaptın, biraz bekle.':'Şifre yanlış.')}
   mesgul=true;sessionStorage.removeItem('gv-hata');if(k==='baba'){APP.innerHTML='<p class="mut c" style="margin-top:40vh">Kilit açılıyor…</p>';try{await babaAnahtarAc(v)}catch(e){toast('Şikâyet anahtarı açılamadı')}}
   sessionStorage.setItem('gv-who',k);ana(k)};
  $$('.pad button').forEach(b=>b.onclick=()=>{const x=b.dataset.x;if(x==='⌫')v=v.slice(0,-1);else if(x==='✓')return dene(false);else if(v.length<10)v+=x;dots();if(v.length>=(k==='baba'?6:4))dene(true)})}
+function vBabaKurtar(){kabuk('Baba şifresi yenile',`<div class="card"><p>Aile kodunu yaz ve yeni şifreni belirle. Şikâyetlerin de yeni şifreyle açılır.</p>
+ <input id="rk" class="inp" placeholder="Aile kodu" autocomplete="off" autocapitalize="characters"><input id="rp" class="inp" inputmode="numeric" type="password" placeholder="Yeni şifre (en az 6 rakam)">
+ <button class="btn" id="rok">Şifreyi yenile</button><p class="err" id="rer"></p></div>`,vKim);
+ $('#rok').onclick=async()=>{const kod=normKod($('#rk').value),pin=$('#rp').value.trim();if((await sha('gorev|'+kod)).slice(0,32)!==FID)return $('#rer').textContent='Aile kodu yanlış.';
+  if(!/^\d{6,}$/.test(pin))return $('#rer').textContent='En az 6 rakam.';$('#rok').disabled=true;$('#rok').textContent='Yenileniyor…';
+  try{KOD=kod;if(CFG.bk){const pk=await coz(CFG.bk,kod+'|baba-kurtarma|'+FID);CFG.bp=await sarmala(pk,pin+'|'+FID);CFG.kk=await sarmala(te.encode(kod),pin+'|'+FID)}else{Object.assign(CFG,await babaAnahtarUret(pin));toast('Eski şikâyetler açılamayacak, yenileri açılır.')}
+   CFG.pin.baba=await pinHash('baba',pin);await cfgKaydet('Yeni şifren kaydedildi');vPin('baba')}catch(e){$('#rok').disabled=false;$('#rok').textContent='Şifreyi yenile';$('#rer').textContent='Olmadı: '+e.message}}}
 let TIMER=null,yenile=()=>{};
 const mesgulMu=()=>!!document.querySelector('input:focus,textarea:focus,.modal');
 function ana(k){WHO=k;clearInterval(TIMER);TIMER=setInterval(async()=>{if(document.visibilityState!=='visible')return;const y=await sync();if(y){cfgYukle();if(!mesgulMu())yenile()}},20000);
@@ -274,9 +285,10 @@ function ayarHTML(){const k=AYAR_K;return `<div class="card"><h3>Görevler</h3><
  <div class="card"><h3>Haftalık şampiyonun ödülü</h3><textarea id="od" class="inp" rows="2">${esc(CFG.odul)}</textarea></div>
  <div class="card"><h3>🎁 Sürpriz (7/7 eksiksiz hafta)</h3><p class="mut">Çocuk bunu sadece kazanınca görür.</p><textarea id="sp" class="inp" rows="2">${esc(CFG.surpriz)}</textarea></div>
  <div class="card"><h3>Şifre değiştir</h3><div class="row"><select id="pk" class="inp">${['anne','erva','asel'].map(x=>`<option value="${x}">${KISI[x].ad}</option>`).join('')}</select><input id="pv" class="inp" inputmode="numeric" type="password" placeholder="Yeni şifre"></div><button class="btn ghost" id="pd">Şifreyi değiştir</button></div>
+ <div class="card"><h3>🔑 Aile kodu</h3><p class="mut">Yeni bir cihaz eklerken ya da kodu unutursan buradan bakarsın. Sadece senin panelinde görünür.</p><p id="kodg" style="font-size:22px;font-weight:800;letter-spacing:2px">••••-••••-••••</p><button class="btn ghost" id="kodb">Göster</button></div>
  <button class="btn" id="kaydet">Ayarları kaydet</button><p class="mut c">Ayarlar herkesin cihazına kendiliğinden gider.</p>`}
 async function cfgKaydet(msg){await kayit('cfg',CFG);cfgYukle();toast(msg||'Kaydedildi ✓')}
-function ayarBagla(){$$('.ak').forEach(b=>b.onclick=()=>{AYAR_K=b.dataset.k;vBaba()});
+function ayarBagla(){$('#kodb').onclick=()=>{$('#kodg').textContent=KOD?KOD.replace(/(.{4})(?=.)/g,'$1-'):'Bulunamadı';};$$('.ak').forEach(b=>b.onclick=()=>{AYAR_K=b.dataset.k;vBaba()});
  $$('.del').forEach(b=>b.onclick=async()=>{const g=CFG.gorev[AYAR_K].find(x=>x.id===b.dataset.id);if(!confirm(`"${g.ad}" silinsin mi?`))return;CFG.gorev[AYAR_K]=CFG.gorev[AYAR_K].filter(x=>x!==g);await cfgKaydet('Silindi');vBaba()});
  $$('#gg .chip').forEach(b=>b.onclick=()=>b.classList.toggle('on'));
  $('#gekle').onclick=async()=>{const ad=$('#ga').value.trim();if(ad.length<3)return toast('Görevi yaz');CFG.gorev[AYAR_K].push({id:rid(),e:$('#ge').value.trim()||'✅',ad,gun:$$('#gg .chip.on').map(x=>+x.dataset.d)});await cfgKaydet('Görev eklendi');vBaba()};
