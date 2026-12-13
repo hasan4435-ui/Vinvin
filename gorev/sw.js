@@ -1,6 +1,6 @@
 /* Çevrimdışı çalışma: ilk açılışta her şey telefona kaydedilir; internet gelince yeni sürüm kendiliğinden iner. */
-const NAME='gorev',VER='8739b61c3d29',CACHE=NAME+'-'+VER;
-const FILES=["./", "app.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
+const NAME='gorev',VER='3cbd941b1997',CACHE=NAME+'-'+VER;
+const FILES=["./", "app.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "ikon-192.png", "ikon-512.png", "ikon-m-192.png", "ikon-m-512.png"];
 const CORE=/\.(html|js|css|webmanifest)$|\/$/;
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil((async()=>{const c=await caches.open(CACHE);
   const old=(await caches.keys()).filter(k=>k.startsWith(NAME+'-')&&k!==CACHE);
