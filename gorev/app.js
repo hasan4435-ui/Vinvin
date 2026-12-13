@@ -273,7 +273,7 @@ async function vBaba(){yenile=vBaba;const s=BABA_SEKME;
    ${k!=='omer'?`<p class="mut">Teşekkür aldı: ${O.filter(o=>o.tip==='tsk'&&o.kime===k).length} · Şikâyet etti: ${O.filter(o=>o.tip==='s'&&o.kimden===k).length} · Şikâyet edildi: ${O.filter(o=>o.tip==='s'&&o.kime===k).length} · Annenin "yapmadı" notu: ${O.filter(o=>o.tip==='not'&&o.kime===k).length}</p>`:''}</div>`}).join('')
    +`<div class="card"><h3>🗓️ Cuma aile toplantısı</h3><p>10 dakika yeter: önce iyi giden şeyleri söyle, teşekkürleri oku, şampiyonu ilan et, ödülü ver, kuralları hatırlat. Konuşan sen ol, anne dinlesin.</p></div>`}
  if(s==='ayar')ic=ayarHTML();
- kabuk('👨 Baba Paneli',ust+ic+`<div class="c">${cikis}</div>`);cikisBagla();$$('.tab[data-s]').forEach(b=>b.onclick=()=>{BABA_SEKME=b.dataset.s;vBaba()});if(s==='ayar')ayarBagla();
+ kabuk('👨 Baba Paneli',ust+ic+`<a class="btn ghost c" href="../veli/" style="text-decoration:none">📊 Ders takibi (Veli Takip)</a><div class="c">${cikis}</div>`);cikisBagla();$$('.tab[data-s]').forEach(b=>b.onclick=()=>{BABA_SEKME=b.dataset.s;vBaba()});if(s==='ayar')ayarBagla();
  if(!GK_DOSYA&&GCKEY){const blob=await aesEnc(KEY,{k:GCKEY});const t=$('#gkt');if(t){t.value='GOREV-KURULUM:'+blob;$('#gkc').onclick=async()=>{try{await navigator.clipboard.writeText(t.value);toast('Kopyalandı! Şimdi Claude\'a yapıştır.')}catch(e){t.select();toast('Seçildi: basılı tutup Kopyala de')}}}}}
 let AYAR_K='erva';
 function ayarHTML(){const k=AYAR_K;return `<div class="card"><h3>Görevler</h3><div class="tabs">${HEDEF.map(x=>`<button class="tab ak${x===k?' on':''}" data-k="${x}" style="--c:${KISI[x].c}">${KISI[x].ad}</button>`).join('')}</div>
