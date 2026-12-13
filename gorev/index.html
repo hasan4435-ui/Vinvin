@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="google" content="notranslate">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2f5d8a">
+<title>Aile Görevleri</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#f5f3ee;--card:#fff;--ink:#1e2a38;--mut:#6b7686;--line:#e6e1d7;--pri:#2f5d8a;--ok:#2e9e6b;--bad:#d9534f;--warn:#e8a33d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer}
+#app{max-width:680px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 30px)}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.hd h1{font-size:21px;margin:2px 0}
+.net{font-size:12px;color:var(--mut);text-align:right}
+.lnk{color:var(--pri);font-weight:600;padding:6px 2px}
+.mut{color:var(--mut);font-size:14px;margin:4px 0}.c{text-align:center}.err{color:var(--bad);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:12px 0}
+.card h2,.card h3{margin:0 0 8px}.card h3{font-size:17px}.card ol{margin:0;padding-left:22px}.card li{margin:3px 0}
+.btn{display:block;width:100%;background:var(--pri);color:#fff;font-weight:700;padding:13px;border-radius:14px;margin-top:8px}
+.btn.ghost{background:#fff;color:var(--pri);border:2px solid var(--pri)}.btn.wa{background:#25a35a}.btn:disabled{opacity:.5}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.inp{width:100%;padding:11px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;margin:6px 0}
+label{display:block;font-weight:600;font-size:14px;margin-top:8px}
+.kim{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.kb{background:#fff;border:3px solid var(--c);border-radius:22px;padding:20px 8px;font-size:20px;font-weight:800;color:var(--c);display:flex;flex-direction:column;align-items:center;gap:6px}.kb span{font-size:46px}
+.dots{font-size:28px;letter-spacing:8px;min-height:40px;margin:6px 0}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:300px;margin:10px auto 0}.pad button{background:#eef2f7;border-radius:16px;padding:16px;font-size:24px;font-weight:700}
+.prog{display:flex;gap:14px;align-items:center}
+.ring{--p:0;width:84px;height:84px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),#e8ebef 0);display:grid;place-items:center;flex:none}.ring b{width:64px;height:64px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:19px}
+.list{display:grid;gap:8px;margin:10px 0}
+.gv{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:16px;padding:11px 12px}
+.gv .em{font-size:26px;flex:none}.gv .t{flex:1;min-width:0;font-weight:600}.gv .t small{display:block;font-weight:400;color:var(--mut);font-size:13px}.gv .st{font-size:24px;flex:none}
+.gv.ok{border-color:#9fd8bb;background:#eefaf3}.gv.done{border-color:#bcd3ea;background:#f1f7fd}.gv.no{border-color:#f0b4b2;background:#fdf0ef}.gv.late{border-color:#f3cf8e;background:#fff8ea}
+.not{color:#a2413d!important}
+.ab{display:flex;gap:6px;flex:none}.ab button{width:46px;height:46px;border-radius:12px;font-size:22px;font-weight:800;background:#f1f3f6}
+.ab .y.on{background:var(--ok);color:#fff}.ab .n.on{background:var(--bad);color:#fff}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:10px 0;padding-bottom:2px}.tab{padding:9px 14px;border-radius:99px;background:#fff;border:2px solid var(--line);font-weight:700;white-space:nowrap}.tab.on{background:var(--c);border-color:var(--c);color:#fff}.tab small{opacity:.8}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0}.week span{text-align:center;padding:7px 0;border-radius:10px;background:#f1f3f6;font-size:13px;font-weight:700;line-height:1.2}.week .y{background:var(--ok);color:#fff}.week .n{background:#fbe1e0;color:#a2413d}.week small{font-weight:400;font-size:11px}
+.feed{margin:5px 0;font-size:14.5px}
+.row2{display:flex;justify-content:space-between;gap:8px;margin:5px 0;font-size:15px}.row2.no span,.row2.late span{color:#a2413d}
+.stk{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sti{background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:600;font-size:14px;text-align:center}.sti span{font-size:34px}.sti b{font-size:26px}.sti.on{border-color:#f2c94c;background:#fffbe8}
+.stars{display:flex;justify-content:center;gap:6px}.stars button{font-size:34px}
+.champ .lb{display:grid;gap:6px}.lbr{display:grid;grid-template-columns:1fr auto;align-items:center;background:#f6f7f9;border-radius:12px;padding:8px 12px}.lbr small{grid-column:1/-1;color:var(--mut)}.lbr.lead{background:#fff6d8;border:2px solid #f2c94c}
+.sur{background:#fff6d8;border-color:#f2c94c}.warn{background:#fff3e6;border-color:#f3cf8e}.warn ul{margin:0 0 6px;padding-left:20px}
+.sik p{margin:4px 0}
+.ed{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:7px 0}.del{color:var(--bad)}
+.add{display:flex;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chip{padding:8px 12px;border-radius:99px;background:#f1f3f6;font-weight:600;font-size:14px}.chip.on{background:var(--pri);color:#fff}
+.modal{position:fixed;inset:0;background:rgba(20,30,45,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet{background:#fff;width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+@media (min-width:700px){.modal{align-items:center}.sheet{border-radius:22px}}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1e2a38;color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;z-index:30;max-width:90%;text-align:center}
+details summary{cursor:pointer}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="app.js"></script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>
