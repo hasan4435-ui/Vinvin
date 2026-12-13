@@ -155,7 +155,7 @@ function vIlkKurulum(){kabuk('İlk kurulum (Baba)',`<div class="card"><p>Bu ekra
   if(!KOD){const v=prompt('Güvenlik için aile kodunu bir kez daha yaz:');if(!v||(await sha('gorev|'+normKod(v))).slice(0,32)!==FID)return $('#er').textContent='Aile kodu yanlış.';KOD=normKod(v)}
   $('#ok').disabled=true;$('#ok').textContent='Kuruluyor…';
   const c=normCfg(VARSAYILAN());c.pin={};for(const k in P)c.pin[k]=await pinHash(k,P[k]);Object.assign(c,await babaAnahtarUret(P.baba));
-  await kayit('cfg',c);cfgYukle();toast('Kurulum tamam!');vKim()}}
+  await kayit('cfg',c);cfgYukle();for(const k in P)await pinYaz(k,P[k],true);toast('Kurulum tamam!');vKim()}}
 function vKim(){sessionStorage.removeItem('gv-who');BABA_PRIV=null;WHO=null;
  kabuk('Kim giriyor?',`<div class="kim">${['erva','asel','anne','baba'].map(k=>`<button class="kb" data-k="${k}" style="--c:${KISI[k].c}"><span>${KISI[k].e}</span>${KISI[k].ad}</button>`).join('')}</div>
  <p class="mut c">Herkes sadece kendi şifresiyle girer.</p>`);$$('.kb').forEach(b=>b.onclick=()=>vPin(b.dataset.k))}
@@ -163,8 +163,9 @@ function vPin(k,hata){let v='';kabuk(KISI[k].e+' '+KISI[k].ad,`<div class="card 
  <div class="pad">${[1,2,3,4,5,6,7,8,9,'⌫',0,'✓'].map(x=>`<button data-x="${x}">${x}</button>`).join('')}</div>${k==='baba'?'<button class="lnk" id="unut" style="margin-top:14px">Şifremi unuttum</button>':''}</div>`,vKim);
  if(k==='baba')$('#unut').onclick=vBabaKurtar;
  const dots=()=>$('#dots').textContent='●'.repeat(v.length)||' ';dots();let mesgul=false;
- const dene=async(sessiz)=>{if(mesgul)return;const ok=await pinHash(k,v)===CFG.pin[k];if(!ok){if(sessiz)return;const n=(+sessionStorage.getItem('gv-hata')||0)+1;sessionStorage.setItem('gv-hata',n);return vPin(k,n>=5?'Çok deneme yaptın, biraz bekle.':'Şifre yanlış.')}
+ const dene=async(sessiz)=>{if(mesgul)return;const ok=await pinHash(k,v)===guncelPin(k);if(!ok){if(sessiz)return;const n=(+sessionStorage.getItem('gv-hata')||0)+1;sessionStorage.setItem('gv-hata',n);return vPin(k,n>=5?'Çok deneme yaptın, biraz bekle.':'Şifre yanlış.')}
   mesgul=true;sessionStorage.removeItem('gv-hata');if(k==='baba'){APP.innerHTML='<p class="mut c" style="margin-top:40vh">Kilit açılıyor…</p>';try{await babaAnahtarAc(v)}catch(e){toast('Şikâyet anahtarı açılamadı')}}
+  if(!(ST.recs['pin:'+k]||{}).d){try{await pinYaz(k,v,true)}catch(e){}}
   sessionStorage.setItem('gv-who',k);ana(k)};
  $$('.pad button').forEach(b=>b.onclick=()=>{const x=b.dataset.x;if(x==='⌫')v=v.slice(0,-1);else if(x==='✓')return dene(false);else if(v.length<10)v+=x;dots();if(v.length>=(k==='baba'?6:4))dene(true)})}
 function vBabaKurtar(){kabuk('Baba şifresi yenile',`<div class="card"><p>Aile kodunu yaz ve yeni şifreni belirle. Şikâyetlerin de yeni şifreyle açılır.</p>
@@ -173,13 +174,25 @@ function vBabaKurtar(){kabuk('Baba şifresi yenile',`<div class="card"><p>Aile k
  $('#rok').onclick=async()=>{const kod=normKod($('#rk').value),pin=$('#rp').value.trim();if((await sha('gorev|'+kod)).slice(0,32)!==FID)return $('#rer').textContent='Aile kodu yanlış.';
   if(!/^\d{6,}$/.test(pin))return $('#rer').textContent='En az 6 rakam.';$('#rok').disabled=true;$('#rok').textContent='Yenileniyor…';
   try{KOD=kod;if(CFG.bk){const pk=await coz(CFG.bk,kod+'|baba-kurtarma|'+FID);CFG.bp=await sarmala(pk,pin+'|'+FID);CFG.kk=await sarmala(te.encode(kod),pin+'|'+FID)}else{Object.assign(CFG,await babaAnahtarUret(pin));toast('Eski şikâyetler açılamayacak, yenileri açılır.')}
-   CFG.pin.baba=await pinHash('baba',pin);await cfgKaydet('Yeni şifren kaydedildi');vPin('baba')}catch(e){$('#rok').disabled=false;$('#rok').textContent='Şifreyi yenile';$('#rer').textContent='Olmadı: '+e.message}}}
+   CFG.pin.baba=await pinHash('baba',pin);await cfgKaydet('Yeni şifren kaydedildi');await pinYaz('baba',pin,true);vPin('baba')}catch(e){$('#rok').disabled=false;$('#rok').textContent='Şifreyi yenile';$('#rer').textContent='Olmadı: '+e.message}}}
+const guncelPin=k=>(ST.recs['pin:'+k]||{}).h||CFG.pin[k];
+async function pinYaz(k,pin,sessiz){await kayit('pin:'+k,{h:await pinHash(k,pin),d:await babayaSifrele(pin)});if(!sessiz)toast(KISI[k].ad+' şifresi değişti ✓')}
+function vSifrem(){const k=WHO;const m=document.createElement('div');m.className='modal';const L=k==='baba'?6:4;
+ m.innerHTML=`<div class="sheet"><h3>🔑 Şifremi değiştir</h3><input id="s0" class="inp" inputmode="numeric" type="password" placeholder="Şu anki şifren"><input id="s1" class="inp" inputmode="numeric" type="password" placeholder="Yeni şifre (en az ${L} rakam)"><input id="s2" class="inp" inputmode="numeric" type="password" placeholder="Yeni şifre tekrar">
+ <p class="err" id="se"></p><div class="row"><button class="btn ghost" id="vz">Vazgeç</button><button class="btn" id="sk2">Değiştir</button></div></div>`;
+ document.body.appendChild(m);$('#vz').onclick=()=>m.remove();
+ $('#sk2').onclick=async()=>{const a=$('#s0').value.trim(),b=$('#s1').value.trim(),c=$('#s2').value.trim();
+  if(await pinHash(k,a)!==guncelPin(k))return $('#se').textContent='Şu anki şifre yanlış.';
+  if(!new RegExp('^\\d{'+L+',}$').test(b))return $('#se').textContent=`En az ${L} rakam olmalı.`;if(b!==c)return $('#se').textContent='Yeni şifreler aynı değil.';
+  $('#sk2').disabled=true;$('#sk2').textContent='Kaydediliyor…';
+  try{if(k==='baba'){const pk=await coz(CFG.bp,a+'|'+FID);CFG.bp=await sarmala(pk,b+'|'+FID);if(KOD)CFG.kk=await sarmala(te.encode(KOD),b+'|'+FID);CFG.pin.baba=await pinHash('baba',b);await kayit('cfg',CFG);cfgYukle()}
+   await pinYaz(k,b);m.remove()}catch(e){$('#se').textContent='Olmadı: '+e.message;$('#sk2').disabled=false;$('#sk2').textContent='Değiştir'}}}
 let TIMER=null,yenile=()=>{};
 const mesgulMu=()=>!!document.querySelector('input:focus,textarea:focus,.modal');
 function ana(k){WHO=k;clearInterval(TIMER);TIMER=setInterval(async()=>{if(document.visibilityState!=='visible')return;const y=await sync();if(y){cfgYukle();if(!mesgulMu())yenile()}},20000);
  ({erva:vCocuk,asel:vCocuk,anne:vAnne,baba:vBaba})[k]()}
-const cikis=`<button class="lnk" id="cik">Çıkış</button>`;
-function cikisBagla(){const e=$('#cik');if(e)e.onclick=()=>{clearInterval(TIMER);vKim()}}
+const cikis=`<button class="lnk" id="sifrem">🔑 Şifremi değiştir</button> · <button class="lnk" id="cik">Çıkış</button>`;
+function cikisBagla(){const f=$('#sifrem');if(f)f.onclick=vSifrem;const e=$('#cik');if(e)e.onclick=()=>{clearInterval(TIMER);vKim()}}
 const feedSatir=o=>o.tip==='s'?`📣 <b>${KISI[o.kimden].ad}</b> → <b>${KISI[o.kime].ad}</b> şikâyet etti`
  :o.tip==='tsk'?`💐 <b>${KISI[o.kimden].ad}</b> → <b>${KISI[o.kime].ad}</b>: teşekkürler!${o.n?` “${esc(o.n)}”`:''}`
  :`💬 Anne → <b>${KISI[o.kime].ad}</b>: ${esc(o.gorev)} — ${esc(o.n||'yapmadı')}`;
@@ -284,7 +297,8 @@ function ayarHTML(){const k=AYAR_K;return `<div class="card"><h3>Görevler</h3><
  <div class="card"><h3>Kurallar (her satır bir kural)</h3><textarea id="kr" class="inp" rows="7">${esc(CFG.kurallar.join('\n'))}</textarea></div>
  <div class="card"><h3>Haftalık şampiyonun ödülü</h3><textarea id="od" class="inp" rows="2">${esc(CFG.odul)}</textarea></div>
  <div class="card"><h3>🎁 Sürpriz (7/7 eksiksiz hafta)</h3><p class="mut">Çocuk bunu sadece kazanınca görür.</p><textarea id="sp" class="inp" rows="2">${esc(CFG.surpriz)}</textarea></div>
- <div class="card"><h3>Şifre değiştir</h3><div class="row"><select id="pk" class="inp">${['anne','erva','asel'].map(x=>`<option value="${x}">${KISI[x].ad}</option>`).join('')}</select><input id="pv" class="inp" inputmode="numeric" type="password" placeholder="Yeni şifre"></div><button class="btn ghost" id="pd">Şifreyi değiştir</button></div>
+ <div class="card"><h3>🔑 Herkesin şifresi</h3><p class="mut">Sadece senin panelinde görünür. Herkes kendi şifresini değiştirebilir; yenisi burada görünür.</p><div id="pinler">${['anne','erva','asel','baba'].map(x=>`<p class="row2"><span>${KISI[x].e} ${KISI[x].ad}</span><b data-pk="${x}">••••</b></p>`).join('')}</div><button class="btn ghost" id="pg">Göster</button>
+ <p class="mut" style="margin-top:12px">Birinin şifresini sen değiştir:</p><div class="row"><select id="pk" class="inp">${['anne','erva','asel'].map(x=>`<option value="${x}">${KISI[x].ad}</option>`).join('')}</select><input id="pv" class="inp" inputmode="numeric" type="password" placeholder="Yeni şifre"></div><button class="btn ghost" id="pd">Şifreyi değiştir</button></div>
  <div class="card"><h3>🔑 Aile kodu</h3><p class="mut">Yeni bir cihaz eklerken ya da kodu unutursan buradan bakarsın. Sadece senin panelinde görünür.</p><p id="kodg" style="font-size:22px;font-weight:800;letter-spacing:2px">••••-••••-••••</p><button class="btn ghost" id="kodb">Göster</button></div>
  <button class="btn" id="kaydet">Ayarları kaydet</button><p class="mut c">Ayarlar herkesin cihazına kendiliğinden gider.</p>`}
 function onayla(soru,btn,cb){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="sheet"><h3>${esc(soru)}</h3><div class="row"><button class="btn ghost" id="vz">Vazgeç</button><button class="btn" id="ev" style="background:var(--bad)">${btn}</button></div></div>`;
@@ -301,7 +315,8 @@ function ayarBagla(){$('#kodb').onclick=()=>{$('#kodg').textContent=KOD?KOD.repl
  $$('#gg .chip').forEach(b=>b.onclick=()=>b.classList.toggle('on'));
  $('#gekle').onclick=async()=>{const ad=$('#ga').value.trim();if(ad.length<3)return toast('Görevi yaz');CFG.gorev[AYAR_K].push({id:rid(),e:$('#ge').value.trim()||'✅',ad,gun:$$('#gg .chip.on').map(x=>+x.dataset.d)});await cfgKaydet('Görev eklendi');vBaba()};
  $('#kaydet').onclick=async()=>{CFG.saat=$('#saat').value||'20:00';CFG.kurallar=$('#kr').value.split('\n').map(x=>x.trim()).filter(Boolean);CFG.odul=$('#od').value.trim();CFG.surpriz=$('#sp').value.trim();await cfgKaydet()};
- $('#pd').onclick=async()=>{const k=$('#pk').value,v=$('#pv').value.trim();if(!/^\d{4,}$/.test(v))return toast('En az 4 rakam');CFG.pin[k]=await pinHash(k,v);await cfgKaydet(KISI[k].ad+' şifresi değişti');$('#pv').value=''}}
+ $('#pd').onclick=async()=>{const k=$('#pk').value,v=$('#pv').value.trim();if(!/^\d{4,}$/.test(v))return toast('En az 4 rakam');await pinYaz(k,v);$('#pv').value=''};
+ $('#pg').onclick=async()=>{for(const e of $$('[data-pk]')){const r=ST.recs['pin:'+e.dataset.pk];try{e.textContent=r&&r.d&&BABA_PRIV?await babaCoz(r.d):'(henüz girmedi)'}catch(x){e.textContent='(açılamadı)'}}}}
 
 /* ---------------- başlat ---------------- */
 document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&CFG&&WHO){gonderKuyruk();if(await sync()){cfgYukle();if(!mesgulMu())yenile()}}});
