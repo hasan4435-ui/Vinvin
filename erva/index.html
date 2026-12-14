@@ -108,6 +108,33 @@ textarea{width:100%;font:500 1rem Nunito,sans-serif;padding:12px;border:2px soli
 .msgbtn{display:block;width:100%;margin:16px 0 4px;padding:14px;border-radius:16px;border:2px dashed var(--line);background:#fff;font-weight:800;color:var(--ink);text-align:center}
 .mbox textarea{width:100%;font:500 1rem inherit;padding:10px;border:2px solid var(--line);border-radius:12px;margin-top:8px}.mbox input{margin:6px 0}
 .pill{padding:6px 12px;border-radius:99px;border:2px solid var(--line);background:#fff;font-weight:800;font-size:.88rem;margin:2px}.pill.on{border-color:var(--coral);background:#fdeee9}
+
+/* Oyun Köşesi (Asel'den) */
+.oykA .bar{display:block;height:8px;background:#f1e4ef;border-radius:9px;overflow:hidden}.oykA .bar i{display:block;height:100%;background:var(--c,var(--teal));border-radius:9px}
+.oykA .arts{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}.oykA .art{background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px;text-align:left;display:flex;flex-direction:column;gap:2px}.oykA .art svg{width:100%;height:auto;border-radius:10px;background:#fff;border:1px solid var(--line)}.oykA .art b{margin-top:4px}.oykA .art span{font-size:.8rem;color:var(--mut)}.oykA .art.done{border-color:#3f8f4f}
+.oykA .studio{max-width:1100px;margin:0 auto}.oykA .shead{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+@media (min-width:900px){.oykA .sbody{display:flex;gap:14px;align-items:flex-start}.oykA .sbody .canvaswrap{flex:1;width:auto;max-height:none;aspect-ratio:4/3;max-width:calc((100dvh - 230px)*4/3)}
+ .oykA .sbody .tools{width:168px;margin-top:0;flex:none}.oykA .sbody .pal{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.oykA .sbody .tbtns{display:grid;grid-template-columns:1fr 1fr}.oykA .sbody .tb.save{grid-column:span 2;padding:12px}}
+.oykA .tools{display:flex;flex-direction:column;gap:8px;margin-top:10px}.oykA .pal{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.oykA .sw{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line)}.oykA .sw.on{box-shadow:0 0 0 3px var(--ink)}.oykA .sw.cust{background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);position:relative;overflow:hidden}.oykA .sw.cust input{opacity:0;position:absolute;inset:0;width:100%;height:100%}
+.oykA .tbtns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.oykA .tb{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-weight:800;font-size:.88rem}.oykA .tb.on{background:var(--teal);color:#fff}.oykA .tb.save{background:var(--coral);color:#fff;border-color:var(--coral)}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.oykA .dress{display:grid;grid-template-columns:1fr;gap:12px}@media (min-width:760px){.oykA .dress{grid-template-columns:minmax(260px,1fr) 1.2fr;align-items:start}}
+.oykA .stage{background:#fff;border-radius:22px;border:2px solid var(--line);display:grid;place-items:center;padding:8px;position:sticky;top:64px}.oykA .stage .doll{max-height:62vh;width:auto;border-radius:16px}
+@media (max-width:759px){.oykA .stage{position:static}.oykA .stage .doll{max-height:46vh}}
+.oykA .wpanel{background:#fff;border-radius:22px;border:1px solid var(--line);padding:12px}.oykA .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.oykA .tab{padding:7px 12px;border-radius:99px;background:#f3e9fb;font-weight:800;font-size:.9rem}.oykA .tab.on{background:#8e6bbf;color:#fff}
+.oykA .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}.oykA .it{position:relative;border:2px solid var(--line);border-radius:14px;padding:12px 8px;font-weight:800;font-size:.9rem;background:#fff6fb;display:flex;flex-direction:column;align-items:center;gap:4px}
+.oykA .it.on{border-color:#ef6fa0;background:#ffe8f2}.oykA .it.locked{opacity:.75}.oykA .it em{font-style:normal;font-size:.78rem;color:#a27100;background:#fff3c4;border-radius:99px;padding:1px 8px}.oykA .it .dot{width:36px;height:36px;border-radius:50%;border:2px solid #3a2a4a}.oykA .it img{width:44px;height:44px;border-radius:50%;object-fit:cover}
+.oykA .cols{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.oykA .cpage{background:#fff;border-radius:16px;border:2px solid var(--line);overflow:hidden;width:min(100%,calc(100dvh - 220px));margin:0 auto}.oykA .cpage svg{display:block;width:100%;height:auto}.oykA .cpage .r{cursor:pointer;transition:fill .15s}.oykA .cpage .r.pop{animation:pp .3s}@keyframes pp{50%{opacity:.6}}
+@media (min-width:900px){.oykA .sbody .cpage{flex:none;width:min(calc(100% - 190px),calc(100dvh - 190px));margin:0}}
+.oykA .yika{max-width:760px;margin:0 auto}.oykA .ystep{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin-bottom:8px}.oykA .ystep b{display:block;margin-bottom:6px}.oykA .ystep .bar i{background:#4fb3a5;transition:width .1s}
+.oykA .ystage{background:#fff;border-radius:20px;border:2px solid var(--line);overflow:hidden}.oykA .ytarget{display:block;width:100%;height:auto;max-height:52vh;touch-action:none}@media (max-width:759px){.oykA .ytarget{max-height:46vh}.oykA .tool{min-width:60px;padding:6px}.oykA .tool span{font-size:1.3rem}}
+.oykA .ytools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0;position:sticky;bottom:calc(var(--navh) + 8px + env(safe-area-inset-bottom));z-index:6;background:rgba(255,246,251,.94);padding:8px;border-radius:18px}.oykA .tool{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:74px;padding:8px;border-radius:16px;border:3px solid var(--line);background:#fff;font-weight:800;font-size:.85rem}.oykA .tool span{font-size:1.6rem}
+.oykA .tool.want{border-color:var(--c);animation:bob 1.6s infinite}.oykA .tool.on{background:var(--c);color:#fff;border-color:var(--c)}
+@media (min-width:900px){.oykA .sbody .hairwrap{flex:none;margin:0}}
+.oykA .oyk{border-width:3px}.oykA .it.wide{grid-column:span 2;display:flex;align-items:center;gap:8px}.oykA .it.wide img{width:36px;height:36px;border-radius:50%;object-fit:cover}
+body.nofab #sorfab{display:none!important}
 </style>
 <link rel="stylesheet" href="../din/din.css">
 </head>
@@ -121,6 +148,7 @@ textarea{width:100%;font:500 1rem Nunito,sans-serif;padding:12px;border:2px soli
 <script>window.DIN_AGE='buyuk';window.DIN_APP='erva'</script>
 <script src="../din/din.js"></script>
 <script src="../din/sozluk.js"></script>
+<script src="oyun.js"></script>
 <script src="app.js"></script>
 <script data-goatcounter="https://vinvin.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>

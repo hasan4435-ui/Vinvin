@@ -257,7 +257,7 @@ function secimModal(baslik,aciklama,kimler,yer,btn,zorunlu,cb){let kime=null;con
  document.body.appendChild(m);m.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{kime=b.dataset.k;m.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b))});
  $('#vz').onclick=()=>m.remove();$('#gn').onclick=async()=>{const t=$('#sm').value.trim();if(!kime)return toast('Kimi seçmedin');if(zorunlu&&t.length<5)return toast('Ne olduğunu yaz.');$('#gn').disabled=true;await cb(kime,t);m.remove();yenile()}}
 function vSikayet(){const k=WHO;secimModal('📣 Şikâyet et','Önce konuşup çözmeyi denedin mi? Kimi şikâyet ettiğin herkese görünür; yazdığını sadece babam okur.',['erva','asel','omer','anne'].filter(x=>x!==k),'Ne oldu? Kısaca ve doğru yaz.','Babama gönder',true,
- async(kime,t)=>{await olayEkle({tip:'s',kimden:k,kime},t);toast('Babana gönderildi.')})}
+ async(kime,t)=>{await olayEkle({tip:'s',kimden:k,kime},t);try{fetch('https://ntfy.sh/',{method:'POST',body:JSON.stringify({topic:'vinvin-2aad9d03ee4a56f9',title:'Yeni şikâyet',message:KISI[k].ad+' bir şikâyet gönderdi. Görevler uygulamasında Baba Paneli\'ne bak.',tags:['loudspeaker']})}).catch(()=>{})}catch(e){}toast('Babana gönderildi.')})}
 function vTesekkur(){const k=WHO;const bugun=olaylar().filter(o=>o.tip==='tsk'&&o.kimden===k&&ymd(new Date(o.t))===ymd()).length;
  if(bugun>=5)return toast('Bugün çok teşekkür ettin, yarın yine 🙂');
  secimModal('💐 Teşekkür et','Sana yardım eden birine teşekkür et. Herkes görür; kardeşin +5 puan kazanır.',['erva','asel','omer','anne','baba'].filter(x=>x!==k),'Ne için? (ör. odamı toplamama yardım etti)','Teşekkür et',false,

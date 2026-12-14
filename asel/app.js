@@ -316,11 +316,16 @@ function faceMenu(){modal(`<h2>Fotoğraf</h2><p class="muted">Aile kodunu girers
 /* eski sürümden kalan fotoğrafı cihaza taşı (bir kereye mahsus) */
 (async()=>{try{if(FACE||localStorage.getItem('asel-face')||!('caches' in window))return;const r=await caches.match('asel.jpg',{ignoreSearch:true});if(!r)return;const bl=await r.blob();const fr=new FileReader();fr.onload=()=>{setFace(fr.result);if(view==='home')vHome()};fr.readAsDataURL(bl)}catch(e){}})();
 /* ---------- öneri / hata bildirimi (Veli Takip'e gider; WhatsApp ve SIM kart gerekmez) ---------- */
+/* telefona bildirim (ntfy): sadece "kimden yeni mesaj var" gider, mesajın kendisi Veli Takip'te kalır */
+const NTFY='https://ntfy.sh/vinvin-2aad9d03ee4a56f9',NQ='ntfy-q';
+async function bildirFlush(){let q=[];try{q=JSON.parse(localStorage.getItem(NQ))||[]}catch(e){}while(q.length&&navigator.onLine){try{const r=await fetch('https://ntfy.sh/',{method:'POST',body:JSON.stringify({topic:NTFY.split('/').pop(),title:q[0].t,message:q[0].m,tags:['envelope']})});if(!r.ok)break;q.shift();localStorage.setItem(NQ,JSON.stringify(q))}catch(e){break}}}
+function bildir(baslik,metin){let q=[];try{q=JSON.parse(localStorage.getItem(NQ))||[]}catch(e){}q.push({t:baslik,m:metin});localStorage.setItem(NQ,JSON.stringify(q.slice(-10)));bildirFlush()}
+addEventListener('online',bildirFlush);setTimeout(bildirFlush,4000);
 function geriBildirim(){modal(`<h2>Babama mesaj gönder</h2><p class="muted">Uygulamada bir hata mı buldun ya da bir şey eklensin mi istiyorsun? Yaz, babana gitsin.</p>
  <div class="chips">${['Fikrim var','Hata buldum','Şunu ekleyin'].map((t,i)=>`<button class="pill${i===0?' on':''}" data-t="${t}">${t}</button>`).join('')}</div>
  <textarea id="gbt" rows="4" maxlength="300" placeholder="Buraya yaz..."></textarea><div class="acts"><button class="btn ghost" id="mc">Vazgeç</button><button class="btn" id="gbs">Gönder</button></div>`);
  let tur='Fikrim var';$$('.mbox .pill').forEach(b=>b.onclick=()=>{tur=b.dataset.t;$$('.mbox .pill').forEach(x=>x.classList.toggle('on',x===b))});$('#mc').onclick=closeModal;
- $('#gbs').onclick=()=>{const t=$('#gbt').value.trim().replace(/\s+/g,' ');if(t.length<2)return toast('Önce bir şeyler yaz');track('MESAJ | '+tur+' | '+t.slice(0,300)+' | ekran: '+view);closeModal();confetti(30);toast(navigator.onLine?'Mesajın babana gönderildi!':'Mesajın kaydedildi, internet gelince gidecek.')}}
+ $('#gbs').onclick=()=>{const t=$('#gbt').value.trim().replace(/\s+/g,' ');if(t.length<2)return toast('Önce bir şeyler yaz');track('MESAJ | '+tur+' | '+t.slice(0,300)+' | ekran: '+view);bildir('Asel: '+tur,'Asel sana yeni bir mesaj gönderdi. Okumak için Veli Takip\'i aç.');closeModal();confetti(30);toast(navigator.onLine?'Mesajın babana gönderildi!':'Mesajın kaydedildi, internet gelince gidecek.')}}
 /* ---------- başlat ---------- */
 $('#nav').innerHTML=NAV.map(([v,n,i])=>`<button data-v="${v}" class="${v==='home'?'on':''}">${ico(i)}<span>${n}</span></button>`).join('');
 $$('#nav button').forEach(b=>b.onclick=()=>{if(b.dataset.v!=='veli')veliOk=false;go(b.dataset.v)});
