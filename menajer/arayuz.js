@@ -69,7 +69,8 @@ const ONEMLI={teklif:1,is:1,yonetim:1,transfer:1,sakat:1,konusma:1,kavga:1,basin
 function haftaOzeti(yeni,bas){if(!yeni.length&&!bas)return;const hb=(G.haber||[]).slice(0,4);
  const m=modal(`<h3>📬 ${bas?bas+' ':''}${yeni.length} yeni mesaj</h3><div class="ozet">${yeni.map(x=>`<button class="om tip-${x.tip}${ONEMLI[x.tip]?' onemli':''}" data-om="${x.id}"><span class="oi">${IKON[x.tip]||'✉'}</span><span><b>${esc(x.baslik)}</b><small>${esc(String(x.metin).replace(/<[^>]+>/g,'').slice(0,90))}…</small></span></button>`).join('')}</div>${hb.length?`<h4>📰 Lig haberleri</h4>${hb.map(h=>`<p class="haber">${esc(h.m)}</p>`).join('')}`:''}<div class="row"><button class="btn" id="oz">Tamam</button></div>`);
  $('#oz').onclick=kapatModal;$$('[data-om]').forEach(b=>b.onclick=()=>{kapatModal();git('gelen',b.dataset.om,false)})}
-function macBaslat(rec){const M=macHazirla(rec.m.e,rec.m.d,rec.kupa);if(rec.m.ilk)M.ilk=rec.m.ilk;guclerHesap(M);CANLI={M,rec,hiz:300,dur:false,t:null};vMac()}
+let MAC_YEDEK=null;
+function macBaslat(rec){MAC_YEDEK=JSON.stringify(G);const M=macHazirla(rec.m.e,rec.m.d,rec.kupa);if(rec.m.ilk)M.ilk=rec.m.ilk;guclerHesap(M);CANLI={M,rec,hiz:300,dur:false,t:null};vMac()}
 function vMac(){const {M,rec}=CANLI;const e=K(M.e),d=K(M.d);
  APP.innerHTML=`<div class="mac"><div class="mbtn"><button class="btn ghost" id="hz">Hız: Normal</button><button class="btn ghost" id="tk">Taktik / Değişiklik</button><button class="btn" id="sn">Sonuca git ⏭</button></div><div class="skor"><div class="tk" style="--r1:${e.r1};--r2:${e.r2}">${esc(e.ad)}</div><div class="sn"><b id="sk">0 - 0</b><small id="dk">0'</small></div><div class="tk" style="--r1:${d.r1};--r2:${d.r2}">${esc(d.ad)}</div></div>
  <p class="c mut">${esc(macEtiket(rec))} · ${esc(e.stad)}${rec.m.ilk?` · İlk maç: ${rec.m.ilk.se}-${rec.m.ilk.sd}`:''}</p>
@@ -99,7 +100,7 @@ function macSonu(){const {M,rec}=CANLI;clearTimeout(CANLI.t);benimMacSonuc(rec,M
  const sonuc=M.pen?((s==='e')===(M.pen[0]>M.pen[1])?'Penaltılarla kazandık!':'Penaltılarla kaybettik.'):g>r?'Galibiyet!':g<r?'Mağlubiyet.':'Beraberlik.';
  anlatEkle({dk:90,t:'son',txt:'Maç sona erdi. '+sonuc});kaydet();
  const oy=[...new Set([...M.T[s].ilk])].map(P).filter(Boolean);
- $('.mbtn').innerHTML=`<span></span><span></span><button class="btn devamb" id="dvm">Devam ▶</button>`;scrollTo(0,0);
+ $('.mbtn').innerHTML=`<button class="btn ghost" id="tkr">🔁 Maçı tekrar oyna</button><span></span><button class="btn devamb" id="dvm">Devam ▶</button>`;$('#tkr').onclick=macTekrar;scrollTo(0,0);
  $('#an').insertAdjacentHTML('beforebegin',`<div class="panel"><h2><span>${sonuc}</span></h2><div class="pi"><table class="tbl"><thead><tr><th>Oyuncu</th><th>Puan</th><th>G</th></tr></thead><tbody>${oy.map(p=>`<tr><td>${esc(p.ad)}</td><td>${p.form[p.form.length-1]??'-'}</td><td>${M.gol[p.id]||''}</td></tr>`).join('')}</tbody></table></div></div>`);
  $('#dvm').onclick=()=>{CANLI=null;devam()}}
 /* ---------- gelen kutusu ---------- */
@@ -377,3 +378,7 @@ function vAvrupa(tabs){const A=G.avr;const ben=G.menajer.kulup;if(!A){$('#ic').i
 function siradakiMac(){const ben=G.menajer.kulup;if(!ben||!G.fikstur)return '';let L=G.hafta>=1&&G.hafta<=SEZ_HAFTA?haftaMaclari():[];let h=G.hafta;
  if(!L.length){h=Math.max(1,G.hafta+1);if(G.hafta===0)h=1;const W=G.fikstur[h-1];if(!W)return '';const m=W.find(m=>m.e===ben||m.d===ben);const av=G.avr?G.avr.maclar.filter(x=>x.h===h&&!x.oyn&&(x.e===ben||x.d===ben)):[];L=[...av.map(m=>({m,avr:true})),...(m?[{m}]:[])]}
  const r=L[0];if(!r)return '';const m=r.m;const ev=m.e===ben;const rk=K(ev?m.d:m.e);return `${rk.ad} (${ev?'iç saha':'deplasman'}) · ${macEtiket(r).replace(' · '+G.hafta+'. hafta',' · '+h+'. hafta')}`}
+
+/* kaybedilen maçı tekrar oyna: maç öncesine dön */
+function macTekrar(){if(!MAC_YEDEK)return;const m=modal(`<h3>🔁 Maçı tekrar oyna</h3><p>Bu maç hiç oynanmamış gibi maç öncesine dönülecek. Skor, sakatlıklar ve kartlar silinecek.</p><div class="row"><button class="btn ghost" id="vz">Vazgeç</button><button class="btn" id="ev">Tekrar oyna</button></div>`);
+ $('#vz').onclick=kapatModal;$('#ev').onclick=()=>{kapatModal();if(CANLI)clearTimeout(CANLI.t);G=JSON.parse(MAC_YEDEK);CANLI=null;kaydet();G.istat.tekrar=(G.istat.tekrar||0)+1;const L=haftaMaclari();if(L.length){toast('Maç yeniden başlıyor!');macBaslat(L[0])}else ciz()}}
