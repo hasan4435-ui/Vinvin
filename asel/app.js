@@ -318,7 +318,7 @@ function faceMenu(){modal(`<h2>Fotoğraf</h2><p class="muted">Aile kodunu girers
 /* ---------- öneri / hata bildirimi (Veli Takip'e gider; WhatsApp ve SIM kart gerekmez) ---------- */
 /* telefona bildirim (ntfy): sadece "kimden yeni mesaj var" gider, mesajın kendisi Veli Takip'te kalır */
 const NTFY='https://ntfy.sh/vinvin-2aad9d03ee4a56f9',NQ='ntfy-q';
-async function bildirFlush(){let q=[];try{q=JSON.parse(localStorage.getItem(NQ))||[]}catch(e){}while(q.length&&navigator.onLine){try{const r=await fetch('https://ntfy.sh/',{method:'POST',body:JSON.stringify({topic:NTFY.split('/').pop(),title:q[0].t,message:q[0].m,tags:['envelope']})});if(!r.ok)break;q.shift();localStorage.setItem(NQ,JSON.stringify(q))}catch(e){break}}}
+async function bildirFlush(){let q=[];try{q=JSON.parse(localStorage.getItem(NQ))||[]}catch(e){}while(q.length&&navigator.onLine){try{const r=await fetch('https://ntfy.sh/',{method:'POST',body:JSON.stringify({topic:NTFY.split('/').pop(),title:q[0].t,message:q[0].m,tags:['envelope']})});if(!r.ok){track('BILDIRIM HATA '+r.status);break}q.shift();localStorage.setItem(NQ,JSON.stringify(q));toast('📲 Babanın telefonuna bildirim gitti')}catch(e){track('BILDIRIM HATA ag');break}}}
 function bildir(baslik,metin){let q=[];try{q=JSON.parse(localStorage.getItem(NQ))||[]}catch(e){}q.push({t:baslik,m:metin});localStorage.setItem(NQ,JSON.stringify(q.slice(-10)));bildirFlush()}
 addEventListener('online',bildirFlush);setTimeout(bildirFlush,4000);
 function geriBildirim(){modal(`<h2>Babama mesaj gönder</h2><p class="muted">Uygulamada bir hata mı buldun ya da bir şey eklensin mi istiyorsun? Yaz, babana gitsin.</p>
