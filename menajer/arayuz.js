@@ -141,14 +141,34 @@ function vTaktik(){kadroGecerli();const t=G.taktik,S=DIZILIS[t.dizilis];const kn
  $('#ic').innerHTML=panel('Taktik',`<div class="row"><label>Diziliş<select id="dz" class="inp">${Object.keys(DIZILIS).map(d=>`<option${d===t.dizilis?' selected':''}>${d}</option>`).join('')}</select></label>
  <label>Oyun anlayışı<select id="zh" class="inp">${[['savunma','Savunma'],['dengeli','Dengeli'],['hucum','Hücum']].map(([v,n])=>`<option value="${v}"${t.zihniyet===v?' selected':''}>${n}</option>`).join('')}</select></label></div>
  <div class="saha">${S.map((s,i)=>{const p=P(t.ilk11[i]);const u=p?uygun(p.m,s):0;return `<button class="ss${SECILEN===i?' on':''}${u<.8?' kotu':''}" data-i="${i}" style="left:${kn[i][0]}%;top:${kn[i][1]}%"><small>${MEVKI_AD[s]}</small>${p?esc(p.ad.split(' ').slice(-1)[0]):'—'}</button>`}).join('')}</div>
- <p class="mut">${SECILEN===null?'Değiştirmek için sahadaki bir oyuncuya dokunun.':'Şimdi listeden yerine geçecek oyuncuyu seçin.'} Kırmızı çerçeve: oyuncu bu mevkide verimsiz.</p>
+ <p class="mut">👆 Oyuncuyu <b>sürükleyip</b> sahadaki yerine bırak. Sahadaki iki oyuncuyu da sürükleyerek yer değiştirebilirsin. Kırmızı çerçeve: oyuncu bu mevkide verimsiz.</p>
+ <div class="yedekler">${L.filter(p=>!t.ilk11.includes(p.id)).map(p=>`<div class="ych${oynayabilir(p)?'':' pasif'}${t.yedek.includes(p.id)?' yd':''}" data-c="${p.id}"><small>${MEVKI_AD[p.m]}</small>${esc(p.ad.split(' ').slice(-1)[0])}<i>${'★'.repeat(Math.max(1,Math.round(p.ca/20)))}</i></div>`).join('')}</div>
  <button class="btn ghost" id="oto">Otomatik en iyi 11</button><label class="chk otokadro"><input type="checkbox" id="otoh"${t.oto!==false?' checked':''}> 🔄 Her maçtan önce en iyi 11\'i otomatik seç (forma sözü verdiğin oyuncular dahil)</label>${kadro(G.menajer.kulup).filter(p=>p.soz).length?`<p class="mut">🎽 Forma sözü verilenler: ${kadro(G.menajer.kulup).filter(p=>p.soz).map(p=>esc(p.ad)).join(', ')}</p>`:''}`)
  +panel('Oyuncular',`<div class="tw"><table class="tbl tik"><tbody>${L.map(p=>{const durum=t.ilk11.includes(p.id)?'İlk 11':t.yedek.includes(p.id)?'Yedek':'';return `<tr data-p="${p.id}" class="${t.ilk11.includes(p.id)?'ilk':''}${oynayabilir(p)?'':' pasif'}"><td>${MEVKI_AD[p.m]}</td><td>${esc(p.ad)} ${rozet(p)}</td><td>${p.kond}%</td><td>${yildiz(p.ca)}</td><td>${durum}</td></tr>`}).join('')}</tbody></table></div>`);
  $('#dz').onchange=e=>{t.dizilis=e.target.value;otoKadro();SECILEN=null;vTaktik()};$('#zh').onchange=e=>{t.zihniyet=e.target.value};
  $('#oto').onclick=()=>{otoKadro();SECILEN=null;vTaktik();toast('En iyi 11 seçildi')};$('#otoh').onchange=e=>{t.oto=e.target.checked;kaydet();toast(t.oto?'Her hafta en iyi 11 otomatik seçilecek':'Otomatik kadro kapalı, kadroyu sen kuruyorsun')};
  $$('.ss').forEach(b=>b.onclick=()=>{SECILEN=SECILEN===+b.dataset.i?null:+b.dataset.i;vTaktik()});
  $$('tr[data-p]').forEach(tr=>tr.onclick=()=>{const id=+tr.dataset.p,p=P(id);if(SECILEN===null)return git('oyuncu',id);if(!oynayabilir(p))return toast('Bu oyuncu oynayamaz');
-  const eski=t.ilk11[SECILEN];const j=t.ilk11.indexOf(id);if(j>=0)t.ilk11[j]=eski;t.ilk11[SECILEN]=id;t.yedek=t.yedek.filter(x=>x!==id);if(j<0&&eski&&!t.yedek.includes(eski))t.yedek.unshift(eski);t.yedek=t.yedek.slice(0,7);SECILEN=null;if(t.oto!==false){t.oto=false;toast('Kadroyu elle değiştirdin: otomatik seçim kapatıldı (Taktik ekranından açabilirsin)',3500)}vTaktik()})}
+  yerlestir(SECILEN,id)});
+ $$('.ych').forEach(c=>c.onclick=()=>{const id=+c.dataset.c;if(SECILEN===null)return git('oyuncu',id);yerlestir(SECILEN,id)});
+ suruklemeBagla()}
+function elleDegisti(){const t=G.taktik;SECILEN=null;if(t.oto!==false){t.oto=false;toast('Kadroyu elle değiştirdin: otomatik seçim kapatıldı (kutucuktan tekrar açabilirsin)',3500)}kaydet();vTaktik()}
+function yerlestir(i,id){const t=G.taktik;const p=P(id);if(!oynayabilir(p))return toast('Bu oyuncu oynayamaz (sakat/cezalı)');const eski=t.ilk11[i];const j=t.ilk11.indexOf(id);if(j>=0)t.ilk11[j]=eski;t.ilk11[i]=id;t.yedek=t.yedek.filter(x=>x!==id);if(j<0&&eski&&!t.yedek.includes(eski))t.yedek.unshift(eski);t.yedek=t.yedek.slice(0,7);elleDegisti()}
+/* parmakla sürükle-bırak */
+function suruklemeBagla(){let dr=null;
+ const bas=(e,el,kaynak)=>{if(e.button>0)return;dr={el,kaynak,x:e.clientX,y:e.clientY,on:false,g:null};el.setPointerCapture&&el.setPointerCapture(e.pointerId)};
+ $$('.ss').forEach(b=>b.addEventListener('pointerdown',e=>bas(e,b,{slot:+b.dataset.i})));
+ $$('.ych').forEach(c=>c.addEventListener('pointerdown',e=>bas(e,c,{id:+c.dataset.c})));
+ const hedef=(x,y)=>{const el=document.elementFromPoint(x,y);return el&&el.closest('.ss,.ych')};
+ const hareket=e=>{if(!dr)return;const dx=e.clientX-dr.x,dy=e.clientY-dr.y;if(!dr.on&&Math.hypot(dx,dy)>8){dr.on=true;dr.g=dr.el.cloneNode(true);dr.g.className='surukle';document.body.appendChild(dr.g);dr.el.classList.add('kaynak')}
+  if(dr.on){e.preventDefault();dr.g.style.left=e.clientX+'px';dr.g.style.top=e.clientY+'px';dr.g.style.display='none';$$('.hedefte').forEach(x=>x.classList.remove('hedefte'));const h=hedef(e.clientX,e.clientY);dr.g.style.display='';if(h&&h!==dr.el)h.classList.add('hedefte')}};
+ const bitir=e=>{if(!dr)return;const d=dr;dr=null;if(!d.on)return;e.preventDefault();d.g.style.display='none';const h=hedef(e.clientX,e.clientY);d.g.remove();d.el.classList.remove('kaynak');$$('.hedefte').forEach(x=>x.classList.remove('hedefte'));
+  if(!h||h===d.el)return;const t=G.taktik;const _tik=()=>{d.el.dataset.yut='1'};_tik();
+  if(d.kaynak.slot!=null&&h.dataset.i!=null){const a=d.kaynak.slot,b=+h.dataset.i;[t.ilk11[a],t.ilk11[b]]=[t.ilk11[b],t.ilk11[a]];elleDegisti()}
+  else if(d.kaynak.slot!=null&&h.dataset.c!=null)yerlestir(d.kaynak.slot,+h.dataset.c);
+  else if(d.kaynak.id!=null&&h.dataset.i!=null)yerlestir(+h.dataset.i,d.kaynak.id)};
+ const saha=$('#ic');saha.addEventListener('pointermove',hareket,{passive:false});saha.addEventListener('pointerup',bitir);saha.addEventListener('pointercancel',()=>{if(dr&&dr.g)dr.g.remove();dr=null});
+ /* sürüklemeden sonra gelen tıklamayı yut */$$('.ss').forEach(b=>b.addEventListener('click',e=>{if(b.dataset.yut){e.stopImmediatePropagation();delete b.dataset.yut}},true))}
 /* ---------- fikstür / lig / kupa ---------- */
 function vFikstur(){const ben=G.menajer.kulup;const rows=[];G.fikstur.forEach((w,i)=>{for(const m of w)if(m.e===ben||m.d===ben)rows.push({h:i+1,m})});
  const kupa=G.kupa?(G.kupa.sonuc.flatMap(r=>r.esl.filter(m=>m.e===ben||m.d===ben).map(m=>({tur:r.tur,m})))):[];
