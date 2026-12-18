@@ -87,7 +87,11 @@ function enIyi11(kid,diz){const S=DIZILIS[diz||'4-4-2'];const L=kadro(kid).filte
  for(const {s,i} of sira){let best=null,bv=-1;for(const p of L){if(kul.has(p.id))continue;const v=guc(p)*uygun(p.m,s);if(v>bv){bv=v;best=p}}if(best){kul.add(best.id);ilk[i]=best.id}}
  const yedek=L.filter(p=>!kul.has(p.id)).sort((a,b)=>guc(b)-guc(a));const yd=[];const gk=yedek.find(p=>p.m==='GK');if(gk)yd.push(gk.id);for(const p of yedek)if(yd.length<7&&!yd.includes(p.id))yd.push(p.id);
  return {ilk11:ilk.filter(Boolean),yedek:yd}}
-function otoKadro(){const b=enIyi11(G.menajer.kulup,G.taktik.dizilis);G.taktik.ilk11=b.ilk11;G.taktik.yedek=b.yedek}
+function otoKadro(){const b=enIyi11(G.menajer.kulup,G.taktik.dizilis);sozluEkle(b);G.taktik.ilk11=b.ilk11;G.taktik.yedek=b.yedek}
+/* forma sözü verilen oyuncuları ilk 11'e koy */
+function sozluEkle(b){const S=DIZILIS[G.taktik.dizilis||'4-4-2'];const soz=kadro(G.menajer.kulup).filter(p=>p.soz&&oynayabilir(p)&&!p.genc&&!b.ilk11.includes(p.id));
+ for(const p of soz){let bj=-1,bv=-1;b.ilk11.forEach((id,j)=>{const q=P(id);if(!q||q.soz)return;if((S[j]==='GK')!==(p.m==='GK'))return;const v=uygun(p.m,S[j])*100-guc(q)*.1;if(v>bv){bv=v;bj=j}});
+  if(bj>=0&&bv>30){const cik=b.ilk11[bj];b.ilk11[bj]=p.id;b.yedek=[cik,...b.yedek.filter(x=>x!==p.id&&x!==cik)].slice(0,7)}}}
 function kadroGecerli(){const t=G.taktik;const ok=t.ilk11.length===11&&t.ilk11.every(id=>{const p=P(id);return p&&p.k===G.menajer.kulup&&oynayabilir(p)});if(!ok)otoKadro();else t.yedek=t.yedek.filter(id=>{const p=P(id);return p&&p.k===G.menajer.kulup&&oynayabilir(p)&&!t.ilk11.includes(id)})}
 /* ---------- takım gücü ---------- */
 const ort=(a)=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
@@ -102,7 +106,7 @@ function takimGucu(kid,ilk,diz,zih){const S=DIZILIS[diz];const D=[],M=[],A=[];le
  const ceza=1-eksik*.08;return {def:def*ceza,mid:mid*ceza,att:att*ceza}}
 /* ---------- maç motoru ---------- */
 function macHazirla(e,d,kupa){const t=G.taktik,ben=G.menajer.kulup;
- const tk=kid=>{if(kid===ben){kadroGecerli();return {ilk:t.ilk11.slice(),yed:t.yedek.slice(),diz:t.dizilis,zih:t.zihniyet}}const k=K(kid);const diz=k.diz||(k.diz=pick(['4-4-2','4-4-2','4-3-3','4-5-1','3-5-2','4-2-3-1']));const b=enIyi11(kid,diz);return {ilk:b.ilk11,yed:b.yedek,diz,zih:'dengeli'}};
+ const tk=kid=>{if(kid===ben){if(G.taktik.oto!==false)otoKadro();kadroGecerli();return {ilk:t.ilk11.slice(),yed:t.yedek.slice(),diz:t.dizilis,zih:t.zihniyet}}const k=K(kid);const diz=k.diz||(k.diz=pick(['4-4-2','4-4-2','4-3-3','4-5-1','3-5-2','4-2-3-1']));const b=enIyi11(kid,diz);return {ilk:b.ilk11,yed:b.yedek,diz,zih:'dengeli'}};
  const M={e,d,kupa:!!kupa,dk:0,se:0,sd:0,olay:[],T:{e:tk(e),d:tk(d)},deg:{e:0,d:0},kart:{},gol:{},asist:{},bitti:false,ist:{e:{sut:0,isabet:0,top:0},d:{sut:0,isabet:0,top:0}}};
  if(!kupa&&ben!==e&&ben!==d){M.T.e.zih=yapayZihniyet(e,d);M.T.d.zih=yapayZihniyet(d,e)}
  return M}
