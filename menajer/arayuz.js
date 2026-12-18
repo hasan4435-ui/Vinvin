@@ -27,10 +27,10 @@ function geri(){const g=GERI.pop();if(g){EKRAN=g[0];PARAM=g[1];ciz()}}
 function ciz(){if(!G)return vBaslangic();const ben=benimKulup();const ok=G.gelen.filter(m=>!m.ok).length;
  const r1=ben?ben.r1:'#2c3e5c',r2=ben?ben.r2:'#fff';
  APP.innerHTML=`<header class="ust" style="--r1:${r1};--r2:${r2}"><div class="ub"><b>${ben?esc(ben.ad):'İşsiz'}</b><small>${esc(G.menajer.ad)} · ${tarihStr(bugun())} · ${G.hafta===0?'Hazırlık dönemi':G.hafta>SEZ_HAFTA?'Sezon sonu':G.hafta+'. hafta'}</small></div>
- <button class="devam" id="devam">Devam ▶</button></header>
+ <button class="devam" id="devam">Devam ▶</button></header>${ok?(()=>{const sr={is:0,teklif:1,yonetim:2,sakat:3,transfer:4};const on=G.gelen.filter(m=>!m.ok&&ONEMLI[m.tip]).sort((a,b)=>sr[a.tip]-sr[b.tip]);return `<button class="okunmamis${on.length?' acil':''}" id="okb">📬 <b>${ok} okunmamış mesaj</b>${on.length?` · ${on.length} önemli (${[...new Set(on.map(m=>m.baslik))].slice(0,2).map(esc).join(', ')})`:''} ›</button>`})():''}
  <nav class="menu" id="menu">${MENU.map(([id,n])=>`<button class="${id===EKRAN?'on':''}" data-e="${id}">${n}${id==='gelen'&&ok?` <span class="say">${ok}</span>`:''}</button>`).join('')}</nav>
  <main id="ic"></main>`;
- $('#devam').onclick=devam;$$('#menu button').forEach(b=>b.onclick=()=>{GERI=[];git(b.dataset.e,null,false)});
+ $('#devam').onclick=devam;if($('#okb'))$('#okb').onclick=()=>{const sr={is:0,teklif:1,yonetim:2,sakat:3,transfer:4};const m=G.gelen.filter(m=>!m.ok&&ONEMLI[m.tip]).sort((a,b)=>sr[a.tip]-sr[b.tip])[0]||G.gelen.find(m=>!m.ok);git('gelen',m?m.id:null,false)};$$('#menu button').forEach(b=>b.onclick=()=>{GERI=[];git(b.dataset.e,null,false)});
  const on=$('#menu .on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});
  const f={gelen:vGelen,kadro:vKadro,taktik:vTaktik,fikstur:vFikstur,lig:vLig,kupa:vKupa,transfer:vTransfer,milli:vMilli,gozlemci:vGozlemci,altyapi:vAltyapi,finans:vFinans,kulup:vKulup,kariyer:vKariyer,ayar:vAyar,oyuncu:vOyuncu,kulupGor:vKulupGor}[EKRAN]||vGelen;
  if(!ben&&['kadro','taktik','altyapi','finans','gozlemci','transfer'].includes(EKRAN))$('#ic').innerHTML=panel('Görevsizsiniz','<p>Şu an bir kulübü çalıştırmıyorsunuz. "Kariyer" ekranından boş kulüplere başvurabilir ya da iş tekliflerini bekleyebilirsiniz.</p>');else f(PARAM);
@@ -59,9 +59,14 @@ let CANLI=null;
 function devam(){if(CANLI)return;
  if(G.hafta===0){G.hafta=1;kaydet();mesaj('Lig başlıyor',`${sezonAd()} Süper Lig sezonu başlıyor! İlk haftanın maçları oynanacak.`,'bilgi');toast('Lig başlıyor!');git('gelen',null,false);return}
  const L=haftaMaclari();if(L.length){macBaslat(L[0]);return}
- const onceki=G.hafta;haftayiTamamla();
- if(G.hafta===0){git('gelen',null,false);toast('Sezon bitti! Gelen kutusuna bakın.');return}
- if(G.sonMac&&G.sonMac.hafta===onceki)git('lig',null,false);else git('gelen',null,false)}
+ const onceki=G.hafta;const eski=new Set(G.gelen.map(m=>m.id));haftayiTamamla();const yeni=G.gelen.filter(m=>!eski.has(m.id)&&!m.ok);
+ if(G.hafta===0){git('gelen',null,false);haftaOzeti(yeni,'Sezon bitti!');return}
+ if(yeni.length){git('gelen',null,false);haftaOzeti(yeni)}else if(G.sonMac&&G.sonMac.hafta===onceki)git('lig',null,false);else git('gelen',null,false)}
+const IKON={yonetim:'🏛',transfer:'✍',teklif:'💰',gozlem:'🔍',altyapi:'🌱',kadro:'👥',mac:'⚽',is:'💼',bilgi:'ℹ',sakat:'🚑',basin:'📰',olay:'⚡',taraftar:'📣'};
+const ONEMLI={teklif:1,is:1,yonetim:1,transfer:1,sakat:1};
+function haftaOzeti(yeni,bas){if(!yeni.length&&!bas)return;const hb=(G.haber||[]).slice(0,4);
+ const m=modal(`<h3>📬 ${bas?bas+' ':''}${yeni.length} yeni mesaj</h3><div class="ozet">${yeni.map(x=>`<button class="om tip-${x.tip}${ONEMLI[x.tip]?' onemli':''}" data-om="${x.id}"><span class="oi">${IKON[x.tip]||'✉'}</span><span><b>${esc(x.baslik)}</b><small>${esc(String(x.metin).replace(/<[^>]+>/g,'').slice(0,90))}…</small></span></button>`).join('')}</div>${hb.length?`<h4>📰 Lig haberleri</h4>${hb.map(h=>`<p class="haber">${esc(h.m)}</p>`).join('')}`:''}<div class="row"><button class="btn" id="oz">Tamam</button></div>`);
+ $('#oz').onclick=kapatModal;$$('[data-om]').forEach(b=>b.onclick=()=>{kapatModal();git('gelen',b.dataset.om,false)})}
 function macBaslat(rec){const M=macHazirla(rec.m.e,rec.m.d,rec.kupa);guclerHesap(M);CANLI={M,rec,hiz:300,dur:false,t:null};vMac()}
 function vMac(){const {M,rec}=CANLI;const e=K(M.e),d=K(M.d);
  APP.innerHTML=`<div class="mac"><div class="skor"><div class="tk" style="--r1:${e.r1};--r2:${e.r2}">${esc(e.ad)}</div><div class="sn"><b id="sk">0 - 0</b><small id="dk">0'</small></div><div class="tk" style="--r1:${d.r1};--r2:${d.r2}">${esc(d.ad)}</div></div>
@@ -101,8 +106,8 @@ function vGelen(id){const L=G.gelen;const sec=id?L.find(m=>m.id===id):null;
  if(sec){sec.ok=true;let ek='';
   if(sec.tip==='teklif'){const t=G.teklif.find(x=>x.id===sec.veri.tid);if(t){const p=P(t.p);ek=`<div class="row"><button class="btn" id="tk1">Kabul et</button><button class="btn ghost" id="tk2">Pazarlık</button><button class="btn ghost" id="tk3">Reddet</button></div>`;}else ek='<p class="mut">Bu teklif artık geçerli değil.</p>'}
   if(sec.tip==='is'&&G.menajer.teklifler.includes(sec.veri.kid))ek=`<div class="row"><button class="btn" id="is1">Teklifi kabul et</button><button class="btn ghost" id="is2">Reddet</button></div>`;
-  $('#ic').innerHTML=panel(esc(sec.baslik),`<p class="mut">${sec.t}</p><div class="metin">${sec.metin.replace(/\n/g,'<br>')}</div>${ek}<button class="btn ghost" id="gr">‹ Gelen kutusu</button>`);
-  $('#gr').onclick=()=>git('gelen',null,false);
+  $('#ic').innerHTML=panel(esc(sec.baslik),`<p class="mut">${sec.t}</p><div class="metin">${sec.metin.replace(/\n/g,'<br>')}</div>${ek}${sec.veri&&sec.veri.p&&P(sec.veri.p)?`<button class="btn" id="goy">Oyuncuya git ›</button> `:''}<button class="btn ghost" id="gr">‹ Gelen kutusu</button>`);
+  $('#gr').onclick=()=>git('gelen',null,false);if($('#goy'))$('#goy').onclick=()=>git('oyuncu',sec.veri.p);
   if($('#tk1')){const t=G.teklif.find(x=>x.id===sec.veri.tid),p=P(t.p);
    $('#tk1').onclick=()=>{oyuncuSat(p,t.a,t.u);G.teklif=G.teklif.filter(x=>x!==t);toast('Satış tamam');git('gelen',null,false)};
    $('#tk3').onclick=()=>{G.teklif=G.teklif.filter(x=>x!==t);toast('Teklif reddedildi');git('gelen',null,false)};
@@ -110,8 +115,8 @@ function vGelen(id){const L=G.gelen;const sec=id?L.find(m=>m.id===id):null;
     $('#vz').onclick=kapatModal;$('#pk').onclick=()=>{const u=paraOku('pz');if(u<=t.max||G.hile.torpil&&u<=t.max*1.15){oyuncuSat(p,t.a,u);G.teklif=G.teklif.filter(x=>x!==t);kapatModal();toast(`Anlaşıldı: ${para(u)}`);git('gelen',null,false)}else if(rnd()<.5){G.teklif=G.teklif.filter(x=>x!==t);kapatModal();toast(`${K(t.a).ad} pazarlıktan çekildi`);git('gelen',null,false)}else{t.u=Math.round((t.u+t.max)/2/5000)*5000;kapatModal();toast(`${K(t.a).ad} teklifini ${para(t.u)}'ya çıkardı`);git('gelen',id,false)}}}}
   if($('#is1')){$('#is1').onclick=()=>{kulupDegistir(sec.veri.kid);kaydet();git('gelen',null,false)};$('#is2').onclick=()=>{G.menajer.teklifler=G.menajer.teklifler.filter(x=>x!==sec.veri.kid);git('gelen',null,false)}}
   kaydet();return}
- const ikon={yonetim:'🏛',transfer:'✍',teklif:'💰',gozlem:'🔍',altyapi:'🌱',kadro:'👥',mac:'⚽',is:'💼',bilgi:'ℹ'};
- $('#ic').innerHTML=panel('Gelen Kutusu',L.length?`<table class="tbl tik"><tbody>${L.map(m=>`<tr data-m="${m.id}" class="${m.ok?'':'yeni'}"><td class="ik">${ikon[m.tip]||'✉'}</td><td><b>${esc(m.baslik)}</b><small class="mut"> ${m.t}</small></td></tr>`).join('')}</tbody></table>`:'<p>Mesaj yok.</p>',`<button class="mini" id="hepsi">Tümü okundu</button>`)
+const ikon=IKON;
+ $('#ic').innerHTML=panel('Gelen Kutusu',L.length?`<table class="tbl tik"><tbody>${L.map(m=>`<tr data-m="${m.id}" class="tip-${m.tip} ${m.ok?'':'yeni'}${ONEMLI[m.tip]?' onemli':''}"><td class="ik">${ikon[m.tip]||'✉'}</td><td>${m.ok?'':'<span class="ytag">YENİ</span> '}<b>${esc(m.baslik)}</b><br><small class="mut">${m.t} · ${esc(String(m.metin).replace(/<[^>]+>/g,'').slice(0,70))}</small></td></tr>`).join('')}</tbody></table>`:'<p>Mesaj yok.</p>',`<button class="mini" id="hepsi">Tümü okundu</button>`)
   +(G.haber&&G.haber.length?panel('Transfer haberleri',G.haber.slice(0,15).map(h=>`<p class="haber"><small class="mut">${h.t}</small> ${esc(h.m)}</p>`).join('')):'')+(G.sonMac?sonMacKart():'');
  $$('tr[data-m]').forEach(tr=>tr.onclick=()=>git('gelen',tr.dataset.m,false));$('#hepsi').onclick=()=>{G.gelen.forEach(m=>m.ok=true);ciz()}}
 function sonMacKart(){const m=G.sonMac;return panel('Son maç',`<p class="c"><b>${esc(K(m.e).ad)} ${m.se} - ${m.sd} ${esc(K(m.d).ad)}</b>${m.pen?` (pen. ${m.pen[0]}-${m.pen[1]})`:''}</p>${m.olay.map(o=>`<p class="mut">${o.dk}' ${esc(o.txt)}</p>`).join('')}`)}

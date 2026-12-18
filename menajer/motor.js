@@ -166,8 +166,10 @@ function haftayiTamamla(){/* kalan maçlar + haftalık işlemler */const ben=G.m
 function haftalikIslemler(){const ben=G.menajer.kulup;
  for(const p of Object.values(G.oy)){if(p.k&&String(p.k).startsWith('YD'))continue;p.kond=clamp(p.kond+28,0,100);if(p.sak>0)p.sak--;if(p.ceza>0&&p._cy!==G.hafta)p.ceza=Math.max(0,p.ceza-1);
   if(p.y<=23&&p.ca<p.pa&&rnd()<.12){const k=K(p.k);const yeni=Math.min(p.pa,p.ca+1);ozellikOlcekle(p,yeni)}}
- finans();if(pencereAcik()){yapayTransferler();gelenTeklifler()}gozlemciHafta();yonetimHafta();
+ finans();if(pencereAcik()){yapayTransferler();gelenTeklifler();if(rnd()<.35)avrupaTransfer()}gozlemciHafta();yonetimHafta();olaylarHafta();
  if(G.hafta===16){const bit=kadro(ben||'').filter(p=>p.sz<=G.yil+1);if(bit.length)mesaj('Sözleşmeler',`Sezon sonunda sözleşmesi bitecek oyuncular: ${bit.map(p=>p.ad).join(', ')}.\nYenilemezseniz bedelsiz ayrılırlar. Oyuncu ekranından "Sözleşme yenile" diyebilirsiniz.`,'kadro')}
+ if(G.hafta===2||G.hafta===19)mesaj('Transferde son hafta!','Transfer dönemi gelecek hafta sonunda kapanıyor. Almak ya da satmak istediğiniz oyuncu varsa acele edin.','transfer');
+ if(G.hafta===3||G.hafta===20)mesaj('Transfer dönemi kapandı',G.hafta===3?'Yaz transfer dönemi kapandı. Ara transfer dönemi 17. haftadan sonra açılacak. Serbest oyuncuları her zaman alabilirsiniz.':'Ara transfer dönemi kapandı. Bir sonraki dönem sezon sonunda açılacak.','transfer');
  if(G.hafta===17)mesaj('Devre arası','Ligin ilk yarısı tamamlandı. Ara transfer dönemi açık (18-20. haftalar).','bilgi')}
 function pencereAcik(){return G.hafta===0||G.hafta<=3||(G.hafta>=17&&G.hafta<=20)}
 function finans(){const t=tablo();for(const k of ligKulupleri()){const L=kadro(k.id);const maas=L.reduce((a,p)=>a+(p.kiralik?p.maas*p.kiralik.pay:p.maas),0);
@@ -300,3 +302,22 @@ function kayitVar(){return !!localStorage.getItem(KAYIT)}
 /* ---------- milli takım: en iyi Türk oyuncular (her yerde) ---------- */
 function milliKadro(){const T=Object.values(G.oy).filter(p=>p.u==='TUR'&&!p.genc&&p.y>=17).sort((a,b)=>b.ca-a.ca);const sec=[];const ihtiyac={K:3,D:8,M:8,F:4};
  for(const g of ['K','D','M','F']){sec.push(...T.filter(p=>grupOf(p.m)===g).slice(0,ihtiyac[g]))}return sec}
+
+/* ---------- haftalık olaylar: sakatlık, basın, taraftar, mutsuz oyuncu, yabancı ilgisi ---------- */
+function olaylarHafta(){const ben=G.menajer.kulup;if(!ben||G.hafta<1)return;const L=kadro(ben);const bk=K(ben);
+ for(const p of L){if(p.sak>0&&!p._sakB){p._sakB=1;mesaj('Sakatlık: '+p.ad,`${p.ad} sakatlandı. Doktor raporuna göre yaklaşık <b>${p.sak} hafta</b> sahalardan uzak kalacak.`,'sakat',{p:p.id})}if(!p.sak&&p._sakB){delete p._sakB;if(p.ca>=60)haber(`${bk.ad}'ta ${p.ad} sakatlığını atlattı, takımla çalışmaya başladı.`)}}
+ const t=tablo();const sira=t.findIndex(x=>x.id===ben)+1;const form=(t.find(x=>x.id===ben)||{form:[]}).form.slice(-3).join('');
+ const tz=G.hafta-(G._tH||-9)>=3;if(tz&&(form==='GGG'||form==='MMM'))G._tH=G.hafta;
+ if(tz&&form==='GGG')mesaj('Taraftar coştu',`Üst üste 3 galibiyet! ${bk.ad} taraftarı tribünlerde adınıza tezahürat yapıyor. Oyuncuların morali yükseldi.`,'taraftar'),L.forEach(p=>p.mor=clamp(p.mor+1,1,20));
+ else if(tz&&form==='MMM')mesaj('Taraftar tepkili',`Üst üste 3 mağlubiyet sonrası taraftarlar tesislerin önünde toplandı. Yönetim sonuç bekliyor.`,'taraftar');
+ if(rnd()>.55)return;const r=rnd();
+ const yildiz=L.filter(p=>!p.kiralik).sort((a,b)=>b.ca-a.ca);
+ if(r<.2){const m=L.filter(p=>p.ca>=yildiz[10]?.ca&&G.hafta>=5&&p.s.m<G.hafta*.35&&!p.sak);if(m.length){const p=pick(m);p.mor=clamp(p.mor-3,1,20);mesaj('Mutsuz oyuncu: '+p.ad,`${p.ad} forma şansı bulamadığı için mutsuz olduğunu basına açıkladı. Oynatmazsanız transfer listesine konmak isteyebilir.`,'olay',{p:p.id});return}}
+ if(r<.38&&yildiz[0]){const p=pick(yildiz.slice(0,3));const ilg=G.kulupler.filter(k=>k.lig===0&&k.rep>=p.ca);if(ilg.length){const k=pick(ilg);mesaj('Avrupa ilgisi',`${k.ad} gözlemcileri son maçta ${p.ad}'ı izledi. İspanyol ve İtalyan basını transfer iddiasını manşete taşıdı.`,'basin',{p:p.id});return}}
+ if(r<.55){const g=Object.values(G.oy).filter(p=>p.k===ben&&p.y<=20&&p.pa>=p.ca+12);if(g.length){const p=pick(g);mesaj('Genç yetenek parlıyor',`Antrenörler ${p.ad}'ın (${p.y}) antrenmanlarda göz doldurduğunu söylüyor. Ona şans vermeyi düşünebilirsiniz.`,'altyapi',{p:p.id});return}}
+ if(r<.7){const b=L.filter(p=>p.sz<=G.yil+1&&p.ca>=60);if(b.length){const p=pick(b);mesaj('Sözleşme talebi',`${p.ad}'ın menajeri yeni sözleşme görüşmesi istiyor. Sözleşmesi ${p.sz} yazında bitiyor. Oyuncu ekranından "Sözleşme yenile" diyebilirsiniz.`,'kadro',{p:p.id});return}}
+ if(r<.85){const bas=sira<=3?`Gazeteler ${bk.ad}'ı şampiyonluğun en güçlü adayı olarak gösteriyor.`:sira>=14?`Spor sayfaları ${bk.ad}'ın kötü gidişini manşete taşıdı: "Teknik direktör ne yapıyor?"`:`Basın, ${bk.ad}'ın ligdeki ${sira}. sıradaki performansını "ortalama" buldu.`;mesaj('Basında bu hafta',bas,'basin');return}
+ const k=pick(ligKulupleri().filter(x=>x.id!==ben));if(k){const p=kadro(k.id).sort((a,b)=>b.ca-a.ca)[0];if(p&&rnd()<.5){p.sak=Math.max(p.sak,ri(3,8));haber(`${k.ad}'ın yıldızı ${p.ad} antrenmanda sakatlandı, ${p.sak} hafta yok.`)}else{haber(`${k.ad}'ta teknik direktör koltuğu sallantıda.`)}}}
+function avrupaTransfer(){const Y=G.kulupler.filter(k=>k.lig===0);const p=pick(Object.values(G.oy).filter(p=>K(p.k)&&K(p.k).lig===0&&p.ca>=78&&p.y<=29));if(!p)return;
+ const al=pick(Y.filter(k=>k.id!==p.k&&k.rep>=K(p.k).rep-3));if(!al)return;const eski=K(p.k);const u=Math.round(deger(p)*rf(1.1,1.6)/1e5)*1e5;p.k=al.id;p.sz=G.yil+1+yilTalep(p);
+ haber(`🌍 Avrupa: ${p.ad}, ${eski.ad}'dan ${al.ad}'a ${para(u)} bedelle transfer oldu.`)}
