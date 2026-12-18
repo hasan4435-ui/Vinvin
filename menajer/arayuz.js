@@ -22,8 +22,10 @@ function ortPuan(p){return p.s.m?(p.s.r/p.s.m).toFixed(2):'-'}
 function rozet(p){let s='';if(p.sak)s+=`<span class="rz kirmizi" title="Sakat">+${p.sak}h</span>`;if(p.ceza)s+=`<span class="rz kirmizi" title="Cezalı">C${p.ceza}</span>`;if(G.liste[p.id])s+='<span class="rz sari">LİSTE</span>';if(p.kiralik)s+='<span class="rz mavi">KİR</span>';if(p.genc)s+='<span class="rz yesil">GNÇ</span>';return s}
 /* ---------- iskelet ---------- */
 const MENU=[['gelen','Gelen Kutusu'],['kadro','Kadro'],['taktik','Taktik'],['fikstur','Fikstür'],['lig','Lig'],['kupa','Kupa'],['transfer','Transfer'],['milli','Milli Takım'],['gozlemci','Gözlemci'],['altyapi','Altyapı'],['finans','Finans'],['kulup','Kulüp'],['kariyer','Kariyer'],['ayar','Ayarlar']];
-function git(e,p,geriEkle=true){if(geriEkle&&EKRAN)GERI.push([EKRAN,PARAM]);if(GERI.length>30)GERI.shift();EKRAN=e;PARAM=p;ciz()}
-function geri(){const g=GERI.pop();if(g){EKRAN=g[0];PARAM=g[1];ciz()}}
+const SKR={};let SKR_DON=false;const skrAnahtar=()=>EKRAN+'|'+(PARAM??'')+(EKRAN==='transfer'&&typeof TF!=='undefined'?TF.sek:'');
+function skrKaydet(){if(EKRAN)SKR[skrAnahtar()]=scrollY}
+function git(e,p,geriEkle=true){skrKaydet();SKR_DON=PARAM==null&&p==null&&e===EKRAN;if(p==null)SKR_DON=true;if(geriEkle&&EKRAN)GERI.push([EKRAN,PARAM]);if(GERI.length>30)GERI.shift();EKRAN=e;PARAM=p;ciz()}
+function geri(){const g=GERI.pop();if(g){skrKaydet();EKRAN=g[0];PARAM=g[1];SKR_DON=true;ciz()}}
 function ciz(){if(!G)return vBaslangic();const ben=benimKulup();const ok=G.gelen.filter(m=>!m.ok).length;
  const r1=ben?ben.r1:'#2c3e5c',r2=ben?ben.r2:'#fff';
  APP.innerHTML=`<header class="ust" style="--r1:${r1};--r2:${r2}"><div class="ub"><b>${ben?esc(ben.ad):'İşsiz'}</b><small>${esc(G.menajer.ad)} · ${tarihStr(bugun())} · ${G.hafta===0?'Hazırlık dönemi':G.hafta>SEZ_HAFTA?'Sezon sonu':G.hafta+'. hafta'}</small></div>
@@ -34,7 +36,7 @@ function ciz(){if(!G)return vBaslangic();const ben=benimKulup();const ok=G.gelen
  const on=$('#menu .on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});
  const f={gelen:vGelen,kadro:vKadro,taktik:vTaktik,fikstur:vFikstur,lig:vLig,kupa:vKupa,transfer:vTransfer,milli:vMilli,gozlemci:vGozlemci,altyapi:vAltyapi,finans:vFinans,kulup:vKulup,kariyer:vKariyer,ayar:vAyar,oyuncu:vOyuncu,kulupGor:vKulupGor}[EKRAN]||vGelen;
  if(!ben&&['kadro','taktik','altyapi','finans','gozlemci','transfer'].includes(EKRAN))$('#ic').innerHTML=panel('Görevsizsiniz','<p>Şu an bir kulübü çalıştırmıyorsunuz. "Kariyer" ekranından boş kulüplere başvurabilir ya da iş tekliflerini bekleyebilirsiniz.</p>');else f(PARAM);
- baglaOyuncuLinkleri();scrollTo(0,0)}
+ baglaOyuncuLinkleri();const sy=SKR_DON?(SKR[skrAnahtar()]||0):0;SKR_DON=false;scrollTo(0,sy);requestAnimationFrame(()=>scrollTo(0,sy))}
 function panel(baslik,ic,sag=''){return `<section class="panel"><h2><span>${baslik}</span>${sag}</h2><div class="pi">${ic}</div></section>`}
 function baglaOyuncuLinkleri(){$$('[data-oy]').forEach(a=>a.onclick=e=>{e.stopPropagation();kapatModal();git('oyuncu',+a.dataset.oy)});$$('[data-kl]').forEach(a=>a.onclick=e=>{e.stopPropagation();kapatModal();git('kulupGor',a.dataset.kl)})}
 const oyLink=p=>`<a data-oy="${p.id}">${esc(p.ad)}</a>`;
@@ -62,8 +64,8 @@ function devam(){if(CANLI)return;
  const onceki=G.hafta;const eski=new Set(G.gelen.map(m=>m.id));haftayiTamamla();const yeni=G.gelen.filter(m=>!eski.has(m.id)&&!m.ok);
  if(G.hafta===0){git('gelen',null,false);haftaOzeti(yeni,'Sezon bitti!');return}
  if(yeni.length){git('gelen',null,false);haftaOzeti(yeni)}else if(G.sonMac&&G.sonMac.hafta===onceki)git('lig',null,false);else git('gelen',null,false)}
-const IKON={yonetim:'🏛',transfer:'✍',teklif:'💰',gozlem:'🔍',altyapi:'🌱',kadro:'👥',mac:'⚽',is:'💼',bilgi:'ℹ',sakat:'🚑',basin:'📰',olay:'⚡',taraftar:'📣'};
-const ONEMLI={teklif:1,is:1,yonetim:1,transfer:1,sakat:1};
+const IKON={konusma:'💬',kavga:'🥊',basin:'🎤',yonetim:'🏛',transfer:'✍',teklif:'💰',gozlem:'🔍',altyapi:'🌱',kadro:'👥',mac:'⚽',is:'💼',bilgi:'ℹ',sakat:'🚑',basin:'📰',olay:'⚡',taraftar:'📣'};
+const ONEMLI={teklif:1,is:1,yonetim:1,transfer:1,sakat:1,konusma:1,kavga:1,basin:1};
 function haftaOzeti(yeni,bas){if(!yeni.length&&!bas)return;const hb=(G.haber||[]).slice(0,4);
  const m=modal(`<h3>📬 ${bas?bas+' ':''}${yeni.length} yeni mesaj</h3><div class="ozet">${yeni.map(x=>`<button class="om tip-${x.tip}${ONEMLI[x.tip]?' onemli':''}" data-om="${x.id}"><span class="oi">${IKON[x.tip]||'✉'}</span><span><b>${esc(x.baslik)}</b><small>${esc(String(x.metin).replace(/<[^>]+>/g,'').slice(0,90))}…</small></span></button>`).join('')}</div>${hb.length?`<h4>📰 Lig haberleri</h4>${hb.map(h=>`<p class="haber">${esc(h.m)}</p>`).join('')}`:''}<div class="row"><button class="btn" id="oz">Tamam</button></div>`);
  $('#oz').onclick=kapatModal;$$('[data-om]').forEach(b=>b.onclick=()=>{kapatModal();git('gelen',b.dataset.om,false)})}
@@ -103,11 +105,12 @@ function macSonu(){const {M,rec}=CANLI;clearTimeout(CANLI.t);benimMacSonuc(rec,M
  $('#dvm').onclick=()=>{CANLI=null;devam()}}
 /* ---------- gelen kutusu ---------- */
 function vGelen(id){const L=G.gelen;const sec=id?L.find(m=>m.id===id):null;
- if(sec){sec.ok=true;let ek='';
+ if(sec){const sor=sec.veri&&sec.veri.secenek;sec.ok=!sor||sec.cevap!=null;let ek='';
+  if(sor){if(sec.cevap==null)ek=`<div class="ozet">${sec.veri.secenek.map((t,i)=>`<button class="om" data-sc="${i}">${esc(t)}</button>`).join('')}</div>`;else ek=`<div class="kcevap">${sec.cevap>=0?'<b>Kararınız:</b> '+esc(sec.veri.secenek[sec.cevap])+'<br>':''}${esc(sec.sonuc||'')}${sec.basinOzet?'<br>'+sec.basinOzet:''}</div>`}
   if(sec.tip==='teklif'){const t=G.teklif.find(x=>x.id===sec.veri.tid);if(t){const p=P(t.p);ek=`<div class="row"><button class="btn" id="tk1">Kabul et</button><button class="btn ghost" id="tk2">Pazarlık</button><button class="btn ghost" id="tk3">Reddet</button></div>`;}else ek='<p class="mut">Bu teklif artık geçerli değil.</p>'}
   if(sec.tip==='is'&&G.menajer.teklifler.includes(sec.veri.kid))ek=`<div class="row"><button class="btn" id="is1">Teklifi kabul et</button><button class="btn ghost" id="is2">Reddet</button></div>`;
   $('#ic').innerHTML=panel(esc(sec.baslik),`<p class="mut">${sec.t}</p><div class="metin">${sec.metin.replace(/\n/g,'<br>')}</div>${ek}${sec.veri&&sec.veri.p&&P(sec.veri.p)?`<button class="btn" id="goy">Oyuncuya git ›</button> `:''}<button class="btn ghost" id="gr">‹ Gelen kutusu</button>`);
-  $('#gr').onclick=()=>git('gelen',null,false);if($('#goy'))$('#goy').onclick=()=>git('oyuncu',sec.veri.p);
+  $('#gr').onclick=()=>git('gelen',null,false);$$('[data-sc]').forEach(b=>b.onclick=()=>{const i=+b.dataset.sc;secimUygula(sec,i);if(sec.veri.olay==='basin'&&i===0){sec.ok=false;sec.cevap=null;basinModal(sec)}else git('gelen',sec.id,false)});if($('#goy'))$('#goy').onclick=()=>git('oyuncu',sec.veri.p);
   if($('#tk1')){const t=G.teklif.find(x=>x.id===sec.veri.tid),p=P(t.p);
    $('#tk1').onclick=()=>{oyuncuSat(p,t.a,t.u);G.teklif=G.teklif.filter(x=>x!==t);toast('Satış tamam');git('gelen',null,false)};
    $('#tk3').onclick=()=>{G.teklif=G.teklif.filter(x=>x!==t);toast('Teklif reddedildi');git('gelen',null,false)};
@@ -117,7 +120,7 @@ function vGelen(id){const L=G.gelen;const sec=id?L.find(m=>m.id===id):null;
   kaydet();return}
 const ikon=IKON;
  $('#ic').innerHTML=panel('Gelen Kutusu',L.length?`<table class="tbl tik"><tbody>${L.map(m=>`<tr data-m="${m.id}" class="tip-${m.tip} ${m.ok?'':'yeni'}${ONEMLI[m.tip]?' onemli':''}"><td class="ik">${ikon[m.tip]||'✉'}</td><td>${m.ok?'':'<span class="ytag">YENİ</span> '}<b>${esc(m.baslik)}</b><br><small class="mut">${m.t} · ${esc(String(m.metin).replace(/<[^>]+>/g,'').slice(0,70))}</small></td></tr>`).join('')}</tbody></table>`:'<p>Mesaj yok.</p>',`<button class="mini" id="hepsi">Tümü okundu</button>`)
-  +(G.haber&&G.haber.length?panel('Transfer haberleri',G.haber.slice(0,15).map(h=>`<p class="haber"><small class="mut">${h.t}</small> ${esc(h.m)}</p>`).join('')):'')+(G.sonMac?sonMacKart():'');
+  +(G.haber&&G.haber.length?panel('📰 Haberler ve dedikodular',G.haber.slice(0,20).map(h=>`<p class="haber"><small class="mut">${h.t}</small> ${esc(h.m)}</p>`).join('')):'')+(G.sonMac?sonMacKart():'');
  $$('tr[data-m]').forEach(tr=>tr.onclick=()=>git('gelen',tr.dataset.m,false));$('#hepsi').onclick=()=>{G.gelen.forEach(m=>m.ok=true);ciz()}}
 function sonMacKart(){const m=G.sonMac;return panel('Son maç',`<p class="c"><b>${esc(K(m.e).ad)} ${m.se} - ${m.sd} ${esc(K(m.d).ad)}</b>${m.pen?` (pen. ${m.pen[0]}-${m.pen[1]})`:''}</p>${m.olay.map(o=>`<p class="mut">${o.dk}' ${esc(o.txt)}</p>`).join('')}`)}
 /* ---------- kadro ---------- */
@@ -177,7 +180,7 @@ function vOyuncu(id){const p=P(id);if(!p){$('#ic').innerHTML=panel('Oyuncu','<p>
  const tablo3=`<div class="oz"><div><h4>${grp==='K'?'Kalecilik':'Teknik'}</h4>${tek.map(k=>`<p><span>${ATTR_AD[k]}</span>${ozGoster(p,k)}</p>`).join('')}</div><div><h4>Zihinsel</h4>${zih.map(k=>`<p><span>${ATTR_AD[k]}</span>${ozGoster(p,k)}</p>`).join('')}<h4>Fiziksel</h4>${fiz.map(k=>`<p><span>${ATTR_AD[k]}</span>${ozGoster(p,k)}</p>`).join('')}</div></div>`;
  const pot=benim?(p.genc||p.y<=23?altyapiTahmin(p):null):r?r.pa:null;
  let btn='';
- if(benim){btn+=`<button class="btn ghost" id="b_yen">Sözleşme yenile</button><button class="btn ghost" id="b_lst">${G.liste[p.id]?'Transfer listesinden çıkar':'Transfer listesine koy'}</button>`;if(p.genc)btn+=`<button class="btn" id="b_ata">A takıma al</button>`;if(!p.kiralik)btn+=`<button class="btn ghost kirmizi" id="b_ser">Sözleşmeyi feshet</button>`}
+ if(benim){btn+=`<button class="btn" id="b_kon">💬 Oyuncuyla konuş</button><button class="btn ghost" id="b_yen">Sözleşme yenile</button><button class="btn ghost" id="b_lst">${G.liste[p.id]?'Transfer listesinden çıkar':'Transfer listesine koy'}</button>`;if(p.genc)btn+=`<button class="btn" id="b_ata">A takıma al</button>`;if(!p.kiralik)btn+=`<button class="btn ghost kirmizi" id="b_ser">Sözleşmeyi feshet</button>`}
  else if(ben&&!String(p.k).startsWith('YD:')||ben&&String(p.k).startsWith('YD:')){if(p.k===null)btn+=`<button class="btn" id="b_imz">Sözleşme teklif et (serbest)</button>`;else btn+=`<button class="btn" id="b_tek">Transfer teklifi yap</button>`;
   if(p.k&&p.y<=23&&!String(p.k).startsWith('YD')&&!ilkOnBes(p.k).includes(p.id))btn+=`<button class="btn ghost" id="b_kir">Kiralık iste</button>`;if(!bil)btn+=`<button class="btn ghost" id="b_goz">Gözlemci gönder</button>`}
  if(G.ayar&&G.ayar.editor)btn+=`<button class="btn ghost" id="b_ed">✎ Düzenle</button>`;
@@ -188,7 +191,7 @@ function vOyuncu(id){const p=P(id);if(!p){$('#ic').innerHTML=panel('Oyuncu','<p>
  ${(p.gecmis||[]).length?`<table class="tbl"><thead><tr><th>Sezon</th><th>Kulüp</th><th>M</th><th>G</th><th>Ort</th></tr></thead>${p.gecmis.map(x=>`<tr><td>${x.sezon}</td><td>${x.k}</td><td>${x.m}</td><td>${x.g}</td><td>${x.r}</td></tr>`).join('')}</table>`:''}
  <div class="btns">${btn}</div>`,`<button class="mini" id="gb">‹ Geri</button>`);
  $('#gb').onclick=geri;const on=(i,f)=>{const e=$('#'+i);if(e)e.onclick=f};
- on('b_yen',()=>sozlesmeModal(p,0,{yenile:true}));on('b_lst',()=>{if(G.liste[p.id])delete G.liste[p.id];else G.liste[p.id]=1;vOyuncu(id)});
+ on('b_yen',()=>sozlesmeModal(p,0,{yenile:true}));on('b_kon',()=>konusModal(p));on('b_lst',()=>{if(G.liste[p.id])delete G.liste[p.id];else G.liste[p.id]=1;vOyuncu(id)});
  on('b_ata',()=>{delete p.genc;p.maas=Math.max(p.maas,500);toast('A takıma alındı');vOyuncu(id)});
  on('b_ser',()=>{const kal=Math.max(0,p.sz-(G.yil+1));const m=modal(`<h3>${esc(p.ad)}</h3><p>Sözleşmesi feshedilecek. Tazminat: <b>${para(Math.round(p.maas*52*kal*.5))}</b></p><div class="row"><button class="btn ghost" id="vz">Vazgeç</button><button class="btn kirmizi" id="ev">Feshet</button></div>`);$('#vz').onclick=kapatModal;$('#ev').onclick=()=>{serbestBirak(p);kapatModal();git('kadro',null,false)}});
  on('b_tek',()=>teklifModal(p));on('b_imz',()=>{if(!oyuncuIstiyorMu(p))return toast(`${p.ad} kulübünüzle ilgilenmiyor.`);sozlesmeModal(p,0,{})});
@@ -308,3 +311,18 @@ function vMilli(){const M=milliKadro();for(const p of M)G.bilinen[p.id]=1;
  $('#ic').innerHTML=panel('Türkiye A Milli Takımı',`<p class="mut">Şu anki en iyi 23 Türk futbolcu (nerede oynarsa oynasın). Oyuncuya dokunup transfer teklifi yapabilirsiniz.</p><div class="tw"><table class="tbl tik"><thead><tr><th>Mev</th><th>Oyuncu</th><th>Yaş</th><th>Kulüp</th><th>Güç</th><th>Değer</th></tr></thead><tbody>${M.map(satir).join('')}</tbody></table></div>`)
  +panel('Yurt dışında oynayan Türkler',`<div class="tw"><table class="tbl tik"><tbody>${yd.map(satir).join('')||'<tr><td>Yok</td></tr>'}</tbody></table></div><p class="mut">Tüm Türk oyuncuları görmek için Transfer → "Sadece Türk oyuncular" filtresini kullanın.</p>`);
  $$('tr[data-p]').forEach(tr=>tr.onclick=()=>git('oyuncu',+tr.dataset.p))}
+
+/* ---------- oyuncuyla konuşma penceresi ---------- */
+function konusModal(p){const sozler=[p.soz?'🎽 Forma sözü verdiniz':'',p.sozSz?'✍ Sözleşme sözü verdiniz':'',G.vaatT&&G.vaatT.p===p.id?'⭐ Yıldız transfer sözü verdiniz':''].filter(Boolean);
+ const m=modal(`<h3>💬 ${esc(p.ad)} ile konuşma</h3><p>Ruh hali: <b>${ruhHali(p)}</b> · Son form: <b>${sonForm(p)?sonForm(p).toFixed(1):'-'}</b> · ${G.taktik.ilk11.includes(p.id)?'İlk 11\'de':'Yedek'}</p>${sozler.length?`<p class="mut">${sozler.join(' · ')}</p>`:''}
+ <div class="ozet" id="kn">${KONUS.map(k=>`<button class="om" data-kn="${k.id}">${k.t}</button>`).join('')}</div><p id="kc" class="kcevap"></p><div class="row"><button class="btn ghost" id="vz">Kapat</button></div>`);
+ $('#vz').onclick=()=>{kapatModal();vOyuncu(p.id)};
+ $$('[data-kn]').forEach(b=>b.onclick=()=>{const r=oyuncuKonus(p,b.dataset.kn);$('#kn').style.display='none';$('#kc').innerHTML=`${esc(r.c)}<br><small>${r.d>0?'Morali yükseldi ▲':r.d<0?'Morali düştü ▼':'Morali değişmedi'} · Şimdi: ${ruhHali(p)}</small>`})}
+
+/* ---------- basın toplantısı penceresi ---------- */
+function basinModal(msg){const S=msg.veri.sorular;let i=0;const ozet=[];
+ const ciz1=()=>{const q=S[i];const m=modal(`<h3>🎤 Basın toplantısı (${i+1}/${S.length})</h3><p class="soru">📰 <i>"${esc(q.s)}"</i></p><div class="ozet">${q.o.map((t,j)=>`<button class="om" data-bc="${j}">${esc(t)}</button>`).join('')}</div><p id="bk" class="kcevap"></p>`);
+  $$('[data-bc]').forEach(b=>b.onclick=()=>{const j=+b.dataset.bc;const r=basinCevap(msg,i,j);ozet.push(`• ${esc(q.o[j])} → ${esc(r)}`);$$('[data-bc]').forEach(x=>x.disabled=true);b.classList.add('onemli');
+   $('#bk').innerHTML=`${esc(r)}<div class="row"><button class="btn" id="bn">${i<S.length-1?'Sonraki soru ›':'Toplantıyı bitir'}</button></div>`;
+   $('#bn').onclick=()=>{i++;if(i<S.length)ciz1();else{msg.cevap=0;msg.ok=true;msg.sonuc='Basın toplantısına katıldınız.';msg.basinOzet=ozet.join('<br>');kaydet();kapatModal();toast('Basın toplantısı bitti. Manşetler Transfer → Haberler\'de.');git('gelen',msg.id,false)}}})};
+ ciz1()}

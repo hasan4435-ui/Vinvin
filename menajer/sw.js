@@ -1,5 +1,5 @@
 /* Çevrimdışı çalışma: ilk açılışta her şey telefona kaydedilir; internet gelince yeni sürüm kendiliğinden iner. */
-const NAME='menajer',VER='b8f1f1b5de26',CACHE=NAME+'-'+VER;
+const NAME='menajer',VER='6fdc6957aad9',CACHE=NAME+'-'+VER;
 const FILES=["./", "veri.js", "motor.js", "arayuz.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 const CORE=/\.(html|js|css|webmanifest)$|\/$/;
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil((async()=>{const c=await caches.open(CACHE);
