@@ -71,10 +71,9 @@ function haftaOzeti(yeni,bas){if(!yeni.length&&!bas)return;const hb=(G.haber||[]
  $('#oz').onclick=kapatModal;$$('[data-om]').forEach(b=>b.onclick=()=>{kapatModal();git('gelen',b.dataset.om,false)})}
 function macBaslat(rec){const M=macHazirla(rec.m.e,rec.m.d,rec.kupa);guclerHesap(M);CANLI={M,rec,hiz:300,dur:false,t:null};vMac()}
 function vMac(){const {M,rec}=CANLI;const e=K(M.e),d=K(M.d);
- APP.innerHTML=`<div class="mac"><div class="skor"><div class="tk" style="--r1:${e.r1};--r2:${e.r2}">${esc(e.ad)}</div><div class="sn"><b id="sk">0 - 0</b><small id="dk">0'</small></div><div class="tk" style="--r1:${d.r1};--r2:${d.r2}">${esc(d.ad)}</div></div>
+ APP.innerHTML=`<div class="mac"><div class="mbtn"><button class="btn ghost" id="hz">Hız: Normal</button><button class="btn ghost" id="tk">Taktik / Değişiklik</button><button class="btn" id="sn">Sonuca git ⏭</button></div><div class="skor"><div class="tk" style="--r1:${e.r1};--r2:${e.r2}">${esc(e.ad)}</div><div class="sn"><b id="sk">0 - 0</b><small id="dk">0'</small></div><div class="tk" style="--r1:${d.r1};--r2:${d.r2}">${esc(d.ad)}</div></div>
  <p class="c mut">${rec.kupa?'Türkiye Kupası · '+KUPA_HAFTA[G.hafta]:'Süper Lig · '+G.hafta+'. hafta'} · ${esc(e.stad)}</p>
- <div class="istat" id="ist"></div><div class="anlat" id="an"></div>
- <div class="mbtn"><button class="btn ghost" id="hz">Hız: Normal</button><button class="btn ghost" id="tk">Taktik / Değişiklik</button><button class="btn" id="sn">Sonuca git ⏭</button></div></div>`;
+ <div class="istat" id="ist"></div><div class="anlat" id="an"></div></div>`;
  $('#hz').onclick=()=>{CANLI.hiz=CANLI.hiz===300?80:CANLI.hiz===80?900:300;$('#hz').textContent='Hız: '+(CANLI.hiz===80?'Hızlı':CANLI.hiz===900?'Yavaş':'Normal')};
  $('#tk').onclick=()=>macTaktik();$('#sn').onclick=()=>{CANLI.hiz=0};
  const tik=()=>{if(!CANLI||CANLI.dur)return;const n=CANLI.hiz===0?90:1;for(let i=0;i<n&&!M.bitti;i++){const once=M.olay.length;dakika(M,true);for(const o of M.olay.slice(once))anlatEkle(o);if(M.dk===45&&CANLI.hiz!==0){CANLI.dur=true;anlatEkle({dk:45,t:'devre',txt:'İlk yarı sona erdi.'});macTaktik(true);guncelSkor();return}}
@@ -82,7 +81,7 @@ function vMac(){const {M,rec}=CANLI;const e=K(M.e),d=K(M.d);
  anlatEkle({dk:0,t:'bas',txt:`Hakemin düdüğüyle maç başladı! ${e.ad} – ${d.ad}`});CANLI.devamEt=()=>{CANLI.dur=false;tik()};tik()}
 function guncelSkor(){const M=CANLI.M;$('#sk').textContent=`${M.se} - ${M.sd}`;$('#dk').textContent=M.dk+"'";const t=M.ist.e.top+M.ist.d.top||1;
  $('#ist').innerHTML=`<span>Topla oynama %${Math.round(M.ist.e.top/t*100)}</span><span>Şut ${M.ist.e.sut} (${M.ist.e.isabet}) – ${M.ist.d.sut} (${M.ist.d.isabet})</span><span>%${Math.round(M.ist.d.top/t*100)}</span>`}
-function anlatEkle(o){const an=$('#an');if(!an)return;const d=document.createElement('p');d.className='o '+(o.t||'');const ben=G.menajer.kulup,M=CANLI.M;
+function anlatEkle(o){const an=$('#an');if(!an)return;if(o.txt)o.txt=ekDuzelt(o.txt);const d=document.createElement('p');d.className='o '+(o.t||'');const ben=G.menajer.kulup,M=CANLI.M;
  if(o.t==='gol')d.classList.add(M[o.s]===ben?'biz':'onlar');d.innerHTML=`<b>${o.dk}'</b> ${esc(o.txt)}`;an.prepend(d)}
 function macTaktik(devre){const M=CANLI.M;const s=M.e===G.menajer.kulup?'e':'d';const T=M.T[s];CANLI.dur=true;
  const S=DIZILIS[T.diz];let cik=null;
@@ -100,7 +99,7 @@ function macSonu(){const {M,rec}=CANLI;clearTimeout(CANLI.t);benimMacSonuc(rec,M
  const sonuc=M.pen?((s==='e')===(M.pen[0]>M.pen[1])?'Penaltılarla kazandık!':'Penaltılarla kaybettik.'):g>r?'Galibiyet!':g<r?'Mağlubiyet.':'Beraberlik.';
  anlatEkle({dk:90,t:'son',txt:'Maç sona erdi. '+sonuc});kaydet();
  const oy=[...new Set([...M.T[s].ilk])].map(P).filter(Boolean);
- $('.mbtn').innerHTML=`<button class="btn" id="dvm">Devam ▶</button>`;
+ $('.mbtn').innerHTML=`<span></span><span></span><button class="btn devamb" id="dvm">Devam ▶</button>`;scrollTo(0,0);
  $('#an').insertAdjacentHTML('beforebegin',`<div class="panel"><h2><span>${sonuc}</span></h2><div class="pi"><table class="tbl"><thead><tr><th>Oyuncu</th><th>Puan</th><th>G</th></tr></thead><tbody>${oy.map(p=>`<tr><td>${esc(p.ad)}</td><td>${p.form[p.form.length-1]??'-'}</td><td>${M.gol[p.id]||''}</td></tr>`).join('')}</tbody></table></div></div>`);
  $('#dvm').onclick=()=>{CANLI=null;devam()}}
 /* ---------- gelen kutusu ---------- */
