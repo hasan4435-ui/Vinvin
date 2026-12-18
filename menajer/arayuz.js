@@ -21,7 +21,7 @@ function ozGoster(p,k){const v=p.a[k];if(bilinir(p))return `<b class="a${v>=16?'
 function ortPuan(p){return p.s.m?(p.s.r/p.s.m).toFixed(2):'-'}
 function rozet(p){let s='';if(p.sak)s+=`<span class="rz kirmizi" title="Sakat">+${p.sak}h</span>`;if(p.ceza)s+=`<span class="rz kirmizi" title="Cezalı">C${p.ceza}</span>`;if(G.liste[p.id])s+='<span class="rz sari">LİSTE</span>';if(p.kiralik)s+='<span class="rz mavi">KİR</span>';if(p.genc)s+='<span class="rz yesil">GNÇ</span>';return s}
 /* ---------- iskelet ---------- */
-const MENU=[['gelen','Gelen Kutusu'],['kadro','Kadro'],['taktik','Taktik'],['fikstur','Fikstür'],['lig','Lig'],['kupa','Kupa'],['transfer','Transfer'],['milli','Milli Takım'],['gozlemci','Gözlemci'],['altyapi','Altyapı'],['finans','Finans'],['kulup','Kulüp'],['kariyer','Kariyer'],['ayar','Ayarlar']];
+const MENU=[['gelen','Gelen Kutusu'],['kadro','Kadro'],['taktik','Taktik'],['fikstur','Fikstür'],['lig','Lig'],['kupa','Kupalar 🏆'],['transfer','Transfer'],['milli','Milli Takım'],['gozlemci','Gözlemci'],['altyapi','Altyapı'],['finans','Finans'],['kulup','Kulüp'],['kariyer','Kariyer'],['ayar','Ayarlar']];
 const SKR={};let SKR_DON=false;const skrAnahtar=()=>EKRAN+'|'+(PARAM??'')+(EKRAN==='transfer'&&typeof TF!=='undefined'?TF.sek:'');
 function skrKaydet(){if(EKRAN)SKR[skrAnahtar()]=scrollY}
 function git(e,p,geriEkle=true){skrKaydet();SKR_DON=PARAM==null&&p==null&&e===EKRAN;if(p==null)SKR_DON=true;if(geriEkle&&EKRAN)GERI.push([EKRAN,PARAM]);if(GERI.length>30)GERI.shift();EKRAN=e;PARAM=p;ciz()}
@@ -69,10 +69,10 @@ const ONEMLI={teklif:1,is:1,yonetim:1,transfer:1,sakat:1,konusma:1,kavga:1,basin
 function haftaOzeti(yeni,bas){if(!yeni.length&&!bas)return;const hb=(G.haber||[]).slice(0,4);
  const m=modal(`<h3>📬 ${bas?bas+' ':''}${yeni.length} yeni mesaj</h3><div class="ozet">${yeni.map(x=>`<button class="om tip-${x.tip}${ONEMLI[x.tip]?' onemli':''}" data-om="${x.id}"><span class="oi">${IKON[x.tip]||'✉'}</span><span><b>${esc(x.baslik)}</b><small>${esc(String(x.metin).replace(/<[^>]+>/g,'').slice(0,90))}…</small></span></button>`).join('')}</div>${hb.length?`<h4>📰 Lig haberleri</h4>${hb.map(h=>`<p class="haber">${esc(h.m)}</p>`).join('')}`:''}<div class="row"><button class="btn" id="oz">Tamam</button></div>`);
  $('#oz').onclick=kapatModal;$$('[data-om]').forEach(b=>b.onclick=()=>{kapatModal();git('gelen',b.dataset.om,false)})}
-function macBaslat(rec){const M=macHazirla(rec.m.e,rec.m.d,rec.kupa);guclerHesap(M);CANLI={M,rec,hiz:300,dur:false,t:null};vMac()}
+function macBaslat(rec){const M=macHazirla(rec.m.e,rec.m.d,rec.kupa);if(rec.m.ilk)M.ilk=rec.m.ilk;guclerHesap(M);CANLI={M,rec,hiz:300,dur:false,t:null};vMac()}
 function vMac(){const {M,rec}=CANLI;const e=K(M.e),d=K(M.d);
  APP.innerHTML=`<div class="mac"><div class="mbtn"><button class="btn ghost" id="hz">Hız: Normal</button><button class="btn ghost" id="tk">Taktik / Değişiklik</button><button class="btn" id="sn">Sonuca git ⏭</button></div><div class="skor"><div class="tk" style="--r1:${e.r1};--r2:${e.r2}">${esc(e.ad)}</div><div class="sn"><b id="sk">0 - 0</b><small id="dk">0'</small></div><div class="tk" style="--r1:${d.r1};--r2:${d.r2}">${esc(d.ad)}</div></div>
- <p class="c mut">${rec.kupa?'Türkiye Kupası · '+KUPA_HAFTA[G.hafta]:'Süper Lig · '+G.hafta+'. hafta'} · ${esc(e.stad)}</p>
+ <p class="c mut">${esc(macEtiket(rec))} · ${esc(e.stad)}${rec.m.ilk?` · İlk maç: ${rec.m.ilk.se}-${rec.m.ilk.sd}`:''}</p>
  <div class="istat" id="ist"></div><div class="anlat" id="an"></div></div>`;
  $('#hz').onclick=()=>{CANLI.hiz=CANLI.hiz===300?80:CANLI.hiz===80?900:300;$('#hz').textContent='Hız: '+(CANLI.hiz===80?'Hızlı':CANLI.hiz===900?'Yavaş':'Normal')};
  $('#tk').onclick=()=>macTaktik();$('#sn').onclick=()=>{CANLI.hiz=0};
@@ -164,10 +164,14 @@ function vLig(){const t=tablo();const ben=G.menajer.kulup;const nB=G.beklenti;
  <p class="mut">Yeşil: Şampiyonlar Ligi · Mavi: UEFA Kupası · Kırmızı: küme düşme</p>`)
  +panel('Gol krallığı',golKralligi())+(G.arsiv&&G.arsiv.length?panel('Geçmiş sezonlar',`<table class="tbl"><thead><tr><th>Sezon</th><th>Şampiyon</th><th>Kupa</th><th>Gol kralı</th><th>Siz</th></tr></thead>${G.arsiv.map(a=>`<tr><td>${a.sezon}</td><td>${esc(a.sampiyon)}</td><td>${esc(a.kupa)}</td><td>${esc(a.gol)}</td><td>${a.benim||'-'}</td></tr>`).join('')}</table>`):'')}
 function golKralligi(){const L=Object.values(G.oy).filter(p=>p.k&&K(p.k)&&p.s.g>0).sort((a,b)=>b.s.g-a.s.g).slice(0,10);return L.length?`<table class="tbl">${L.map((p,i)=>`<tr><td>${i+1}</td><td>${oyLink(p)}</td><td>${esc(K(p.k).kisa)}</td><td><b>${p.s.g}</b></td></tr>`).join('')}</table>`:'<p class="mut">Henüz gol yok.</p>'}
-function vKupa(){const k=G.kupa;if(!k)return $('#ic').innerHTML=panel('Türkiye Kupası','<p>Kupa yok.</p>');
- $('#ic').innerHTML=panel('Türkiye Kupası '+sezonAd(),`${k.sampiyon?`<p class="c"><b>🏆 Şampiyon: ${esc(K(k.sampiyon).ad)}</b></p>`:''}
+let KUPA_SEK='sl';
+function vKupa(){const tabs=`<div class="tabs">${[['sl','🏆 Şampiyonlar Ligi'],['uefa','UEFA Kupası'],['tk','Türkiye Kupası'],['sk','Süper Kupalar']].map(([k,n])=>`<button class="${k===KUPA_SEK?'on':''}" data-ks="${k}">${n}</button>`).join('')}</div>`;
+ const bag=()=>{$$('[data-ks]').forEach(b=>b.onclick=()=>{KUPA_SEK=b.dataset.ks;vKupa()})};
+ if(KUPA_SEK!=='tk'){vAvrupa(tabs);bag();return}
+ const k=G.kupa;if(!k){$('#ic').innerHTML=tabs+panel('Türkiye Kupası','<p>Kupa yok.</p>');bag();return}
+ $('#ic').innerHTML=tabs+panel('Türkiye Kupası '+sezonAd(),`${k.sampiyon?`<p class="c"><b>🏆 Şampiyon: ${esc(K(k.sampiyon).ad)}</b></p>`:''}
  ${k.esl.length?`<p><b>${Object.values(KUPA_HAFTA)[k.tur]}</b> (${Object.keys(KUPA_HAFTA)[k.tur]}. hafta)</p><table class="tbl">${k.esl.map(m=>`<tr><td class="sag">${klLink(m.e)}</td><td class="c">v</td><td>${klLink(m.d)}</td></tr>`).join('')}</table>`:''}
- ${k.sonuc.slice().reverse().map(r=>`<p><b>${r.tur}</b></p><table class="tbl">${r.esl.map(m=>`<tr><td class="sag">${klLink(m.e)}</td><td class="c"><b>${m.se}-${m.sd}</b>${m.pen?`<small> (p ${m.pen[0]}-${m.pen[1]})</small>`:''}</td><td>${klLink(m.d)}</td></tr>`).join('')}</table>`).join('')}`)}
+ ${k.sonuc.slice().reverse().map(r=>`<p><b>${r.tur}</b></p><table class="tbl">${r.esl.map(m=>`<tr><td class="sag">${klLink(m.e)}</td><td class="c"><b>${m.se}-${m.sd}</b>${m.pen?`<small> (p ${m.pen[0]}-${m.pen[1]})</small>`:''}</td><td>${klLink(m.d)}</td></tr>`).join('')}</table>`).join('')}`);bag()}
 function vKulupGor(id){const k=K(id);if(!k)return;const L=kadro(id).filter(p=>!p.genc).sort((a,b)=>MEVKI_SIRA[a.m]-MEVKI_SIRA[b.m]||b.ca-a.ca);const t=tablo();const s=t.findIndex(x=>x.id===id)+1;
  $('#ic').innerHTML=panel(esc(k.ad),`<p>${esc(k.sehir)} · ${esc(k.stad)} (${k.kap.toLocaleString('tr-TR')}) · ${k.lig===0?esc(k.ulke):'Lig sırası: '+(s||'-')} · İtibar ${yildiz(k.rep)}</p>
  <p class="mut">Bakiye ${para(k.bakiye)} · Borç ${para(k.borc)} · Transfer bütçesi ${para(k.tb)}</p>${G.ayar&&G.ayar.editor?'<button class="btn ghost" id="ked">Kulübü düzenle</button>':''}
@@ -325,3 +329,13 @@ function basinModal(msg){const S=msg.veri.sorular;let i=0;const ozet=[];
    $('#bk').innerHTML=`${esc(r)}<div class="row"><button class="btn" id="bn">${i<S.length-1?'Sonraki soru ›':'Toplantıyı bitir'}</button></div>`;
    $('#bn').onclick=()=>{i++;if(i<S.length)ciz1();else{msg.cevap=0;msg.ok=true;msg.sonuc='Basın toplantısına katıldınız.';msg.basinOzet=ozet.join('<br>');kaydet();kapatModal();toast('Basın toplantısı bitti. Manşetler Transfer → Haberler\'de.');git('gelen',msg.id,false)}}})};
  ciz1()}
+
+/* ---------- Avrupa kupaları ekranı ---------- */
+function vAvrupa(tabs){const A=G.avr;const ben=G.menajer.kulup;if(!A){$('#ic').innerHTML=tabs+panel('Avrupa','<p>Bu sezon Avrupa kupası yok.</p>');return}
+ const satir=m=>`<tr class="${m.e===ben||m.d===ben?'ilk':''}"><td><small class="mut">${m.h}. hf</small></td><td class="sag">${klLink(m.e)}</td><td class="c">${m.oyn?`<b>${m.se}-${m.sd}</b>${m.pen?`<small> (p ${m.pen[0]}-${m.pen[1]})</small>`:''}`:'v'}</td><td>${klLink(m.d)}</td></tr>`;
+ const turlar=c=>{const M=A.maclar.filter(m=>m.c===c&&!m.grup);const T=[...new Set(M.map(m=>m.tur.replace(/ \(.*\)/,'')))];return T.reverse().map(t=>`<h4>${esc(t)}</h4><table class="tbl">${M.filter(m=>m.tur.startsWith(t)).map(satir).join('')}</table>`).join('')};
+ let ic='';const K_=KUPA_SEK;
+ if(K_==='sl'){ic=(A.sl.sampiyon?`<p class="c"><b>🏆 Şampiyon: ${esc(K(A.sl.sampiyon).ad)}</b></p>`:'')+turlar('sl')+Object.keys(A.gruplar).map(gr=>`<h4>Grup ${gr}</h4><table class="tbl"><thead><tr><th>Takım</th><th>O</th><th>G</th><th>B</th><th>M</th><th>Av</th><th>P</th></tr></thead>${grupTablo(gr).map((x,i)=>`<tr class="${x.id===ben?'ilk':''}"><td>${i<2&&x.o?'✅ ':''}${klLink(x.id)}</td><td>${x.o}</td><td>${x.g}</td><td>${x.b}</td><td>${x.m}</td><td>${x.a-x.y}</td><td><b>${x.p}</b></td></tr>`).join('')}</table><details><summary class="mut">Maçlar</summary><table class="tbl">${A.maclar.filter(m=>m.grup===gr).sort((a,b)=>a.h-b.h).map(satir).join('')}</table></details>`).join('');ic=panel('Şampiyonlar Ligi '+sezonAd(),`<p class="mut">Grup maçları 3-5-7-10-12-15. haftalarda, çeyrek final 21/23, yarı final 26/28, final 32. hafta. Gruplarda ilk 2 tur atlar.</p>`+ic)}
+ if(K_==='uefa')ic=panel('UEFA Kupası '+sezonAd(),(A.uefa.sampiyon?`<p class="c"><b>🏆 Şampiyon: ${esc(K(A.uefa.sampiyon).ad)}</b></p>`:'')+`<p class="mut">Çeyrek final 4/6, yarı final 18/20, final 27. hafta (iki maçlı eşleşmelerde deplasman golü geçerli).</p>`+turlar('uefa'));
+ if(K_==='sk')ic=panel('Süper Kupalar',['tsk','usk'].map(c=>{const m=A.maclar.find(x=>x.c===c);return `<h4>${AVR_AD[c]}</h4>`+(m?`<table class="tbl">${satir(m)}</table>${A[c].sampiyon?`<p>🏆 ${esc(K(A[c].sampiyon).ad)}</p>`:''}`:'<p class="mut">Bu sezon oynanmıyor.</p>')}).join(''));
+ $('#ic').innerHTML=tabs+ic;$$('#ic [data-kl]').forEach(b=>b.onclick=()=>git('kulupGor',b.dataset.kl))}
