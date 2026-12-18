@@ -173,7 +173,8 @@ function haftalikIslemler(){const ben=G.menajer.kulup;
  for(const p of Object.values(G.oy)){if(p.k&&String(p.k).startsWith('YD'))continue;p.kond=clamp(p.kond+28,0,100);if(p.sak>0)p.sak--;if(p.ceza>0&&p._cy!==G.hafta)p.ceza=Math.max(0,p.ceza-1);
   if(p.y<=23&&p.ca<p.pa&&rnd()<.12){const k=K(p.k);const yeni=Math.min(p.pa,p.ca+1);ozellikOlcekle(p,yeni)}}
  finans();if(pencereAcik()){yapayTransferler();gelenTeklifler();if(rnd()<.35)avrupaTransfer()}gozlemciHafta();yonetimHafta();insaatHafta();olaylarHafta();sozTakip();vaatTakip();konusmaOlaylari();haberAkisi();if(G.menajer.kulup&&G.hafta>=1){const sm=benimSonrakiMac();if(sm&&((DERBI.includes(sm.rakip)&&DERBI.includes(G.menajer.kulup))||rnd()<.18))basinToplantisi('Basın toplantısı: '+K(sm.rakip).ad+' maçı öncesi',`${K(sm.rakip).ad} maçı öncesi gazeteciler sizi bekliyor.`)}
- if(G.hafta===16){const bit=kadro(ben||'').filter(p=>p.sz<=G.yil+1);if(bit.length)mesaj('Sözleşmeler',`Sezon sonunda sözleşmesi bitecek oyuncular: ${bit.map(p=>p.ad).join(', ')}.\nYenilemezseniz bedelsiz ayrılırlar. Oyuncu ekranından "Sözleşme yenile" diyebilirsiniz.`,'kadro')}
+ if([10,24,30,33].includes(G.hafta)&&ben){const bit=kadro(ben).filter(p=>p.sz<=G.yil+1&&!p.kiralik&&!p.genc);if(bit.length)mesaj('⏳ Sözleşmesi bitecekler: '+bit.length+' oyuncu',`Bu sezon sonunda sözleşmesi bitecek oyuncular:\n${bit.map(p=>`• ${p.ad} (${p.y}, ${MEVKI_AD[p.m]})`).join('\n')}\n\nKadro ekranının en üstünden tek tek ya da hepsini birden yenileyebilirsiniz.${(G.ayar||{}).otoSoz!==false?' Otomatik uzatma açık: önemli oyuncular sezon sonunda kendiliğinden uzatılacak.':''}`,'sozlesme')}
+ if(false){const bit=kadro(ben||'').filter(p=>p.sz<=G.yil+1);if(bit.length)mesaj('Sözleşmeler',`Sezon sonunda sözleşmesi bitecek oyuncular: ${bit.map(p=>p.ad).join(', ')}.\nYenilemezseniz bedelsiz ayrılırlar. Oyuncu ekranından "Sözleşme yenile" diyebilirsiniz.`,'kadro')}
  if(G.hafta===2||G.hafta===19)mesaj('Transferde son hafta!','Transfer dönemi gelecek hafta sonunda kapanıyor. Almak ya da satmak istediğiniz oyuncu varsa acele edin.','transfer');
  if(G.hafta===3||G.hafta===20)mesaj('Transfer dönemi kapandı',G.hafta===3?'Yaz transfer dönemi kapandı. Ara transfer dönemi 17. haftadan sonra açılacak. Serbest oyuncuları her zaman alabilirsiniz.':'Ara transfer dönemi kapandı. Bir sonraki dönem sezon sonunda açılacak.','transfer');
  if(G.hafta===17)mesaj('Devre arası','Ligin ilk yarısı tamamlandı. Ara transfer dönemi açık (18-20. haftalar).','bilgi')}
@@ -267,7 +268,8 @@ function sezonSonu(){const t=tablo();G.sonTablo=t;const ben=G.menajer.kulup;cons
  const cikan=G.yil===2002?['Konyaspor','Çaykur Rizespor','Akçaabat Sebatspor']:G.lig2.filter(a=>!dusen.map(i=>K(i).ad).includes(a)).sort(()=>rnd()-.5).slice(0,3);
  for(const ad of cikan){G.lig2=G.lig2.filter(x=>x!==ad);let k=G.kulupler.find(x=>x.ad===ad);if(k){k.lig=1}else{k=yeniKulup(ad)}}
  if(ben&&dusen.includes(ben)){mesaj('Küme düştük','Takımımız 1. Lig\'e düştü. Yönetim yolları ayırma kararı aldı.','yonetim');G.menajer.kulup=null;G.menajer.itibar=clamp(G.menajer.itibar-10,0,100)}
- /* oyuncular: yaş, gelişim, emeklilik, sözleşme */const S=G.yil+1;
+ /* önemli oyuncuları otomatik uzat */const S=G.yil+1;if(ben&&(G.ayar||{}).otoSoz!==false){const uz=otoUzatilacak(ben);if(uz.length){topluYenile(uz);mesaj('Sözleşmeler otomatik uzatıldı',`Sezon sonunda sözleşmesi biten önemli oyuncularınızın sözleşmeleri otomatik uzatıldı:\n${uz.map(p=>`• ${p.ad} — ${para(p.maas)}/hafta, ${p.sz} yazına kadar`).join('\n')}`,'sozlesme')}}
+ /* oyuncular: yaş, gelişim, emeklilik, sözleşme */
  for(const p of Object.values(G.oy)){const oynadi=p.s.m;p.y++;let d=0;
   if(p.y<=21)d=(p.pa-p.ca)*rf(.18,.38)*(oynadi>15?1.15:oynadi>5?1:.75);else if(p.y<=24)d=(p.pa-p.ca)*rf(.2,.45)*(oynadi>15?1.1:.85);else if(p.y<=28)d=rf(-1,1.5);else if(p.y<=30)d=rf(-2,.5);else if(p.y<=32)d=rf(-4,-.5);else d=rf(-6,-2);
   const k=p.k&&K(p.k);if(k&&d>0)d*=1+(k.tesis-10)/40;const yeni=clamp(Math.round(p.ca+d),25,Math.max(p.ca,p.pa));if(yeni!==p.ca)ozellikOlcekle(p,yeni);if(p.ca>p.pa)p.pa=p.ca;
@@ -275,10 +277,10 @@ function sezonSonu(){const t=tablo();G.sonTablo=t;const ben=G.menajer.kulup;cons
   p.gecmis=p.gecmis||[];if(p.s.m)p.gecmis.push({sezon:G.yil+'/'+String(S).slice(2),k:p.k&&K(p.k)?K(p.k).kisa:'-',m:p.s.m,g:p.s.g,r:p.s.m?+(p.s.r/p.s.m).toFixed(2):0});
   p.s={m:0,g:0,a:0,r:0,sy:0,kr:0};p.ceza=0;p.mor=clamp(p.mor,8,16);
   if(p.y>=34&&rnd()<(p.y>=36?.8:.35)&&!String(p.k).startsWith('YD')){if(p.k===ben)mesaj('Futbolu bıraktı',`${p.ad} ${p.y} yaşında futbol kariyerini noktaladı.`,'kadro');delete G.oy[p.id];continue}
-  if(p.k&&!String(p.k).startsWith('YD')&&p.sz<=S){if(p.k===ben){mesaj('Sözleşme bitti',`${p.ad} sözleşmesi bittiği için takımdan ayrıldı.`,'kadro');p.k=null}else if((K(p.k)&&K(p.k).lig===0&&p.ca>=55)||(rnd()<.72&&p.ca>=45)){p.sz=S+yilTalep(p)}else p.k=null}
+  if(p.k&&!String(p.k).startsWith('YD')&&p.sz<=S){if(p.k===ben){mesaj('Sözleşme bitti',`${p.ad} sözleşmesi bittiği için takımdan ayrıldı. Serbest oyuncu oldu, Kadro ekranından geri imzalayabilirsiniz.`,'sozlesme');p.k=null;p.eski=ben}else if((K(p.k)&&K(p.k).lig===0&&p.ca>=55)||(rnd()<.72&&p.ca>=45)){p.sz=S+yilTalep(p)}else p.k=null}
   if(p.genc&&p.y>=18){delete p.genc}
   p.maas=p.k&&K(p.k)&&p.k!==ben?Math.round(maasHesap(p)*(.8+K(p.k).rep/250)/50)*50:p.maas}
- /* serbest oyuncu havuzunu buda */for(const p of Object.values(G.oy))if(p.k===null&&(p.y>=31||p.ca<50)&&rnd()<.6)delete G.oy[p.id];
+ /* serbest oyuncu havuzunu buda */for(const p of Object.values(G.oy))if(p.k===null&&!p.eski&&(p.y>=31||p.ca<50)&&rnd()<.6)delete G.oy[p.id];
  /* yurtdışı havuz tazele */for(const p of Object.values(G.oy))if(String(p.k).startsWith('YD')&&p.k!=='YD:AVT'&&rnd()<.25)delete G.oy[p.id];yurtdisiEkle();
  /* yeni sezon */G.yil++;G.hafta=0;G.teklif=[];G.liste={};
  for(const k of ligKulupleri()){k.gecen=k.bakiye;const tb=k.rep>=80?rf(2,5):k.rep>=65?rf(.8,2):rf(.2,.8);k.tb=Math.max(0,tb*1e6+Math.max(0,k.bakiye)*.25);if(!k.mb)k.mb=Math.round(k.rep*k.rep*.9)*10;gencAlimi(k,false);const L=kadro(k.id).filter(p=>!p.genc);if(L.length<20)for(let i=L.length;i<20;i++)oyuncuUret({bolge:'TUR',y:ri(18,22),m:pick(['DC','MC','FC','DR','DL','GK']),ca:clamp(k.rep-ri(8,16),35,70),pa:clamp(k.rep-ri(0,6),40,80),k:k.id,sz:G.yil+2})}
@@ -560,3 +562,11 @@ function primVer(u){const ben=G.menajer.kulup;const k=K(ben);const sm=benimSonra
  return `Galibiyet halinde takıma toplam ${para(u)} prim ödenecek. Oyuncular coştu! (bu maçta takım gücü yaklaşık +%${Math.round(b*100)})`}
 function primOde(M){const ben=G.menajer.kulup;if(!G.prim||G.prim.h!==G.hafta||(M.e!==ben&&M.d!==ben))return;const g=M.e===ben?M.se:M.sd,r=M.e===ben?M.sd:M.se;const won=g>r||(M.pen&&((M.e===ben)===(M.pen[0]>M.pen[1])));
  if(won){if(!G.hile.para)K(ben).bakiye-=G.prim.u;mesaj('Prim ödendi',`Galibiyet sonrası oyunculara söz verilen ${para(G.prim.u)} prim dağıtıldı.`,'yonetim');haber(`💰 ${K(ben).ad} yönetimi galibiyet primini oyuncuların hesabına yatırdı.`)}else{for(const p of kadro(ben))moral(p,-1)}delete G.prim}
+
+/* ---------- sözleşme yardımcıları ---------- */
+function bitenler(ben){return kadro(ben).filter(p=>p.sz<=G.yil+1&&!p.kiralik&&!p.genc)}
+function otoUzatilacak(ben){const L=kadro(ben).filter(p=>!p.genc&&!p.kiralik).sort((a,b)=>b.ca-a.ca);const ust=new Set(L.slice(0,20).map(p=>p.id));
+ return bitenler(ben).filter(p=>(ust.has(p.id)||(p.y<=23&&p.pa>=p.ca+8))&&!(p.y>=35))}
+function topluYenile(L){for(const p of L){p.maas=maasTalep(p);p.sz=G.yil+1+yilTalep(p);moral(p,1);delete p.sozSz}kaydet()}
+function eskiOyuncular(ben){const k=K(ben);return Object.values(G.oy).filter(p=>p.k===null&&(p.eski===ben||(p.gecmis&&p.gecmis.length&&p.gecmis[p.gecmis.length-1].k===k.kisa)))}
+function geriImzala(L){const ben=G.menajer.kulup;for(const p of L){p.k=ben;p.maas=maasTalep(p);p.sz=G.yil+1+yilTalep(p);delete p.eski;p.mor=14}kaydet()}
