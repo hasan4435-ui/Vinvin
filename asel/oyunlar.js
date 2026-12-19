@@ -19,7 +19,13 @@ const OICON={taki:'<path d="M20 22Q50 70 80 22" fill="none" stroke="#c9a0dc" str
  bahce:'<rect y="62" width="100" height="30" fill="#8a5a2b"/><path d="M25 62V40" stroke="#2e7d32" stroke-width="3"/><circle cx="25" cy="34" r="9" fill="#e5484d"/><path d="M50 62V30" stroke="#2e7d32" stroke-width="3"/>'+[0,60,120,180,240,300].map(a=>`<circle cx="${50+8*Math.cos(a*Math.PI/180)}" cy="${26+8*Math.sin(a*Math.PI/180)}" r="5" fill="#f6c344"/>`).join('')+'<circle cx="50" cy="26" r="4" fill="#6b3e26"/><path d="M75 62q-8-14 0-20q8 6 0 20z" fill="#4fb36b"/><circle cx="80" cy="56" r="6" fill="#e5484d"/>',
  ev:'<path d="M20 50L50 22L80 50z" fill="#e5484d"/><rect x="26" y="50" width="48" height="34" fill="#f6c344"/><rect x="44" y="64" width="12" height="20" fill="#8a5a2b"/><rect x="30" y="56" width="10" height="10" fill="#9ed0f5"/><rect x="60" y="56" width="10" height="10" fill="#9ed0f5"/>'};
 const oyunKart=([id,n,c])=>`<button class="room oy" data-o="${id}" style="--c:${c}"><svg viewBox="0 0 100 90" width="90">${OICON[id]}</svg><b>${n}</b></button>`;
-function vOyun(id){({taki:gTaki,araba:gAraba,zit:gZit,sacyika:()=>gYika('sac'),sacboya:gSacBoya,otoyika:()=>gYika('oto'),yapboz:gYapboz,ev:gEv,yemek:()=>gYemek(),sackes:gSacKes,bahce:gBahce})[id]()}
+/* kardeş oyun paketi (../oyunpaketi/paket.js) */
+const PK_ASEL=['labirent','anahtar','topla','hazine','yol','kup','sifre','kopru','engel','makyaj','tirnak','cim','evcil','oyuncak'];
+const PK_OMER=['balon','baloncuk','arabalar','piyano','oyapboz','balik'];
+const PKRENK=['#ef6fa0','#8e6bbf','#4a90e2','#4fb36b','#f28c38','#e5484d','#4fb3a5','#c27a1f'];
+const pkKart=(id,i)=>window.PAKET&&PAKET.OYUN[id]?`<button class="room oy" data-o="pk_${id}" style="--c:${PKRENK[i%PKRENK.length]}"><div style="font-size:60px;line-height:80px;height:80px">${PAKET.ik(id)}</div><b>${PAKET.ad(id)}</b></button>`:'';
+function pkAc(id){const ad=PAKET.ad(id);gshell(ad,'<div id="pkhost" style="max-width:720px;margin:0 auto"></div>');GSTOP=PAKET.ac(id,document.getElementById('pkhost'),{kim:'asel',bitti:m=>gwin('pk-'+id,ad,m)})}
+function vOyun(id){if(String(id).startsWith('pk_'))return pkAc(id.slice(3));({taki:gTaki,araba:gAraba,zit:gZit,sacyika:()=>gYika('sac'),sacboya:gSacBoya,otoyika:()=>gYika('oto'),yapboz:gYapboz,ev:gEv,yemek:()=>gYemek(),sackes:gSacKes,bahce:gBahce})[id]()}
 
 /* ================= 1. TAKI TAKMA ================= */
 const BEADC=['#ef6fa0','#f7a8c8','#e5484d','#f28c38','#f6c344','#4fb36b','#4fb3a5','#4a90e2','#8e6bbf','#c3a9ec','#ffffff','#2b2b2b'];
