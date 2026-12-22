@@ -121,7 +121,7 @@ function vOyunKosesi(){stopGame();M().innerHTML=`<div class="oykA"><h1>Oyun Kö�
  <div class="arts">${OYK.map(([id,n,c,ic])=>`<button class="art oyk" data-o="${id}" style="border-color:${c}"><svg viewBox="0 0 100 100" style="background:#fff">${ic}</svg><b>${n}</b></button>`).join('')}</div>
  ${window.PAKET?`<h2>🧩 Bulmaca ve kaçış oyunları</h2><div class="arts">${PK_ERVA.map(pkKart).join('')}</div><h2>👶 Ömer için</h2><div class="arts">${PK_OMER.map(pkKart).join('')}</div>`:''}</div>`;
  $$('.oyk').forEach(b=>b.onclick=()=>{const o=b.dataset.o;track('Oyun Köşesi | '+o);if(o.startsWith('pk_'))return pkAc(o.slice(3));o==='boya'?vEBoya():o==='giydir'?vEGiydir():gYika('oto')})}
-const PK_ERVA=['labirent','anahtar','kapi','sifre','ev','gizli','kup','kutu'],PK_OMER=['balon','cicek','hayvan','oyapboz','renk','sekil','baloncuk','piyano'];
+const PK_ERVA=['ayi','labirent','anahtar','kapi','sifre','ev','gizli','kup','kutu'],PK_OMER=['balon','cicek','hayvan','oyapboz','renk','sekil','baloncuk','piyano'];
 const pkKart=id=>window.PAKET&&PAKET.OYUN[id]?`<button class="art oyk" data-o="pk_${id}" style="border-color:#8e6bbf"><div style="font-size:64px;line-height:1.4;background:#fff;border-radius:12px">${PAKET.ik(id)}</div><b>${PAKET.ad(id)}</b></button>`:'';
 function pkAc(id){const ad=PAKET.ad(id);gshell(ad,'<div id="pkhost" style="max-width:720px;margin:0 auto"></div>');GSTOP=PAKET.ac(id,document.getElementById('pkhost'),{kim:'erva',bitti:m=>kazan('pk-'+id,ad,m)})}
 const BOYAC=['#e5484d','#f28c38','#f6c344','#ffe680','#4fb36b','#9fd36b','#4a90e2','#9ed0f5','#8e6bbf','#c3a9ec','#ef6fa0','#f7a8c8','#8a5a2b','#e7b98f','#ffffff','#2b2b2b'];
