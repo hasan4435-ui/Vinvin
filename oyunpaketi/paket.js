@@ -14,7 +14,7 @@ const S={pop:()=>{ton(R(500,800),.08,'triangle',.25);ton(R(900,1300),.06,'sine',
 let sonSoz=0;function soyle(t,zorla){const n=Date.now();if(!zorla&&n-sonSoz<650)return;sonSoz=n;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='tr-TR';u.rate=.92;u.pitch=1.2;const v=speechSynthesis.getVoices().find(v=>/^tr/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 /* ---- stil ---- */
 if(!document.getElementById('pk-css')){const st=document.createElement('style');st.id='pk-css';st.textContent=`
-.pk{font-family:inherit;color:#2b2540;user-select:none;-webkit-user-select:none}.pk *{box-sizing:border-box}
+.pk{font-family:inherit;color:#2b2540;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.pk input{user-select:text;-webkit-user-select:text}.pk *{box-sizing:border-box}
 .pkbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 8px;font-weight:800}
 .pkbar .pkc{background:#fff;border-radius:999px;padding:4px 12px;box-shadow:0 2px 6px #0001}
 .pkb{border:0;border-radius:14px;padding:10px 16px;font:inherit;font-weight:800;background:#6c5ce7;color:#fff;cursor:pointer;box-shadow:0 3px 0 #0002}.pkb.g{background:#fff;color:#4a3f75;border:2px solid #d8d0f5}.pkb:active{transform:translateY(2px)}
@@ -580,6 +580,6 @@ const OYUN={
  balon:{ad:'Renkli Balonlar',ik:'🎈',f:c=>gUcan(c,'balon')},baloncuk:{ad:'Baloncuk Patlatma',ik:'🫧',f:c=>gUcan(c,'baloncuk')},cicek:{ad:'Çiçekleri Sula',ik:'🌷',f:gCicek},hayvan:{ad:'Hayvan Sesleri',ik:'🐮',f:gHayvan},
  renk:{ad:'Renkleri Öğren',ik:'🎨',f:c=>gSec(c,'renk')},sekil:{ad:'Şekilleri Tanı',ik:'🔷',f:c=>gSec(c,'sekil')},piyano:{ad:'Bebek Piyanosu',ik:'🎹',f:gPiyano},oyapboz:{ad:'Yapboz',ik:'🧩',f:gOYapboz},arabalar:{ad:'Renkli Arabalar',ik:'🚗',f:gArabalar},balik:{ad:'Balıkları Eşleştir',ik:'🐠',f:gBalik},
  makyaj:{ad:'Makyaj Yapma',ik:'💄',f:gMakyaj},tirnak:{ad:'Tırnak Yapma',ik:'💅',f:gTirnak},cim:{ad:'Çim Ekme',ik:'🌱',f:gCim},evcil:{ad:'Evcil Hayvan Bakma',ik:'🐶',f:gEvcil},oyuncak:{ad:'Mini Eğlence: Oyuncaklar',ik:'🧸',f:gOyuncak}};
-function ac(id,host,o){o=o||{};const g=OYUN[id];if(!g){host.textContent='Oyun bulunamadı';return()=>{}}const c=bag(host,o.kim||'asel',o.bitti);acx();try{g.f(c)}catch(e){host.innerHTML='<p>Oyun açılamadı: '+esc(e.message)+'</p>';console.error(e)}return c.dur}
+function ac(id,host,o){o=o||{};const g=OYUN[id];if(!g){host.textContent='Oyun bulunamadı';return()=>{}}const c=bag(host,o.kim||'asel',o.bitti);c.dinle(host,'contextmenu',e=>{if(!(e.target.closest&&e.target.closest('input')))e.preventDefault()});c.dinle(host,'touchstart',e=>{if(e.target.closest&&e.target.closest('.ayk')&&e.cancelable)e.preventDefault()},{passive:false});acx();try{g.f(c)}catch(e){host.innerHTML='<p>Oyun açılamadı: '+esc(e.message)+'</p>';console.error(e)}return c.dur}
 return {OYUN,ac,ad:id=>OYUN[id]&&OYUN[id].ad,ik:id=>OYUN[id]&&OYUN[id].ik};
 })();

@@ -8,7 +8,8 @@
 var z=(dok&&w>0&&innerWidth>w*1.3)?innerWidth/w:1;document.documentElement.style.zoom=z>1?z.toFixed(3):'';}f();addEventListener('resize',f);addEventListener('orientationchange',function(){setTimeout(f,300)})})();</script>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+input{-webkit-user-select:text;user-select:text}
 html,body{margin:0;background:#fff4e6;font-family:ui-rounded,"SF Pro Rounded","Nunito",system-ui,sans-serif;color:#2b2540;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 #ust{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;background:#ff6b35;color:#fff}
 #ust h1{flex:1;margin:0;font-size:20px;text-align:center}

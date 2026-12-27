@@ -15,6 +15,10 @@ addEventListener('online',()=>setTimeout(gGonder,1000));setTimeout(gGonder,2000)
 /* ---- uygulama olarak yükleme (Android) ---- */
 let YUKLE=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();YUKLE=e;const b=document.getElementById('yukb');if(b)b.style.display=''});
 const anaEkranda=()=>(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
+/* uzun basınca telefonun menüsü / "Google'da ara" açılmasın (gaz, ok tuşları basılı tutuluyor) */
+document.addEventListener('contextmenu',e=>{if(!(e.target.closest&&e.target.closest('input')))e.preventDefault()},{capture:true});
+document.addEventListener('selectstart',e=>{if(!(e.target.closest&&e.target.closest('input')))e.preventDefault()},{capture:true});
+const basiliTut=el=>{el.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false})};
 /* ---- ses ---- */
 let AC=null;const acx=()=>{if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC};
 function ton(f,d=.15,tip='sine',v=.18,gec=0){const a=acx();if(!a)return;try{const o=a.createOscillator(),g=a.createGain();o.type=tip;o.frequency.value=f;const t=a.currentTime+gec;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
@@ -76,7 +80,7 @@ function yaris(pi){pi=pi==null?RI(0,PISTLER.length-1):pi;const P=PISTLER[pi];
  let ben={s:1,x:serit(1),d:0,v:0,boost:0,carp:0,yil:0},rak=[['#4a90e2',2],['#f6c344',3],['#8e6bbf',4]].map(([r,n],i)=>({r,n,s:i===1?0:2,x:serit(i===1?0:2),d:i*-60+40,v:0,hedef:R(215,240),sx:0}));
  let nes=[],kay2=0,bitti=false,basla=3,sayT=0,motorT=0;let sonSerit=0;
  const degis=k=>{if(bitti||basla>0)return;ben.s=Math.max(0,Math.min(2,ben.s+k));SES.tik()};
- $$('.dev button').forEach(b=>{const k=+b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('on');degis(k)});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>b.classList.remove('on')))});
+ $$('.dev button').forEach(b=>{basiliTut(b);const k=+b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('on');degis(k)});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>b.classList.remove('on')))});
  cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();degis(e.clientX-r.left<r.width/2?-1:1)});
  const tusD=e=>{if(e.key==='ArrowLeft')degis(-1);if(e.key==='ArrowRight')degis(1)};document.addEventListener('keydown',tusD);
  soyle('Hazır! Üç, iki, bir... Başla!',1);
@@ -153,9 +157,9 @@ function yika(){const lek=[...Array(14)].map(()=>({x:R(30,195),y:R(30,88),r:R(9,
 function trafik(){ekran('Trafik Işığı',`<div class="kutu" style="text-align:center;padding:8px">🚦 Geçilen ışık: <b id="tg">0</b>/8 · ⭐ <b id="ty">0</b></div><canvas id="cv"></canvas><div class="dev"><button id="gaz" style="background:#4fb36b;color:#fff">🚗 GAZ (basılı tut)</button></div><p style="text-align:center;margin:6px">Yeşilde git, kırmızıda dur! 🔴🟡🟢</p>`);
  const cv=$('#cv'),x=cv.getContext('2d');const W=Math.min(720,$('#ana').clientWidth),H=300;cv.width=W*2;cv.height=H*2;cv.style.height=H+'px';x.scale(2,2);
  let gaz=false,v=0,d=0,isik='y',isT=R(2,3),isikX=420,gecen=0,yil=0,ceza=0,bitti=false,durdu=false,mesaj='',mT=0;
- const g=$('#gaz');g.addEventListener('pointerdown',e=>{e.preventDefault();gaz=true;g.classList.add('on');acx()});['pointerup','pointerleave','pointercancel'].forEach(ev=>g.addEventListener(ev,()=>{gaz=false;g.classList.remove('on')}));
+ const g=$('#gaz');basiliTut(g);g.addEventListener('pointerdown',e=>{e.preventDefault();gaz=true;g.classList.add('on');acx()});['pointerup','pointerleave','pointercancel'].forEach(ev=>g.addEventListener(ev,()=>{gaz=false;g.classList.remove('on')}));
  const tusD=e=>{if(e.key===' '||e.key==='ArrowRight'){gaz=e.type==='keydown';e.preventDefault()}};document.addEventListener('keydown',tusD);document.addEventListener('keyup',tusD);
- soyle('Yeşilde git, kırmızıda dur!',1);
+ window._dbg={d:()=>({isik,ix:isikX-d+W*.3,ax:W*.3+28,gecen,yil,ceza,bitti,v})}; soyle('Yeşilde git, kırmızıda dur!',1);
  const dur=dongu((dt,t)=>{if(!bitti){v+=((gaz?160:0)-v)*Math.min(1,dt*(gaz?2:4));d+=v*dt;
    isT-=dt;if(isT<=0){if(isik==='y'){isik='s';isT=1.2;ton(660,.12)}else if(isik==='s'){isik='k';isT=R(2.5,4);soyle('Kırmızı! Dur!')}else{isik='y';isT=R(2.5,4.5);soyle('Yeşil! Git!');if(durdu){yil++;$('#ty').textContent=yil;SES.dogru();durdu=false}}}
    const ax=W*.3+28,ix=isikX-d+W*.3;
@@ -177,7 +181,7 @@ function park(){let tur=0;const yeni=()=>{const n=tur<3?3:4;const R2=karis(RENK.
   ekran('Park Et',`<div class="kutu" style="text-align:center;padding:8px">🅿️ Tur ${tur+1}/8 · <b>${renkAd(h[0])} arabayı ${renkAd(h[0]).toLocaleLowerCase('tr')} park yerine götür!</b></div><svg id="pk" viewBox="0 0 320 380" style="width:100%;touch-action:none;background:#666;border-radius:20px">
    ${R2.map((r,i)=>{const w=320/n;return `<g><rect x="${i*w+6}" y="10" width="${w-12}" height="120" fill="${r[0]}55" stroke="${r[0]}" stroke-width="5" stroke-dasharray="10 6" rx="8"/><text x="${i*w+w/2}" y="40" font-size="26" text-anchor="middle" fill="#fff" font-weight="900">P</text></g>`}).join('')}
    <path d="M0 200H320" stroke="#fff" stroke-width="4" stroke-dasharray="20 14"/><g id="ar" style="cursor:grab"></g></svg><p style="text-align:center">Arabayı parmağınla sürükle! 👆</p>`);
-  soyle(`${renkAd(h[0])} arabayı ${renkAd(h[0]).toLocaleLowerCase('tr')} yere park et!`,1);
+  window._dbg={i:R2.indexOf(h),n};  soyle(`${renkAd(h[0])} arabayı ${renkAd(h[0]).toLocaleLowerCase('tr')} yere park et!`,1);
   const svg=$('#pk'),g=$('#ar');let px=160,py=310,tut=false;const yer=()=>{g.setAttribute('transform',`translate(${px} ${py})`);g.innerHTML=`<g transform="rotate(0)"><rect x="-22" y="-38" width="44" height="76" rx="12" fill="${h[0]}"/><rect x="-16" y="-24" width="32" height="14" rx="4" fill="#bfe6ff"/><rect x="-16" y="14" width="32" height="10" rx="4" fill="#bfe6ff"/><rect x="-27" y="-30" width="7" height="16" rx="2" fill="#222"/><rect x="20" y="-30" width="7" height="16" rx="2" fill="#222"/><rect x="-27" y="14" width="7" height="16" rx="2" fill="#222"/><rect x="20" y="14" width="7" height="16" rx="2" fill="#222"/></g>`};yer();
   const nok=e=>{const m=svg.getScreenCTM().inverse();const q=svg.createSVGPoint();q.x=e.clientX;q.y=e.clientY;return q.matrixTransform(m)};
   g.addEventListener('pointerdown',e=>{e.preventDefault();tut=true;g.setPointerCapture&&g.setPointerCapture(e.pointerId);SES.vin()});
@@ -188,7 +192,7 @@ function park(){let tur=0;const yeni=()=>{const n=tur<3?3:4;const R2=karis(RENK.
 const TASIT=[['🚒','İtfaiye','siren'],['🚑','Ambulans','ambulans'],['🚓','Polis arabası','siren'],['🚜','Traktör','traktor'],['🚌','Otobüs','korna'],['🚁','Helikopter','heli'],['✈️','Uçak','ucak'],['🚀','Roket','roket'],['🚂','Tren','tren'],['🚢','Gemi','gemi'],['🏍️','Motosiklet','motor'],['🚲','Bisiklet','zil'],['🚛','Kamyon','korna'],['🏎️','Yarış arabası','vin']];
 function tasit(){let dog=0;const yeni=()=>{const sec=karis(TASIT).slice(0,3);const h=pick(sec);let bitt=false;
   ekran('Taşıtları Tanı',`<div class="kutu" style="text-align:center;font-size:22px"><b>${h[1]} nerede?</b> <button class="b g" id="tt" style="padding:6px 12px">🔊</button><div style="font-size:15px;margin-top:4px">⭐ ${dog}/8</div></div><div class="kartlar" style="grid-template-columns:repeat(3,1fr)">${sec.map((s,i)=>`<button class="kart" data-i="${i}" style="--c:#fff;color:#333"><span class="e" style="font-size:70px">${s[0]}</span></button>`).join('')}</div>`);
-  const sor=()=>soyle(h[1]+' nerede?',1);sor();$('#tt').onclick=sor;
+  window._dbg={h:sec.indexOf(h)};  const sor=()=>soyle(h[1]+' nerede?',1);sor();$('#tt').onclick=sor;
   $$('[data-i]').forEach(b=>b.onclick=()=>{if(bitt)return;const s=sec[+b.dataset.i];b.classList.remove('zip','sal');void b.offsetWidth;
    if(s===h){bitt=true;b.classList.add('zip');SES[s[2]]();setTimeout(()=>soyle(`${aferin()} ${s[1]}!`,1),900);dog++;setTimeout(()=>{if(dog>=8){yildizVer(4,'tasit');SES.zafer();odul('🏆','Bütün taşıtları tanıdın!',()=>{dog=0;yeni()})}else yeni()},2600)}
    else{b.classList.add('sal');SES[s[2]]();soyle('Bu '+s[1].toLocaleLowerCase('tr'),1)}})};yeni()}
