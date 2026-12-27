@@ -12,6 +12,7 @@ APPS={
    'globs':['din/ses/*.mp3','din/anlatim/female-04/*.mp3','din/en/*.mp3','din/tr/*.mp3','din/soz/female-04/*.mp3','din/konu/asel/*.mp3']},
  'menajer':{'files':['menajer/index.html','menajer/veri.js','menajer/motor.js','menajer/arayuz.js','menajer/manifest.webmanifest','menajer/icon-192.png','menajer/icon-512.png','menajer/apple-touch-icon.png'],'globs':[]},
  'gorev':{'files':['gorev/index.html','gorev/app.js','gorev/manifest.webmanifest','gorev/icon-192.png','gorev/icon-512.png','gorev/apple-touch-icon.png','gorev/ikon-192.png','gorev/ikon-512.png','gorev/ikon-m-192.png','gorev/ikon-m-512.png'],'globs':[]},
+ 'yaris':{'files':['yaris/index.html','yaris/app.js','yaris/manifest.webmanifest','yaris/icon-192.png','yaris/icon-512.png','yaris/icon-m-192.png','yaris/icon-m-512.png','yaris/apple-touch-icon.png','oyunpaketi/paket.js'],'globs':[]},
  'ingilizce':{'files':['ingilizce/index.html','ingilizce/app.js','ingilizce/icerik.js','ingilizce/manifest.webmanifest','ingilizce/icon-192.png','ingilizce/icon-512.png','ingilizce/apple-touch-icon.png'],'globs':['ingilizce/ses/*.mp3']}}
 TPL=open('tools/sw_template.js').read()
 for app,cfg in APPS.items():

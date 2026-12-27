@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Vın Vın Yarış</title>
+<meta name="theme-color" content="#ff6b35"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Vın Vın Yarış">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#fff4e6;font-family:ui-rounded,"SF Pro Rounded","Nunito",system-ui,sans-serif;color:#2b2540;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#ust{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;background:#ff6b35;color:#fff}
+#ust h1{flex:1;margin:0;font-size:20px;text-align:center}
+.ic{width:46px;height:46px;border:0;border-radius:14px;background:#fff3;color:#fff;font-size:24px;font-weight:900}
+.yil{background:#fff;color:#c2410c;border-radius:999px;padding:6px 12px;font-weight:900;font-size:16px;white-space:nowrap}
+#ana{padding:12px;max-width:760px;margin:0 auto;padding-bottom:calc(env(safe-area-inset-bottom) + 20px)}
+.selam{font-size:22px;font-weight:900;text-align:center;margin:6px 0 12px}
+.kartlar{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:620px){.kartlar{grid-template-columns:repeat(3,1fr)}}
+.kart{border:0;border-radius:24px;padding:14px 8px 12px;background:var(--c);color:#fff;font:inherit;font-weight:900;font-size:17px;box-shadow:0 6px 0 #0002;display:flex;flex-direction:column;align-items:center;gap:6px;touch-action:manipulation}
+.kart:active{transform:translateY(4px);box-shadow:0 2px 0 #0002}
+.kart .e{font-size:62px;line-height:1;filter:drop-shadow(0 3px 2px #0003)}
+.b{border:0;border-radius:16px;padding:12px 18px;font:inherit;font-weight:900;font-size:18px;background:#ff6b35;color:#fff;box-shadow:0 4px 0 #0002}
+.b.g{background:#fff;color:#c2410c;border:3px solid #ffd2bd}
+.b:active{transform:translateY(3px)}
+.kutu{background:#fff;border-radius:20px;padding:12px;margin:10px 0;box-shadow:0 3px 10px #0001;font-size:17px;line-height:1.4}
+.sira{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.renk{width:48px;height:48px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px #ddd}.renk.on{box-shadow:0 0 0 4px #ff6b35}
+canvas{display:block;width:100%;border-radius:20px;touch-action:none;box-shadow:0 4px 12px #0002}
+.dev{display:flex;justify-content:space-between;gap:10px;margin-top:10px}
+.dev button{flex:1;height:78px;border:0;border-radius:22px;font-size:34px;font-weight:900;background:#fff;color:#c2410c;box-shadow:0 5px 0 #0002;touch-action:none}
+.dev button.on{background:#ffe08a;transform:translateY(3px)}
+.zip{animation:zip .5s}@keyframes zip{0%,100%{transform:translateY(0)}40%{transform:translateY(-18px) scale(1.1)}}
+.sal{animation:sal .4s}@keyframes sal{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.odul{text-align:center;background:linear-gradient(#fff8d6,#ffe9a8);border-radius:22px;padding:16px;margin:12px 0;font-weight:900;font-size:20px}
+.odul .k{font-size:70px;display:block}
+#kon{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+#kon i{position:absolute;top:-20px;width:10px;height:14px;animation:dus 1.6s linear forwards}@keyframes dus{to{transform:translateY(110vh) rotate(720deg)}}
+input.ad{font:inherit;font-size:26px;font-weight:900;text-align:center;border:3px solid #ffd2bd;border-radius:18px;padding:10px;width:100%;margin:10px 0}
+</style></head><body>
+<header id="ust"><button class="ic" id="geri" style="visibility:hidden">←</button><h1 id="baslik">Vın Vın Yarış</h1><span class="yil" id="yil">⭐ 0</span></header>
+<main id="ana"></main><div id="kon"></div>
+<script src="../oyunpaketi/paket.js"></script>
+<script src="app.js"></script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body></html>

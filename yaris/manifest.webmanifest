@@ -1,0 +1,2 @@
+{"id":"./?app=yaris","name":"Vın Vın Yarış","short_name":"Vın Vın Yarış","start_url":"./","scope":"./","display":"standalone","background_color":"#fff4e6","theme_color":"#ff6b35","orientation":"portrait","lang":"tr",
+"icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"icon-m-192.png","sizes":"192x192","type":"image/png","purpose":"maskable"},{"src":"icon-m-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
