@@ -5,6 +5,16 @@ const R=(a,b)=>a+Math.random()*(b-a),RI=(a,b)=>Math.floor(R(a,b+1)),pick=a=>a[RI
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const KEY='vinvin-yaris-v1';let D={ad:'',yildiz:0,renk:'#e5484d',teker:0,cik:'⭐',kanat:false,no:7,kupa:0,son:{}};try{Object.assign(D,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
 const kaydet=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+/* ---- Veli Takip kaydı: sadece oyun adları gider, isim ve kişisel bilgi gitmez. İnternet yoksa telefonda bekler. ---- */
+const GQ='yr-kuyruk',GCU='https://vinvin.goatcounter.com/count';
+const gun=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const gqL=()=>{try{return JSON.parse(localStorage.getItem(GQ)||'[]')}catch(e){return[]}},gqS=q=>{try{localStorage.setItem(GQ,JSON.stringify(q.slice(-200)))}catch(e){}};let gMes=false;
+async function gGonder(){if(gMes||!navigator.onLine)return;let q=gqL();if(!q.length)return;gMes=true;try{for(const o of q.slice()){try{await fetch(GCU+'?p='+encodeURIComponent(o.p)+'&t='+encodeURIComponent(o.t||'')+'&e=true&b=0&rnd='+Math.random().toString(36).slice(2,7),{mode:'no-cors',cache:'no-store',keepalive:true});gqS(gqL().filter(x=>x.id!==o.id))}catch(e){break}}}finally{gMes=false}}
+const takip=(p,t)=>{const q=gqL();q.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),p:'Yaris | '+p+' | @'+gun(),t});gqS(q);gGonder()};
+addEventListener('online',()=>setTimeout(gGonder,1000));setTimeout(gGonder,2000);
+/* ---- uygulama olarak yükleme (Android) ---- */
+let YUKLE=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();YUKLE=e;const b=document.getElementById('yukb');if(b)b.style.display=''});
+const anaEkranda=()=>(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
 /* ---- ses ---- */
 let AC=null;const acx=()=>{if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC};
 function ton(f,d=.15,tip='sine',v=.18,gec=0){const a=acx();if(!a)return;try{const o=a.createOscillator(),g=a.createGain();o.type=tip;o.frequency.value=f;const t=a.currentTime+gec;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
@@ -20,7 +30,8 @@ const aferin=()=>pick(['Aferin!','Süpersin!','Bravo!','Harikasın!','Şampiyon!
 const RENK=[['#e5484d','Kırmızı'],['#4a90e2','Mavi'],['#f6c344','Sarı'],['#4fb36b','Yeşil'],['#f28c38','Turuncu'],['#8e6bbf','Mor'],['#ef6fa0','Pembe'],['#2b2b2b','Siyah']];
 const renkAd=h=>(RENK.find(r=>r[0]===h)||[0,'Renkli'])[1];
 function konfeti(){const k=$('#kon');for(let i=0;i<60;i++){const e=document.createElement('i');e.style.left=R(0,100)+'%';e.style.background=pick(RENK)[0];e.style.animationDelay=R(0,.6)+'s';k.appendChild(e);setTimeout(()=>e.remove(),2400)}}
-function yildizVer(n,id){D.yildiz+=n;if(id)D.son[id]=new Date().toDateString();kaydet();$('#yil').textContent='⭐ '+D.yildiz}
+const BITAD={yaris:'Araba Yarışı',ucak:'Uçak Uçur',garaj:'Garaj',yika:'Oto Yıkama',trafik:'Trafik Işığı',park:'Park Et',tasit:'Taşıtları Tanı',arabalar:'Renkli Arabalar',oyapboz:'Yapboz',balon:'Balonlar'};
+function yildizVer(n,id){if(id&&id!=='garaj')takip('BİTİRDİ | '+(BITAD[id]||id)+(yildizVer.not?' | '+yildizVer.not:''),'Oyunu bitirdi');yildizVer.not='';D.yildiz+=n;if(id)D.son[id]=new Date().toDateString();kaydet();$('#yil').textContent='⭐ '+D.yildiz}
 /* ---- ekran yönetimi ---- */
 let DUR=null;const temizle=()=>{if(DUR){try{DUR()}catch(e){}DUR=null}try{speechSynthesis.cancel()}catch(e){}};
 function ekran(baslik,html,geri=true){temizle();$('#baslik').textContent=baslik;$('#geri').style.visibility=geri?'visible':'hidden';$('#ana').innerHTML=html;scrollTo(0,0);$('#yil').textContent='⭐ '+D.yildiz}
@@ -47,10 +58,12 @@ function arabaYan(o){const r=o.renk||D.renk;const tk=['#333','#c0c0c0','#f6c344'
 const OYUNLAR=[['yaris','🏎️','Araba Yarışı','#e5484d'],['ucak','✈️','Uçak Uçur','#4a90e2'],['garaj','🎨','Garaj','#8e6bbf'],['yika','🧽','Oto Yıkama','#4ab3c9'],['trafik','🚦','Trafik Işığı','#4fb36b'],['park','🅿️','Park Et','#f28c38'],['tasit','🚒','Taşıtları Tanı','#ef6fa0'],
  ['pk:arabalar','🚗','Renkli Arabalar','#4fb3a5'],['pk:oyapboz','🧩','Yapboz','#c27a1f'],['pk:balon','🎈','Balonlar','#f6a623']];
 function menu(){if(!D.ad)return giris();ekran('Vın Vın Yarış',`<div class="selam">Merhaba ${esc(D.ad)}! 👋 Hangi oyunu oynayalım?</div><div class="kartlar">${OYUNLAR.map(([id,e,n,c])=>`<button class="kart" data-o="${id}" style="--c:${c}"><span class="e">${e}</span>${n}</button>`).join('')}</div>
+ ${anaEkranda()?'':`<div class="kutu" style="text-align:center"><button class="b" id="yukb" style="width:100%;${YUKLE?'':'display:none'}">📲 Uygulama olarak yükle</button><div id="yukn" style="font-size:15px;margin-top:6px">${/iphone|ipad/i.test(navigator.userAgent)?'iPhone: alttaki <b>Paylaş</b> tuşuna, sonra <b>Ana Ekrana Ekle</b>\'ye bas.':'Düğme çıkmazsa: sağ üstteki <b>⋮</b> menüsünden <b>Uygulamayı yükle</b> ya da <b>Ana ekrana ekle</b>\'yi seç.'}</div></div>`}
  <p style="text-align:center;margin-top:18px"><button class="b g" id="adb" style="font-size:14px;padding:8px 12px">✏️ İsmi değiştir</button></p>`,false);
- $$('[data-o]').forEach(b=>b.onclick=()=>{acx();SES.tik();const id=b.dataset.o;if(id.startsWith('pk:'))return pkOyun(id.slice(3),b.textContent.trim());({yaris,ucak,garaj,yika,trafik,park,tasit})[id]()});
+ const yb=$('#yukb');if(yb)yb.onclick=async()=>{if(!YUKLE)return;YUKLE.prompt();try{const r=await YUKLE.userChoice;if(r.outcome==='accepted'){yb.textContent='✅ Yüklendi!';takip('YÜKLEDİ','Ana ekrana ekledi')}}catch(e){}YUKLE=null};
+ $$('[data-o]').forEach(b=>b.onclick=()=>{acx();SES.tik();const id=b.dataset.o;takip('OYUN | '+((OYUNLAR.find(o=>o[0]===id)||[])[2]||id),'Oyun açtı');if(id.startsWith('pk:'))return pkOyun(id.slice(3),b.textContent.trim());({yaris,ucak,garaj,yika,trafik,park,tasit})[id]()});
  $('#adb').onclick=giris}
-function giris(){ekran('Vın Vın Yarış',`<div class="kutu" style="text-align:center"><div style="font-size:80px">🏎️✈️</div><b style="font-size:22px">Merhaba! Senin adın ne?</b><input class="ad" id="adi" maxlength="16" value="${esc(D.ad)}" placeholder="Adın"><button class="b" id="tamam" style="width:100%">Başla 🚦</button><p style="font-size:13px;color:#777">İsim sadece bu telefonda saklanır.</p></div>`,false);
+function giris(){ekran('Vın Vın Yarış',`<div class="kutu" style="text-align:center"><div style="font-size:80px">🏎️✈️</div><b style="font-size:22px">Merhaba! Senin adın ne?</b><input class="ad" id="adi" maxlength="16" value="${esc(D.ad)}" placeholder="Adın"><button class="b" id="tamam" style="width:100%">Başla 🚦</button><p style="font-size:13px;color:#777">İsim sadece bu telefonda saklanır. Hangi oyunların oynandığı (sadece oyun adları) uygulamayı hazırlayan aile büyüğüne bildirilir.</p></div>`,false);
  $('#tamam').onclick=()=>{const v=$('#adi').value.trim();if(!v){$('#adi').classList.add('sal');setTimeout(()=>$('#adi').classList.remove('sal'),400);return}D.ad=v.slice(0,16);kaydet();acx();soyle('Merhaba '+D.ad+'! Hadi oynayalım!',1);menu()}}
 function pkOyun(id,ad){ekran(ad,'<div id="pkh"></div>');if(!window.PAKET){$('#pkh').textContent='Oyun yüklenemedi';return}DUR=PAKET.ac(id,$('#pkh'),{kim:'asel',bitti:()=>{yildizVer(2,id);konfeti()}})}
 /* =================== ARABA YARIŞI =================== */
@@ -76,7 +89,7 @@ function yaris(pi){pi=pi==null?RI(0,PISTLER.length-1):pi;const P=PISTLER[pi];
    nes=nes.filter(n=>n.d-ben.d>-120);
    const sira=1+rak.filter(r=>r.d>ben.d).length;$('#ysr').textContent=sira+'.';$('#yil2').style.width=Math.min(100,ben.d/UZ*100)+'%';
    motorT-=dt;if(motorT<=0){motorT=.35;ton(70+ben.v*.25,.3,'sawtooth',.025)}
-   if(ben.d>=UZ){bitti=true;const s=1+rak.filter(r=>r.d>ben.d).length;SES.zafer();soyle(s===1?`${aferin()} Birinci oldun ${D.ad}!`:`Bitti! ${s}. oldun!`,1);const yv=ben.yil+(s===1?5:s===2?3:2);yildizVer(yv,'yaris');if(s===1){D.kupa++;kaydet()}
+   if(ben.d>=UZ){bitti=true;const s=1+rak.filter(r=>r.d>ben.d).length;SES.zafer();soyle(s===1?`${aferin()} Birinci oldun ${D.ad}!`:`Bitti! ${s}. oldun!`,1);const yv=ben.yil+(s===1?5:s===2?3:2);yildizVer.not=s+'. oldu';yildizVer(yv,'yaris');if(s===1){D.kupa++;kaydet()}
     odul(s===1?'🏆':s===2?'🥈':'🥉',`${s}. oldun! ${ben.yil} yıldız topladın. ${s===1?'Kupa senin!':'Bir daha dene, birinci olabilirsin!'}`,()=>yaris((pi+1)%PISTLER.length))}}
   ben.x+=(serit(ben.s)-ben.x)*Math.min(1,dt*10);rak.forEach(r=>r.x+=(serit(r.s)-r.x)*Math.min(1,dt*4));
   /* çizim */x.fillStyle=P.zemin;x.fillRect(0,0,W,H);x.fillStyle=P.yol;x.fillRect(yx,0,yolG,H);
@@ -180,4 +193,5 @@ function tasit(){let dog=0;const yeni=()=>{const sec=karis(TASIT).slice(0,3);con
    if(s===h){bitt=true;b.classList.add('zip');SES[s[2]]();setTimeout(()=>soyle(`${aferin()} ${s[1]}!`,1),900);dog++;setTimeout(()=>{if(dog>=8){yildizVer(4,'tasit');SES.zafer();odul('🏆','Bütün taşıtları tanıdın!',()=>{dog=0;yeni()})}else yeni()},2600)}
    else{b.classList.add('sal');SES[s[2]]();soyle('Bu '+s[1].toLocaleLowerCase('tr'),1)}})};yeni()}
 /* başla */
+takip(anaEkranda()?'AÇILIŞ | ana ekran':'AÇILIŞ | tarayıcı','Uygulamayı açtı');
 menu();
