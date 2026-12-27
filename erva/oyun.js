@@ -111,7 +111,7 @@ function gYika(tur){const sac=tur==='sac';
 const XMLNS='xmlns="http://www.w3.org/2000/svg"';let GSTOP=null;const stopGame=()=>{try{GSTOP&&GSTOP()}catch(e){}GSTOP=null};
 const svgUrl=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s.includes('xmlns=')?s:s.replace('<svg','<svg '+XMLNS));
 function galeriye(svg,n){GAL.unshift({d:svgUrl(svg),n,t:today()});if(GAL.length>30)GAL.length=30;saveGal()}
-function kazan(id,ad,msg){if(!D.oyun)D.oyun={};let extra='';if(D.oyun[id]!==today()){D.oyun[id]=today();D.stars+=2;extra=' +2 yıldız!'}save();hdr();confetti();snd('alkis');track('Oyun | '+ad);toast(msg+extra)}
+function kazan(id,ad,msg){if(!D.oyun)D.oyun={};let extra='';if(D.oyun[id]!==today()){D.oyun[id]=today();D.stars+=2;extra=' +2 yıldız!'}save();hdr();confetti();snd('alkis');track('Oyun | '+ad);toast('Aferin Erva! '+msg+extra);setTimeout(()=>speak(pickR(['Aferin','Bravo','Harikasın','Süpersin'])+' Erva!'),900)}
 function gshell(title,inner){stopGame();document.body.classList.add('nofab');M().innerHTML=`<div class="oykA"><div class="shead"><button class="back" id="bk">‹ Oyun Köşesi</button><b>${title}</b></div>${inner}</div>`;$('#bk').onclick=()=>{stopGame();vOyunKosesi()}}
 const gwin=(id,name,msg)=>kazan(id,name,msg);
 const OYK=[['boya','Boyama','#e8664f','<rect x="14" y="14" width="72" height="72" rx="10" fill="#fff" stroke="#3a2a4a" stroke-width="3"/><path d="M50 26C34 50 30 60 50 74C70 60 66 50 50 26Z" fill="#ef6fa0"/><circle cx="32" cy="72" r="8" fill="#f6c344"/><circle cx="70" cy="34" r="8" fill="#4a90e2"/>'],
@@ -123,7 +123,7 @@ function vOyunKosesi(){stopGame();M().innerHTML=`<div class="oykA"><h1>Oyun Kö�
  $$('.oyk').forEach(b=>b.onclick=()=>{const o=b.dataset.o;track('Oyun Köşesi | '+o);if(o.startsWith('pk_'))return pkAc(o.slice(3));o==='boya'?vEBoya():o==='giydir'?vEGiydir():gYika('oto')})}
 const PK_ERVA=['ayi','labirent','anahtar','kapi','sifre','ev','gizli','kup','kutu'],PK_OMER=['balon','cicek','hayvan','oyapboz','renk','sekil','baloncuk','piyano'];
 const pkKart=id=>window.PAKET&&PAKET.OYUN[id]?`<button class="art oyk" data-o="pk_${id}" style="border-color:#8e6bbf"><div style="font-size:64px;line-height:1.4;background:#fff;border-radius:12px">${PAKET.ik(id)}</div><b>${PAKET.ad(id)}</b></button>`:'';
-function pkAc(id){const ad=PAKET.ad(id);gshell(ad,'<div id="pkhost" style="max-width:720px;margin:0 auto"></div>');GSTOP=PAKET.ac(id,document.getElementById('pkhost'),{kim:'erva',bitti:m=>kazan('pk-'+id,ad,m)})}
+function pkAc(id){const ad=PAKET.ad(id);gshell(ad,'<div id="pkhost" style="max-width:720px;margin:0 auto"></div>');GSTOP=PAKET.ac(id,document.getElementById('pkhost'),{kim:'erva',isim:'Erva',bitti:m=>kazan('pk-'+id,ad,m)})}
 const BOYAC=['#e5484d','#f28c38','#f6c344','#ffe680','#4fb36b','#9fd36b','#4a90e2','#9ed0f5','#8e6bbf','#c3a9ec','#ef6fa0','#f7a8c8','#8a5a2b','#e7b98f','#ffffff','#2b2b2b'];
 function vEBoya(id){if(!id){gshell('Boyama',`<p class="muted">Bir resim seç, renge dokun, sonra boyamak istediğin yere dokun.</p><div class="arts">${PAGES.map(p=>`<button class="art" data-id="${p.id}"><svg viewBox="0 0 400 400"><g fill="#fff" stroke="#3a2a4a" stroke-width="4" stroke-linejoin="round">${p.svg}</g></svg><b>${p.n}</b></button>`).join('')}</div>`);
   $$('.art[data-id]').forEach(b=>b.onclick=()=>vEBoya(b.dataset.id));return}

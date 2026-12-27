@@ -27,6 +27,7 @@ document.addEventListener('pointerdown',function u(){try{if(!ENA){ENA=new Audio(
 function playEn(t,then){const f=ENW[String(t).trim()];if(!f)return false;try{speechSynthesis.cancel()}catch(e){}if(!ENA)ENA=new Audio();ENA.onended=then||null;ENA.muted=false;ENA.src='../din/en/'+f+'.mp3';const p=ENA.play();if(p&&p.catch)p.catch(()=>{});return true}
 let KA=null;function konuCal(id,fb){try{speechSynthesis.cancel()}catch(e){}if(!KA)KA=new Audio();KA.onerror=()=>{KA.onerror=null;fb()};KA.src='../din/konu/erva/'+id+'.mp3';const p=KA.play();if(p&&p.catch)p.catch(()=>{})}
 const konuDur=()=>{try{KA&&KA.pause()}catch(e){}};
+function selamla(hi){try{if(localStorage.getItem('selam-gun')===new Date().toDateString())return}catch(e){}const f=()=>{document.removeEventListener('pointerdown',f,true);try{localStorage.setItem('selam-gun',new Date().toDateString())}catch(e){}setTimeout(()=>speak(hi+' Erva! Bugün neler öğreneceğiz bakalım?'),250)};document.addEventListener('pointerdown',f,true)}
 function speak(t,en){if(en&&playEn(t))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(strip(t));u.lang=en?'en-US':'tr-TR';const v=en?enV:trV;if(v)u.voice=v;u.rate=en?.85:.95;speechSynthesis.speak(u)}catch(e){}}
 const snd=n=>{try{const a=new Audio('../sounds/'+n+'.mp3');a.volume=.7;a.play().catch(()=>{})}catch(e){}};
 
@@ -57,7 +58,7 @@ const PAINT=`<svg viewBox="0 0 120 120" class="teach"><circle cx="60" cy="60" r=
 /* ---------- ANA SAYFA ---------- */
 const MOT=['Bugün de bir adım ileri! Küçük adımlar büyük başarılar getirir.','Matematik bir kas gibidir: çalıştıkça güçlenir.','Hata yapmak öğrenmenin bir parçası. Hata Defteri tam bunun için var!','Bugünkü dersleri bitir, atölye seni bekliyor.','Her doğru cevap seni ödüle biraz daha yaklaştırıyor.'];
 function vHome(){ensureDay();const P=D.plan,doneN=P.items.filter(i=>i.done).length,h=new Date().getHours();
- const hi=h<12?'Günaydın':h<18?'Merhaba':'İyi akşamlar';
+ const hi=h<12?'Günaydın':h<18?'Merhaba':'İyi akşamlar';selamla(hi);
  const badges=BADGES.filter(b=>b.ok()).map(b=>`<span class="badge" title="${esc(b.d)}">${b.n}</span>`).join('')||'<span class="muted">İlk dersini bitir, ilk rozetini kazan!</span>';
  M().innerHTML=`<section class="hero"><div class="hello"><button class="face" id="face" aria-label="Fotoğraf">${FACE?`<img src="${FACE}" alt="Erva">`:'<span>Fotoğrafını<br>ekle</span>'}</button><div><h1>${hi} Erva!</h1><p class="bubble">${pickR(MOT)}</p></div></div>
   <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="#e6dccb" stroke-width="14"/><circle cx="60" cy="60" r="50" fill="none" stroke="#2b6f77" stroke-width="14" stroke-linecap="round" stroke-dasharray="${314*doneN/3} 314" transform="rotate(-90 60 60)"/></svg><b>${doneN}/3</b><span>bugünkü ders</span></div></section>
@@ -112,8 +113,8 @@ function record(q,ok,written){const tid=q._t||L.t.id;if(!written&&tid!=='review'
  if(!written){const key=strip(q.q).slice(0,120);if(L.review){if(ok){D.mist=D.mist.filter(m=>m.key!==q._m);D.fixed++}}
   else if(!ok&&!D.mist.some(m=>m.key===key)){const {_m,_s,_t,...qq}=q;D.mist.push({key,s:L.s,t:L.t.id,q:qq,d:today()});if(D.mist.length>80)D.mist.shift()}}
  save();hdr()}
-function feedback(q,ok,extra){record(q,ok,false);if(ok)snd('basari');
- $('#fb').innerHTML=`<div class="fb ${ok?'good':'bad'}"><b>${ok?pickR(['Doğru!','Harika!','Süper!','Aferin!']):'Olmadı, ama sorun değil.'}</b>${extra?`<p>${extra}</p>`:''}<p>${q.ex}</p><div class="acts"><button class="btn" id="nx">${L.i+1<L.qs.length?'Sonraki soru →':'Dersi bitir'}</button></div></div>`;
+function feedback(q,ok,extra){record(q,ok,false);if(ok){snd('basari');setTimeout(()=>{if(/Erva/.test(window._ovgu||''))speak(window._ovgu)},60)}
+ $('#fb').innerHTML=`<div class="fb ${ok?'good':'bad'}"><b>${ok?(window._ovgu=pickR(['Doğru!','Harika Erva!','Süper!','Aferin Erva!','Bravo Erva!','Harika!'])):'Olmadı, ama sorun değil.'}</b>${extra?`<p>${extra}</p>`:''}<p>${q.ex}</p><div class="acts"><button class="btn" id="nx">${L.i+1<L.qs.length?'Sonraki soru →':'Dersi bitir'}</button></div></div>`;
  $('#nx').onclick=next;$('#nx').scrollIntoView({behavior:'smooth',block:'nearest'})}
 function next(){L.lock=false;L.i++;if(L.i>=L.qs.length){L.phase='end'}vLesson()}
 function vEnd(){const N=L.qs.length,S=SUBJ[L.s];let extra='';

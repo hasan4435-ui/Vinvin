@@ -3,7 +3,7 @@
 let GSTOP=null;const stopGame=()=>{try{GSTOP&&GSTOP()}catch(e){}GSTOP=null};
 const XMLNS='xmlns="http://www.w3.org/2000/svg"';
 function gshell(title,inner){stopGame();M().innerHTML=`<div class="shead"><button class="back" id="bk">‹ Oyun Odası</button><b>${title}</b></div>${inner}`;$('#bk').onclick=()=>{stopGame();go('play')}}
-function gwin(id,name,msg){if(!D.oyun)D.oyun={};let extra='';if(D.oyun[id]!==today()){D.oyun[id]=today();D.stars+=2;extra=' +2 yıldız!'}save();hdr();confetti();snd('alkis');track('Oyun | '+name);toast(msg+extra)}
+function gwin(id,name,msg){if(!D.oyun)D.oyun={};let extra='';if(D.oyun[id]!==today()){D.oyun[id]=today();D.stars+=2;extra=' +2 yıldız!'}save();hdr();confetti();snd('alkis');track('Oyun | '+name);toast('Aferin '+PROFIL.ad+'! '+msg+extra);setTimeout(()=>speak(pickR(['Aferin','Bravo','Harikasın','Süpersin'])+' '+PROFIL.ad+'!'),900)}
 function gsave(svg,name){GAL.unshift({k:'raw',d:svg,n:name,t:today()});if(GAL.length>30)GAL.length=30;saveGal()}
 const OYUNLAR=[['taki','Takı Takma','#ef6fa0'],['araba','Araba Yarışı','#4a90e2'],['zit','Zıt Anlam Kartları','#8e6bbf'],['sacyika','Saç Yıkama','#4fb3a5'],
  ['sacboya','Saç Boyama','#f28c38'],['otoyika','Oto Yıkama','#3f8fd2'],['yapboz','Yapboz','#4fb36b'],['ev','Ev İnşaat','#c27a1f'],['yemek','Yemek Yapma','#f28c38'],['sackes','Saç Kesme','#e5484d'],['bahce','Bahçem','#4fb36b']];
@@ -24,7 +24,7 @@ const PK_ASEL=['labirent','anahtar','topla','hazine','yol','kup','sifre','kopru'
 const PK_OMER=['balon','baloncuk','arabalar','piyano','oyapboz','balik'];
 const PKRENK=['#ef6fa0','#8e6bbf','#4a90e2','#4fb36b','#f28c38','#e5484d','#4fb3a5','#c27a1f'];
 const pkKart=(id,i)=>window.PAKET&&PAKET.OYUN[id]?`<button class="room oy" data-o="pk_${id}" style="--c:${PKRENK[i%PKRENK.length]}"><div style="font-size:60px;line-height:80px;height:80px">${PAKET.ik(id)}</div><b>${PAKET.ad(id)}</b></button>`:'';
-function pkAc(id){const ad=PAKET.ad(id);gshell(ad,'<div id="pkhost" style="max-width:720px;margin:0 auto"></div>');GSTOP=PAKET.ac(id,document.getElementById('pkhost'),{kim:'asel',bitti:m=>gwin('pk-'+id,ad,m)})}
+function pkAc(id){const ad=PAKET.ad(id);gshell(ad,'<div id="pkhost" style="max-width:720px;margin:0 auto"></div>');GSTOP=PAKET.ac(id,document.getElementById('pkhost'),{kim:'asel',isim:(window.PROFIL&&PROFIL.ad)||PROFIL.ad,bitti:m=>gwin('pk-'+id,ad,m)})}
 function vOyun(id){if(String(id).startsWith('pk_'))return pkAc(id.slice(3));({taki:gTaki,araba:gAraba,zit:gZit,sacyika:()=>gYika('sac'),sacboya:gSacBoya,otoyika:()=>gYika('oto'),yapboz:gYapboz,ev:gEv,yemek:()=>gYemek(),sackes:gSacKes,bahce:gBahce})[id]()}
 
 /* ================= 1. TAKI TAKMA ================= */

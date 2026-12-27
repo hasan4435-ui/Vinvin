@@ -43,7 +43,7 @@ function bag(host,kim,bitti){const T=[];let canli=true;const c={kim,host,canli:(
  aralik:(f,ms)=>{const id=setInterval(()=>{if(canli)f()},ms);T.push(()=>clearInterval(id));return id},
  dongu:f=>{let son=performance.now(),id;const d=t=>{if(!canli)return;const dt=Math.min(50,t-son);son=t;f(dt/1000,t);id=requestAnimationFrame(d)};id=requestAnimationFrame(d);T.push(()=>cancelAnimationFrame(id))},
  dinle:(el,ev,f,o)=>{el.addEventListener(ev,f,o);T.push(()=>el.removeEventListener(ev,f,o))},
- bitti:m=>{try{bitti&&bitti(m)}catch(e){}},dur:()=>{canli=false;T.forEach(f=>{try{f()}catch(e){}});try{speechSynthesis.cancel()}catch(e){}}};return c}
+ bitti:m=>{try{if(ISIM)setTimeout(()=>soyle(pick(['Aferin','Tebrikler','Bravo','Harikasın'])+' '+ISIM+'!',1),1300);bitti&&bitti(m)}catch(e){}},dur:()=>{canli=false;T.forEach(f=>{try{f()}catch(e){}});try{speechSynthesis.cancel()}catch(e){}}};return c}
 const $=(r,s)=>r.querySelector(s),$$=(r,s)=>[...r.querySelectorAll(s)];
 function kazanEkran(el,ikon,yazi,dugmeler){el.insertAdjacentHTML('beforeend',`<div class="pkkaz"><span class="b">${ikon}</span>${yazi}<div class="pkrow">${dugmeler||''}</div></div>`);el.lastElementChild.scrollIntoView({behavior:'smooth',block:'center'})}
 
@@ -272,7 +272,7 @@ function gEngel(c){const W=Math.min(640,c.host.clientWidth||360),H=280;
 
 /* =================== ÖMER'İN OYUNLARI =================== */
 const RENKLER=[['#e5484d','Kırmızı'],['#4a90e2','Mavi'],['#f6c344','Sarı'],['#4fb36b','Yeşil'],['#f28c38','Turuncu'],['#8e6bbf','Mor'],['#ef6fa0','Pembe']];
-const aferin=()=>pick(['Aferin!','Süpersin!','Bravo!','Harikasın!','Çok güzel!']);
+let ISIM='';const aferin=()=>ISIM&&Math.random()<.65?pick(['Aferin','Süpersin','Bravo','Harikasın','Çok güzel'])+' '+ISIM+'!':pick(['Aferin!','Süpersin!','Bravo!','Harikasın!','Çok güzel!']);
 /* balon ve baloncuk: uçan şeyleri patlat */
 function gUcan(c,tur){const H=Math.round(Math.min(560,innerHeight*.66));let pat=0,odul=false;const alan=document.createElement('div');
  c.host.innerHTML=`<div class="pk"><div class="pkbar"><span class="pkc">${tur==='balon'?'🎈 Renkli Balonlar':'🫧 Baloncuk Patlatma'}</span><span class="pkc" id="pks">💥 0</span></div><div class="pkalan" id="pka" style="height:${H}px;background:${tur==='balon'?'linear-gradient(#8fd3ff,#e3f6ff)':'linear-gradient(#a8e6ff,#6cc4f0)'}"></div></div>`;
@@ -580,6 +580,6 @@ const OYUN={
  balon:{ad:'Renkli Balonlar',ik:'🎈',f:c=>gUcan(c,'balon')},baloncuk:{ad:'Baloncuk Patlatma',ik:'🫧',f:c=>gUcan(c,'baloncuk')},cicek:{ad:'Çiçekleri Sula',ik:'🌷',f:gCicek},hayvan:{ad:'Hayvan Sesleri',ik:'🐮',f:gHayvan},
  renk:{ad:'Renkleri Öğren',ik:'🎨',f:c=>gSec(c,'renk')},sekil:{ad:'Şekilleri Tanı',ik:'🔷',f:c=>gSec(c,'sekil')},piyano:{ad:'Bebek Piyanosu',ik:'🎹',f:gPiyano},oyapboz:{ad:'Yapboz',ik:'🧩',f:gOYapboz},arabalar:{ad:'Renkli Arabalar',ik:'🚗',f:gArabalar},balik:{ad:'Balıkları Eşleştir',ik:'🐠',f:gBalik},
  makyaj:{ad:'Makyaj Yapma',ik:'💄',f:gMakyaj},tirnak:{ad:'Tırnak Yapma',ik:'💅',f:gTirnak},cim:{ad:'Çim Ekme',ik:'🌱',f:gCim},evcil:{ad:'Evcil Hayvan Bakma',ik:'🐶',f:gEvcil},oyuncak:{ad:'Mini Eğlence: Oyuncaklar',ik:'🧸',f:gOyuncak}};
-function ac(id,host,o){o=o||{};const g=OYUN[id];if(!g){host.textContent='Oyun bulunamadı';return()=>{}}const c=bag(host,o.kim||'asel',o.bitti);c.dinle(host,'contextmenu',e=>{if(!(e.target.closest&&e.target.closest('input')))e.preventDefault()});c.dinle(host,'touchstart',e=>{if(e.target.closest&&e.target.closest('.ayk')&&e.cancelable)e.preventDefault()},{passive:false});acx();try{g.f(c)}catch(e){host.innerHTML='<p>Oyun açılamadı: '+esc(e.message)+'</p>';console.error(e)}return c.dur}
+function ac(id,host,o){o=o||{};const g=OYUN[id];if(!g){host.textContent='Oyun bulunamadı';return()=>{}}ISIM=o.isim||'';const c=bag(host,o.kim||'asel',o.bitti);c.dinle(host,'contextmenu',e=>{if(!(e.target.closest&&e.target.closest('input')))e.preventDefault()});c.dinle(host,'touchstart',e=>{if(e.target.closest&&e.target.closest('.ayk')&&e.cancelable)e.preventDefault()},{passive:false});acx();try{g.f(c)}catch(e){host.innerHTML='<p>Oyun açılamadı: '+esc(e.message)+'</p>';console.error(e)}return c.dur}
 return {OYUN,ac,ad:id=>OYUN[id]&&OYUN[id].ad,ik:id=>OYUN[id]&&OYUN[id].ik};
 })();

@@ -6,6 +6,8 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 const dayDiff=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
 /* PROFIL: aynı uygulama başka bir çocuk için (örn. /aysima/) açıldığında isim ve aileye özel kısımlar buradan gelir */
 const PROFIL=Object.assign({ad:'Asel',kod:'Asel',aile:true,mesajBaslik:'Babama mesaj gönder',mesajKime:'babana'},window.PROFIL||{});
+/* günün ilk dokunuşunda adıyla selam ver (tarayıcı sesi ancak dokunuştan sonra çalabilir) */
+function selamla(hi){try{if(localStorage.getItem('selam-gun')===new Date().toDateString())return}catch(e){}const f=()=>{document.removeEventListener('pointerdown',f,true);try{localStorage.setItem('selam-gun',new Date().toDateString())}catch(e){}setTimeout(()=>speak(hi+' '+PROFIL.ad+'! Bugün de harika şeyler öğreneceğiz!'),250)};document.addEventListener('pointerdown',f,true)}
 const KEY='asel-dunya-v1',GKEY='asel-galeri-v1';
 const DEF={stars:10,kutu:1,streak:0,lastDone:null,plan:null,stats:{},days:{},totC:0,totN:0,own:[],look:null,looks:[],gifts:[],
  rewards:[{id:1,n:'Parka gitmek',c:100},{id:2,n:'Dondurma yemeye gitmek',c:150},{id:3,n:'Sürpriz hediye',c:250}],reqs:[],pin:'1234',unlock:null,artDone:[],to:TO.slice()};
@@ -66,7 +68,7 @@ const faceBtn=()=>`<button class="face" id="face" aria-label="Fotoğraf">${FACE?
 
 /* ---------- ANA SAYFA ---------- */
 const MOT=['Bugün de harika şeyler öğreneceğiz!','Her ders bitince bir hediye kutusu kazanıyorsun.','Yıldızlarınla yeni elbiseler açabilirsin!','Bir dersi bitirince Oyun Odası açılıyor.','Yanlış yapmak çok normal, öyle öğreniriz.','Sen çok akıllı ve yaratıcı bir kızsın!'];
-function vHome(){ensureDay();const P=D.plan,n=doneN(),h=new Date().getHours(),hi=h<12?'Günaydın':h<18?'Merhaba':'İyi akşamlar';
+function vHome(){ensureDay();const P=D.plan,n=doneN(),h=new Date().getHours(),hi=h<12?'Günaydın':h<18?'Merhaba':'İyi akşamlar';selamla(hi);
  M().innerHTML=`<section class="hero"><div class="hello">${faceBtn()}<div><h1>${hi} ${esc(PROFIL.ad)}!</h1><p class="bubble">${pickR(MOT)}</p></div></div>
  <div class="kutular">${P.items.map(it=>`<div class="kb${it.done?' on':''}">${it.done?giftSvg({paper:[0,2,4][P.items.indexOf(it)],pat:'puan',rib:7,bow:'fiyonk',shape:'kare'},64):'<svg viewBox="0 0 64 64" width="64"><rect x="10" y="22" width="44" height="34" rx="4" fill="none" stroke="#d9cbe8" stroke-width="3" stroke-dasharray="6 5"/><text x="32" y="46" text-anchor="middle" font-size="18" font-weight="900" fill="#c3a9ec">?</text></svg>'}</div>`).join('')}</div></section>
  <h2>Bugünkü derslerin <span class="muted">(her biri 5 soru)</span></h2><div class="plan">${P.items.map((it,i)=>{const S=SUBJ[it.s],T=topicOf(it.s,it.t);return `<button class="pcard${it.done?' done':''}" data-i="${i}" style="--c:${S.c}"><span class="sub">${S.n}</span><b>${esc(T.n)}</b><span class="meta">${it.done?'Bitti! '+it.score+'/'+it.n+' doğru':'Başla →'}</span></button>`}).join('')}</div>
@@ -102,7 +104,7 @@ function vLesson(){if(!L)return go('home');const S=SUBJ[L.s],t=L.t;
  $$('.ch').forEach(b=>b.onclick=()=>{if(L.lock||b.disabled)return;const j=+b.dataset.j,ok=j===q.a;answer(ok,()=>{},()=>{b.classList.add('no');b.disabled=true},b)})}
 function answer(ok,retry,markWrong,btn){const q=L.qs[L.i];L.tries++;
  if(ok){L.lock=true;if(btn)btn.classList.add('ok');else $('#disp').classList.add('ok');$$('.ch').forEach(x=>x.disabled=true);record(true,L.tries===1);snd('basari');
-  const msg=pickR(L.tries===1?['Harika!','Süpersin!','Aferin '+PROFIL.ad+'!','Çok güzel!','Bravo!']:['İkinci denemede buldun, aferin!','İşte bu! Pes etmedin!']);
+  const msg=pickR(L.tries===1?['Harika '+PROFIL.ad+'!','Süpersin '+PROFIL.ad+'!','Aferin '+PROFIL.ad+'!','Çok güzel!','Bravo '+PROFIL.ad+'!','Harika!','Süpersin!']:['İkinci denemede buldun, aferin!','İşte bu! Pes etmedin!']);
   showFb('good',msg,q.ex);speak(msg);return}
  markWrong();
  if(L.tries===1){const m=pickR(['Hmm, bir daha bakalım mı?','Neredeyse! Bir kez daha dene.','Az kaldı, tekrar dene!']);showFb('try',m,'');speak(m);setTimeout(retry,900);return}
