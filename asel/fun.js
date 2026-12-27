@@ -58,7 +58,7 @@ const PAPERC=['#ef6fa0','#f7a8c8','#8e6bbf','#c3a9ec','#4a90e2','#9ed0f5','#4fb3
 const PATS=[['duz','Düz'],['puan','Puantiye'],['cizgi','Çizgili'],['kalp','Kalpli'],['yildiz','Yıldızlı'],['kare','Ekose']];
 const BOWS=[['fiyonk','Fiyonk'],['cicek','Çiçek'],['yildiz','Yıldız'],['kurdele','Uzun kurdele']];
 const SHAPES=[['kare','Kare kutu'],['uzun','Uzun kutu'],['yuvarlak','Silindir'],['kalp','Kalp kutu']];
-const TO=['Annem','Babam','Erva Ablam','Ömer Kardeşim','Öğretmenim','Arkadaşım','Babaannem','Anneannem'];
+const TO=(window.PROFIL&&PROFIL.kime)||['Annem','Babam','Erva Ablam','Ömer Kardeşim','Öğretmenim','Arkadaşım','Babaannem','Anneannem'];
 let gid=0;
 function giftSvg(p,w=220){const id='g'+(gid++),pc=PAPERC[p.paper],rc=PAPERC[p.rib],lt=pc==='#ffffff'?'#ef6fa0':'#fff',o='stroke="#3a2a4a" stroke-width="3" stroke-linejoin="round"';
  const pat={duz:'',puan:`<circle cx="8" cy="8" r="4" fill="${lt}" opacity=".8"/><circle cx="24" cy="24" r="4" fill="${lt}" opacity=".8"/>`,cizgi:`<path d="M0 32L32 0M-8 8L8-8M24 40L40 24" stroke="${lt}" stroke-width="5" opacity=".7"/>`,

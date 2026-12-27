@@ -29,7 +29,7 @@ function clockSvg(h,m){const ha=((h%12)+m/60)*30*Math.PI/180,ma=m*6*Math.PI/180;
  return `<svg class="qsvg" viewBox="0 0 180 180" width="150"><circle cx="90" cy="90" r="82" fill="#fff" stroke="#8e6bbf" stroke-width="5"/>${t}<line x1="90" y1="90" x2="${90+40*Math.sin(ha)}" y2="${90-40*Math.cos(ha)}" stroke="#3a2a4a" stroke-width="8" stroke-linecap="round"/><line x1="90" y1="90" x2="${90+64*Math.sin(ma)}" y2="${90-64*Math.cos(ma)}" stroke="#ef6fa0" stroke-width="5" stroke-linecap="round"/><circle cx="90" cy="90" r="5"/></svg>`}
 const FR=[['Elma','#e5484d'],['Muz','#f6c344'],['Çilek','#ef6fa0'],['Üzüm','#8e6bbf']];
 function picGraph(V){let s='';V.forEach((v,i)=>{s+=`<text x="10" y="${38+i*46}" font-size="18" font-weight="800">${FR[i][0]}</text>`;for(let j=0;j<v;j++)s+=`<circle cx="${110+j*34}" cy="${32+i*46}" r="14" fill="${FR[i][1]}" stroke="#3a2a4a" stroke-width="2"/>`});return `<svg class="qsvg" viewBox="0 0 420 ${20+V.length*46}" width="400">${s}</svg>`}
-const NAMES=['Asel','Erva','Ömer','Elif','Can','Zeynep','Ali'];
+const NAMES=(window.PROFIL&&PROFIL.isimler)||['Asel','Erva','Ömer','Elif','Can','Zeynep','Ali'];
 const MAT=[
 {id:'m_say',n:'100\'e Kadar Sayılar',th:'Sayılar ve Nicelikler',learn:['10 tane birlik bir araya gelince <b>1 onluk</b> olur.','<b>34</b> sayısında 3 onluk ve 4 birlik vardır. 3 onluk = 30, 4 birlik = 4. 30 + 4 = 34.'],
  gen(){const v=R(0,3),n=R(11,99);

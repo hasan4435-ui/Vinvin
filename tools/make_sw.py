@@ -14,6 +14,28 @@ APPS={
  'gorev':{'files':['gorev/index.html','gorev/app.js','gorev/manifest.webmanifest','gorev/icon-192.png','gorev/icon-512.png','gorev/apple-touch-icon.png','gorev/ikon-192.png','gorev/ikon-512.png','gorev/ikon-m-192.png','gorev/ikon-m-512.png'],'globs':[]},
  'yaris':{'files':['yaris/index.html','yaris/app.js','yaris/manifest.webmanifest','yaris/icon-192.png','yaris/icon-512.png','yaris/icon-m-192.png','yaris/icon-m-512.png','yaris/apple-touch-icon.png','oyunpaketi/paket.js'],'globs':[]},
  'ingilizce':{'files':['ingilizce/index.html','ingilizce/app.js','ingilizce/icerik.js','ingilizce/manifest.webmanifest','ingilizce/icon-192.png','ingilizce/icon-512.png','ingilizce/apple-touch-icon.png'],'globs':['ingilizce/ses/*.mp3']}}
+
+# ---- Aysima'nın Dünyası: Asel'in uygulamasından HER YAYINDA otomatik üretilir (Asel'e gelen her güncelleme Aysima'ya da geçer) ----
+PROFILLER={'aysima':{'ad':'Aysima','kod':'Aysima','aile':False,'mesajBaslik':'Mesaj gönder','mesajKime':'uygulamayı hazırlayana',
+  'kime':['Annem','Babam','İbrahim Kardeşim','Öğretmenim','Arkadaşım','Babaannem','Anneannem','Teyzem'],'isimler':['Aysima','İbrahim','Elif','Can','Zeynep','Ali','Defne']}}
+def kopya_uret(klasor,P):
+    import re as _re
+    os.makedirs(klasor,exist_ok=True)
+    h=open('asel/index.html',encoding='utf8').read()
+    ad=P['ad'];ek="'nın" if ad[-1] in 'aıou' else "'nin" if ad[-1] in 'ei' else "'nun" if ad[-1] in 'ou' else "'ın"
+    baslik=ad+ek+' Dünyası'
+    h=h.replace("Asel'in Dünyası",baslik)
+    # Asel klasöründeki dosyaları ../asel/ üzerinden kullan
+    h=_re.sub(r'(src|href)="(?!https?:|//|\.\./|#|manifest\.webmanifest|sw\.js)([^"]+)"',lambda m:f'{m.group(1)}="../asel/{m.group(2)}"',h)
+    h=h.replace('<script src="../asel/content.js"></script>','<script>window.PROFIL='+json.dumps(P,ensure_ascii=False)+';(function(){var P="'+klasor+':",S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)}})();</script>\n<script src="../asel/content.js"></script>',1)
+    open(klasor+'/index.html','w',encoding='utf8').write(h)
+    m=json.load(open('asel/manifest.webmanifest',encoding='utf8'))
+    m.update({'name':baslik,'short_name':ad,'id':'./?app='+klasor})
+    for ic in m.get('icons',[]):ic['src']='../asel/'+ic['src']
+    open(klasor+'/manifest.webmanifest','w',encoding='utf8').write(json.dumps(m,ensure_ascii=False,indent=1))
+for _k,_P in PROFILLER.items():
+    kopya_uret(_k,_P)
+    _a=APPS['asel'];APPS[_k]={'files':[_k+'/index.html',_k+'/manifest.webmanifest']+[x for x in _a['files'] if x not in('asel/index.html','asel/manifest.webmanifest','asel/yuz.enc')],'globs':list(_a['globs'])}
 TPL=open('tools/sw_template.js').read()
 for app,cfg in APPS.items():
     fs=[f for f in cfg['files'] if os.path.exists(f)]

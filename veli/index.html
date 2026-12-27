@@ -37,7 +37,7 @@ input{width:100%;font:600 1rem system-ui;padding:12px;border:2px solid var(--lin
 </style>
 </head>
 <body>
-<header><h1>Veli Takip</h1><p>Erva, Asel, Ömer ve İbrahim'in uygulamalarda yaptıkları</p><a href="../gorev/" style="display:inline-block;margin-top:8px;background:#2f5d8a;color:#fff;padding:9px 14px;border-radius:12px;font-weight:700;text-decoration:none">📋 Aile Görevleri'ne geç</a></header>
+<header><h1>Veli Takip</h1><p>Erva, Asel, Ömer, Aysima ve İbrahim'in uygulamalarda yaptıkları</p><a href="../gorev/" style="display:inline-block;margin-top:8px;background:#2f5d8a;color:#fff;padding:9px 14px;border-radius:12px;font-weight:700;text-decoration:none">📋 Aile Görevleri'ne geç</a></header>
 <main id="m"></main>
 <script>
 'use strict';
@@ -47,7 +47,7 @@ const SITE='https://vinvin.goatcounter.com';
 let KEY='';try{KEY=localStorage.getItem('gc-key')||''}catch(e){}
 let RANGE='bugun';
 const GN={explore:'Araçlar',colors:'Renkler',count:'Sayalım',size:'Büyük Küçük',balloons:'Balonlar',shapes:'Şekiller',farm:'Çiftlik',puzzle:'Yapboz',wash:'Oto Yıkama',zoo:'Vahşi Hayvanlar',gol:'Gol',boya:'Boyama',yol:'Yol Yap',sekilev:'Şekil Evi',insaat:'İnşaat'};
-const KIDS=[{k:'Erva',c:'#2b6f77'},{k:'Asel',c:'#8e6bbf'},{k:'Ömer',c:'#e8664f'},{k:'İbrahim',c:'#ff6b35',alt:'Vın Vın Yarış'}];
+const KIDS=[{k:'Erva',c:'#2b6f77'},{k:'Asel',c:'#8e6bbf'},{k:'Ömer',c:'#e8664f'},{k:'Aysima',c:'#c2185b',alt:'Aysima\'nın Dünyası'},{k:'İbrahim',c:'#ff6b35',alt:'Vın Vın Yarış'}];
 const TRD=d=>new Date(d+'T12:00').toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'});
 
 function setup(err){m.innerHTML=`<div class="setup"><h2>Bir kerelik kurulum</h2>
@@ -83,12 +83,12 @@ async function fetchAll(){const {s}=range(),e=new Date(Math.ceil(Date.now()/36e5
   const j=await api(q.toString());for(const h of j.hits||[]){out.push(h);ex.push(h.path_id)}if(!j.more)break}
  return out}
 
-function classify(hits){const by={Erva:[],Asel:[],Ömer:[],'İbrahim':[]},opens={Erva:0,Asel:0,Ömer:0,'İbrahim':0},W=wanted();
+function classify(hits){const by={Erva:[],Asel:[],Ömer:[],Aysima:[],'İbrahim':[]},opens={Erva:0,Asel:0,Ömer:0,Aysima:0,'İbrahim':0},W=wanted();
  for(const h of hits){let p=h.path||'',days;const dm=/ \| @(\d{4}-\d\d-\d\d)$/.exec(p);
   if(dm){p=p.slice(0,dm.index);days=W.has(dm[1])?[dm[1]]:[]}else{days=(h.stats||[]).filter(x=>x.daily>0&&W.has(x.day)).map(x=>x.day);if(!days.length&&h.count&&RANGE==='bugun'&&(h.stats||[]).every(x=>!x.daily))days.push('')}
   if(!days.length)continue;
   let kid=null,txt=null;
-  const mm=p.match(/^(Erva|Asel) \| (.*)$/);
+  const mm=p.match(/^(Erva|Asel|Aysima) \| (.*)$/);
   if(mm){kid=mm[1];txt=mm[2]}
   else if(/^Yaris \| /.test(p)){const t=p.slice(8);if(/^AÇILIŞ|^YÜKLEDİ/.test(t)){opens['İbrahim']+=h.count;if(/^YÜKLEDİ/.test(t)){kid='İbrahim';txt='YÜKLEDİ'}else continue}else{kid='İbrahim';txt=t.replace(/^OYUN \| /,'YOYUN | ')}}
   else if(/^oyun-/.test(p)){kid='Ömer';txt='OYUN | '+(GN[p.slice(5)]||p.slice(5))}
@@ -96,6 +96,7 @@ function classify(hits){const by={Erva:[],Asel:[],Ömer:[],'İbrahim':[]},opens=
   else if(/^acilis-/.test(p)){kid='Ömer';txt='AÇILIŞ'}
   else if(/\/erva\/?$/.test(p)){opens.Erva+=h.count;continue}
   else if(/\/asel\/?$/.test(p)){opens.Asel+=h.count;continue}
+  else if(/\/aysima\/?$/.test(p)){opens.Aysima+=h.count;continue}
   else if(/^\/(Vinvin\/?)?$/i.test(p)){opens['Ömer']+=h.count;continue}
   if(!kid)continue;for(const d of days)by[kid].push({d,txt,n:h.count,days:days.length})}
  return{by,opens}}
