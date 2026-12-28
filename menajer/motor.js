@@ -550,8 +550,8 @@ const YON_AD=['Ahmet','Mehmet','Mustafa','Kemal','Orhan','Haluk','Erol','Nihat',
 const YON_SOY=['Altınok','Bayraktar','Karaca','Gürsoy','Tekeli','Ünlüsoy','Demirtaş','Ergin','Saraçoğlu','Kocabaş','Arıkan','Yazıcı','Ilgaz','Soydan','Akbulut','Erdemli'];
 function yonetimKurulu(){const k=benimKulup();if(!k)return [];if(!k.yk||k.yk.length<6){const r=()=>pick(YON_AD)+' '+pick(YON_SOY);k.yk=YON_GOREV.map(g=>({g,ad:r(),iliski:ri(45,65),etki:g==='Başkan'?100:ri(30,80)}))}return k.yk}
 function yoneticiyeTavir(i,ne){const k=benimKulup();const Y=yonetimKurulu();const y=Y[i];const bas=Y[0];let m='';
- if(k._ykH===haftaNo())return 'Bu hafta yönetimle zaten görüştünüz.';k._ykH=haftaNo();
- if(ne==='ovgu'){y.iliski=clamp(y.iliski+8,0,100);if(y.g==='Başkan')guven(2);m=`${y.ad} memnun oldu: "Hocam, birlikte başaracağız."`}
+ const hk=haftaNo();y._ov=y._ov||{};
+ if(ne==='ovgu'){if(y._ov.h===hk){m=`${y.ad} gülümsedi: "Sağ olun hocam, biliyorum."`;return ekDuzelt(m)}y._ov.h=hk;y.iliski=clamp(y.iliski+8,0,100);if(y.g==='Başkan')guven(2);m=`${y.ad} memnun oldu: "Hocam, birlikte başaracağız."`}
  else if(ne==='elestir'){y.iliski=clamp(y.iliski-15,0,100);if(y.g==='Başkan'){guven(-8);m=`Başkan ${y.ad} çok sinirlendi: "Bana kimse ayar veremez!" Güveni ciddi düştü.`;haber(`🔥 ${k.ad}'ta deprem: teknik direktör ${G.menajer.ad} başkan ${y.ad}'ı eleştirdi!`)}
   else{const destek=G.menajer.guven>=55;if(destek){bas.iliski=clamp(bas.iliski+2,0,100);m=`Basında ${y.g.toLocaleLowerCase('tr')} ${y.ad}'ı eleştirdiniz. Taraftar sizden yana, başkan sessiz kaldı.`;takimMoral(1)}else{guven(-3);m=`${y.ad} eleştirilerinize sert cevap verdi. Başkan ondan yana çıktı, size güveni azaldı.`}haber(`🗞 ${G.menajer.ad}, ${k.ad} yöneticisi ${y.ad}'ı açık açık eleştirdi.`)}}
  else if(ne==='gonder'){if(y.g==='Başkan')return 'Başkanı siz gönderemezsiniz; onu genel kurul seçer.';
@@ -711,3 +711,26 @@ function felsefeEkipBonus(){const f=G.felsefe;if(!f)return 0;let b=0;for(const [
 function felsefeCarpan(p){if(!G.felsefe||p.k!==G.menajer.kulup)return 1;const h=G.hafta+'/'+G.yil;if(G._fbH!==h){G._fbH=h;G._fb=felsefeEkipBonus()}
  return 1+G._fb+clamp((uyum(p)-11)*.004,-.025,.035)}
 function takimUyum(){if(!G.felsefe)return 0;const L=G.taktik.ilk11.map(P).filter(Boolean);return L.length?Math.round(L.reduce((s,p)=>s+uyum(p),0)/L.length*5):0}
+
+/* ================= başkanla serbest görüşme ================= */
+const BASKAN_KONU=[{id:'transfer',t:'💶 Transfer bütçesi istiyorum'},{id:'yildiz',t:'🌟 Büyük bir yıldız transferi için özel para'},{id:'maas',t:'📝 Maaş bütçesi artsın'},{id:'hedef',t:'🎯 Sezon hedefini konuşalım'},{id:'destek',t:'🤝 Bana güvenin, arkamda durun'},{id:'tesis',t:'🏟 Stada ve tesislere yatırım yapalım'},{id:'altyapi',t:'🌱 Altyapıya daha çok önem verelim'},{id:'sohbet',t:'☕ Sadece sohbet, hal hatır'}];
+function baskanaSor(id){const k=benimKulup();const Y=yonetimKurulu();const b=Y[0];const g=G.menajer.guven;const hk=haftaNo();k._bk=k._bk||{};const tekrar=k._bk[id]===hk;k._bk[id]=hk;
+ const t=tablo();const s=t.findIndex(x=>x.id===k.id)+1;const hedef=G.beklenti[k.id];const iyi=G.hafta<4||s<=hedef.sira+1;
+ const sans=G.hile.torpil?1:clamp((g-35)/60+(b.iliski-50)/120+(iyi?.15:-.15)-(tekrar?.35:0),.02,.95);let c='';
+ if(id==='transfer'){if(G.hile.para)return `Başkan ${b.ad}: "Hocam zaten sınırsız paranız var!"`;
+  if(rnd()<sans&&(k.bakiye>1e6||G.hile.torpil)){const ek=Math.round(Math.max(5e5,(G.hile.torpil?4e6:k.bakiye*rf(.15,.3)))/1e5)*1e5;k.tb+=ek;b.iliski=clamp(b.iliski-1,0,100);c=`"Tamam hocam, ${para(ek)} daha ekliyoruz. Ama doğru oyuncuyu alın!" Transfer bütçesi artık ${para(k.tb)}.`}
+  else c=tekrar?'"Hocam bu hafta bunu zaten konuştuk. Biraz sabır."':k.bakiye<=1e6?'"Kasada para yok hocam, önce satış yapalım."':'"Şu an olmaz. Önce sahada sonuç görelim."'}
+ else if(id==='yildiz'){if(G.hile.para)return `Başkan ${b.ad}: "Sınırsız paranız var, kimi isterseniz alın!"`;
+  if(k._yildizY===G.yil&&!G.hile.torpil)c='"Bu sezon yıldız parası zaten verdim hocam. Gelecek sezon konuşuruz."';else if(g>=60&&rnd()<sans*.8||G.hile.torpil){k._yildizY=G.yil;const ek=Math.round((G.hile.torpil?12e6:Math.max(3e6,k.rep*1e5*rf(.6,1)))/1e5)*1e5;k.tb+=ek;guven(-2);c=`"Taraftara büyük bir isim lazım. Size ${para(ek)} veriyorum, ama bu yıldız fark yaratmalı!" Bütçe: ${para(k.tb)}.`;haber(`💰 ${k.ad} yönetimi yıldız transferi için kesenin ağzını açtı.`)}
+  else c=g<60?'"Önce bana kendinizi kanıtlayın hocam, sonra yıldız konuşuruz."':'"Şimdi değil, belki devre arasında."'}
+ else if(id==='maas'){if(G.hile.para)return `Başkan ${b.ad}: "Maaşta sınır yok hocam."`;
+  if(rnd()<sans){k.mb=Math.round(k.mb*1.12);c=`"Peki, maaş bütçesini %12 artırıyoruz." Yeni maaş bütçesi: ${para(k.mb)}/hafta.`}else c='"Maaşlar zaten çok yüksek hocam, kulübü batırmayalım."'}
+ else if(id==='hedef'){const S=[1,2,5,9,13,16];const ad=x=>x===1?'Şampiyonluk':x===2?'Şampiyonluk yarışı (ilk 2)':x===5?'Avrupa kupaları (ilk 5)':x===9?'Üst sıralar (ilk 9)':x===13?'Orta sıralar':'Ligde kalmak';const i=S.indexOf(hedef.sira);
+  if(G.hafta>=20&&!G.hile.torpil)c=`"Sezonun bu noktasında hedef değişmez hocam. Hedefimiz: ${hedef.ad}."`;
+  else if(i<S.length-1&&(rnd()<sans*.6||G.hile.torpil)){G.beklenti[k.id]={sira:S[i+1],ad:ad(S[i+1])};guven(-3);c=`"Peki, kadroyu da görüyorum. Hedefimiz artık: ${ad(S[i+1])}." (Güven biraz azaldı ama baskı da azaldı.)`}
+  else c=`"Hayır hocam, bu kulübün hedefi ${hedef.ad}. Bundan aşağısını kabul etmem."`}
+ else if(id==='destek'){if(tekrar)c='"Hocam bunu bu hafta konuştuk, arkanızdayız dedim ya."';else if(iyi){guven(4);b.iliski=clamp(b.iliski+3,0,100);c='"Sonuçlar ortada, sonuna kadar arkanızdayız hocam!"'}else if(rnd()<sans){guven(2);c='"Zor dönemden geçiyoruz ama size güveniyorum. Toparlayın."'}else{guven(-1);c='"Söz değil, sonuç istiyorum hocam."'}}
+ else if(id==='tesis')c='"Kulüp ekranındaki Stadyum ve tesisler bölümünden projeyi seçin, kasaya göre onay veririm. İsterseniz birkaç projeyi aynı anda başlatırız."';
+ else if(id==='altyapi'){if(!tekrar&&rnd()<sans){k.altyapi=clamp((k.altyapi||10)+1,1,20);if(!G.hile.para)k.bakiye-=5e5;c=`"Haklısınız, gelecek altyapıda. Akademiye ${para(5e5)} ayırdık." Altyapı seviyesi yükseldi.`}else c='"Şu an altyapıya ayıracak bütçemiz yok hocam."'}
+ else{if(!tekrar){b.iliski=clamp(b.iliski+3,0,100);guven(1)}c=pick(['"Hocam çayınızı içelim, futbolu konuşalım. Taraftar sizi çok seviyor."','"Dün akşam maçı yine izledim, oyuncular sizi dinliyor."','"Kulübün geleceği sizinle parlak hocam."','"Hocam aileniz nasıl? Bir akşam yemeğe gelin."'])}
+ kaydet();return ekDuzelt(`Başkan ${b.ad}: ${c}`)}
