@@ -174,7 +174,7 @@ function haftayiTamamla(){/* kalan maçlar + haftalık işlemler */const ben=G.m
  for(const m of G.fikstur[G.hafta-1])if(!m.oyn){const M=macSimule(macHazirla(m.e,m.d,false));m.se=M.se;m.sd=M.sd;m.oyn=true;macBitir(M)}
  haftalikIslemler();G.hafta++;if(G.hafta>SEZ_HAFTA)sezonSonu();kaydet()}
 function haftalikIslemler(){const ben=G.menajer.kulup;
- for(const p of Object.values(G.oy)){if(p.k&&String(p.k).startsWith('YD'))continue;p.kond=clamp(p.kond+28,0,100);if(p.sak>0)p.sak--;if(p.ceza>0&&p._cy!==G.hafta)p.ceza=Math.max(0,p.ceza-1);
+ for(const p of Object.values(G.oy)){if(p.k&&String(p.k).startsWith('YD'))continue;{const kk=K(p.k);p.kond=clamp(p.kond+28+(kk&&kk.cim?4*kk.cim:0),0,100);if(p.sak>0)p.sak--;if(p.sak>0&&kk&&kk.saglik&&rnd()<.3*kk.saglik)p.sak--}if(p.ceza>0&&p._cy!==G.hafta)p.ceza=Math.max(0,p.ceza-1);
   if(p.y<=23&&p.ca<p.pa&&rnd()<.12){const k=K(p.k);const yeni=Math.min(p.pa,p.ca+1);ozellikOlcekle(p,yeni)}}
  finans();if(pencereAcik()){yapayTransferler();gelenTeklifler();if(rnd()<.35)avrupaTransfer()}gozlemciHafta();yonetimHafta();insaatHafta();olaylarHafta();sozTakip();vaatTakip();kiraRaporu();moralHafta();konusmaOlaylari();haberAkisi();if(G.menajer.kulup&&G.hafta>=1){const sm=benimSonrakiMac();if(sm&&((DERBI.includes(sm.rakip)&&DERBI.includes(G.menajer.kulup))||rnd()<.18))basinToplantisi('Basın toplantısı: '+K(sm.rakip).ad+' maçı öncesi',`${K(sm.rakip).ad} maçı öncesi gazeteciler sizi bekliyor.`)}
  if([10,24,30,33].includes(G.hafta)&&ben){const bit=kadro(ben).filter(p=>p.sz<=G.yil+1&&!p.kiralik&&!p.genc);if(bit.length)mesaj('⏳ Sözleşmesi bitecekler: '+bit.length+' oyuncu',`Bu sezon sonunda sözleşmesi bitecek oyuncular:\n${bit.map(p=>`• ${p.ad} (${p.y}, ${MEVKI_AD[p.m]})`).join('\n')}\n\nKadro ekranının en üstünden tek tek ya da hepsini birden yenileyebilirsiniz.${(G.ayar||{}).otoSoz!==false?' Otomatik uzatma açık: önemli oyuncular sezon sonunda kendiliğinden uzatılacak.':''}`,'sozlesme')}
@@ -186,7 +186,7 @@ function pencereAcik(){return G.hafta===0||G.hafta<=3||(G.hafta>=17&&G.hafta<=20
 function finans(){const t=tablo();for(const k of ligKulupleri()){const L=kadro(k.id);const maas=L.reduce((a,p)=>a+(p.kiralik?p.maas*p.kiralik.pay:p.maas),0);
   const evde=G.hafta>=1&&G.fikstur[G.hafta-1]&&G.fikstur[G.hafta-1].some(m=>m.e===k.id);const sira=t.findIndex(x=>x.id===k.id)+1;
   const doluluk=clamp(.35+k.taraftar/40+(10-sira)/60,.2,1);const gise=evde?k.kap*doluluk*(6+k.rep/12):0;const tv=Math.pow(k.rep/100,2)*95000;const sponsor=k.rep*900;const faiz=k.borc*.0014;
-  const gelir=gise*(1+.15*(k.loca||0))+tv+sponsor,gider=maas+faiz;k.bakiye+=gelir-gider;k.hGelir=gelir;k.hGider=gider;k.hGise=gise;k.hMaas=maas;
+  const gelir=gise*(1+.15*(k.loca||0))+tv+sponsor+(k.magaza||0)*45000,gider=maas+faiz;k.bakiye+=gelir-gider;k.hGelir=gelir;k.hGider=gider;k.hGise=gise;k.hMaas=maas;
   if(k.bakiye<-1.5e6&&rnd()<.3){k.borc+=1e6;k.bakiye+=1e6}}}
 /* ---------- transfer ---------- */
 function ilkOnBes(kid){return kadro(kid).sort((a,b)=>b.ca-a.ca).slice(0,14).map(p=>p.id)}
@@ -523,17 +523,26 @@ function avrEskiKayit(){if(G.avr)return;if(G.yil===2002)avrIlk();else avrKur({li
 function macEtiket(rec){if(rec.m&&rec.m.c)return AVR_AD[rec.m.c]+' · '+rec.m.tur;return rec.kupa?'Türkiye Kupası · '+KUPA_HAFTA[G.hafta]:'Süper Lig · '+G.hafta+'. hafta'}
 
 /* ================= stadyum, tesis ve yönetim kurulu ================= */
-const STAD_PROJE=[{id:'k5',ad:'Tribün ekleme (+5.000 koltuk)',ek:5000,m:6e6,h:16},{id:'k10',ad:'Yeni kale arkası tribünü (+10.000)',ek:10000,m:11e6,h:28},{id:'k20',ad:'Stadı baştan yap (+20.000)',ek:20000,m:22e6,h:45},{id:'loca',ad:'VIP locaları (gelir +%15)',loca:1,m:4e6,h:12},{id:'tesis',ad:'Antrenman tesisi yenile (gelişim ↑)',tesis:2,m:3e6,h:10},{id:'altyapi',ad:'Altyapı akademisi (genç kalitesi ↑)',altyapi:2,m:2.5e6,h:10}];
+const STAD_PROJE=[{id:'k5',ad:'Tribün ekleme (+5.000 koltuk)',ek:5000,m:6e6,h:16},{id:'k10',ad:'Yeni kale arkası tribünü (+10.000)',ek:10000,m:11e6,h:28},{id:'k20',ad:'Stadı baştan yap (+20.000)',ek:20000,m:22e6,h:45},{id:'loca',ad:'VIP locaları (gelir +%15)',loca:1,m:4e6,h:12},{id:'tesis',ad:'Antrenman tesisi yenile (gelişim ↑)',tesis:2,m:3e6,h:10},{id:'altyapi',ad:'Altyapı akademisi (genç kalitesi ↑)',altyapi:2,m:2.5e6,h:10},
+ {id:'saglik',ad:'Sağlık merkezi (sakatlar daha çabuk iyileşir)',saglik:1,m:2e6,h:8},{id:'magaza',ad:'Taraftar mağazası (haftalık gelir ↑)',magaza:1,m:1.5e6,h:6},{id:'isik',ad:'Yeni ışıklar ve dev ekran (taraftar ↑)',taraftar:1,m:1.2e6,h:5},{id:'cim',ad:'Isıtmalı zemin (kondisyon ↑)',cim:1,m:1.8e6,h:6}];
 function haftaNo(){return G.yil*40+G.hafta}
+function insaatlar(k){if(!k.insaatlar)k.insaatlar=[];if(k.insaat){k.insaatlar.push(k.insaat);delete k.insaat}return k.insaatlar}
 function insaatBaslat(pid){const k=benimKulup();const pr=STAD_PROJE.find(x=>x.id===pid);if(!k||!pr)return {ok:false,m:'?'};
- if(k.insaat)return {ok:false,m:'Zaten devam eden bir inşaat var.'};
+ if(insaatlar(k).some(x=>x.pid===pid))return {ok:false,m:'Bu proje zaten devam ediyor.'};
  if(!G.hile.para&&!G.hile.torpil){if(G.menajer.guven<45)return {ok:false,m:'Başkan: "Önce sahada sonuç alın, sonra yatırım konuşuruz."'};if(k.bakiye<pr.m*.4)return {ok:false,m:`Başkan: "Kasada para yok. En az ${para(pr.m*.4)} lazım."`}}
  if(!G.hile.para){k.bakiye-=pr.m;k.borc+=Math.max(0,-k.bakiye);if(k.bakiye<0)k.bakiye=0}
- k.insaat={pid,ad:pr.ad,bitis:haftaNo()+pr.h,h:pr.h};haber(`🏗 ${k.ad} ${pr.ad.toLocaleLowerCase('tr')} projesine başladı.`);kaydet();return {ok:true,m:`Yönetim onayladı! İnşaat başladı, yaklaşık ${pr.h} hafta sürecek.`}}
-function insaatHafta(){for(const k of G.kulupler){if(!k.insaat||haftaNo()<k.insaat.bitis)continue;const pr=STAD_PROJE.find(x=>x.id===k.insaat.pid);
+ k.insaatlar.push({pid,ad:pr.ad,bitis:haftaNo()+pr.h,h:pr.h});haber(`🏗 ${k.ad} ${pr.ad.toLocaleLowerCase('tr')} projesine başladı.`);kaydet();return {ok:true,m:`Yönetim onayladı! İnşaat başladı, yaklaşık ${pr.h} hafta sürecek.`}}
+/* hızlandırma: 'yari' kalan süreyi yarıya indirir, 'bitir' hemen tamamlar */
+function hizMaliyet(ins,mod){const pr=STAD_PROJE.find(x=>x.id===ins.pid);const kalan=Math.max(0,ins.bitis-haftaNo());const o=kalan/ins.h;return Math.round(pr.m*(mod==='bitir'?.6*o:.3*o)/1e4)*1e4}
+function insaatHizlandir(pid,mod){const k=benimKulup();const ins=insaatlar(k).find(x=>x.pid===pid);if(!ins)return '?';const kalan=ins.bitis-haftaNo();if(kalan<=0)return 'Zaten bitmek üzere.';
+ const m=hizMaliyet(ins,mod);if(!G.hile.para){if(k.bakiye<m)return `Kasada ${para(m)} yok.`;k.bakiye-=m}
+ if(mod==='bitir'){ins.bitis=haftaNo();insaatHafta();kaydet();return ekDuzelt(`⚡ Ekstra ekip ve fazla mesaiyle ${ins.ad} hemen tamamlandı!`)}
+ const yk=Math.ceil(kalan/2);ins.bitis=haftaNo()+yk;kaydet();return `⚡ İnşaat hızlandırıldı: ${yk} hafta kaldı.`}
+function insaatHafta(){for(const k of G.kulupler){if(!k.insaat&&!(k.insaatlar&&k.insaatlar.length))continue;for(const ins of [...insaatlar(k)]){if(haftaNo()<ins.bitis)continue;const pr=STAD_PROJE.find(x=>x.id===ins.pid);
   if(pr.ek){k.kap+=pr.ek}if(pr.loca)k.loca=(k.loca||0)+1;if(pr.tesis)k.tesis=clamp(k.tesis+pr.tesis,1,20);if(pr.altyapi)k.altyapi=clamp(k.altyapi+pr.altyapi,1,20);
+  if(pr.saglik)k.saglik=(k.saglik||0)+1;if(pr.magaza)k.magaza=(k.magaza||0)+1;if(pr.cim)k.cim=(k.cim||0)+1;if(pr.taraftar)k.taraftar=clamp(k.taraftar+1,1,20);
   if(k.id===G.menajer.kulup){mesaj('İnşaat tamamlandı 🏟',`${pr.ad} bitti!${pr.ek?` Stadımızın kapasitesi artık ${k.kap.toLocaleString('tr-TR')}.`:''} Taraftarlar çok mutlu.`,'yonetim');k.taraftar=clamp(k.taraftar+1,1,20)}
-  haber(`🏟 ${k.ad}: ${pr.ad} tamamlandı.`);delete k.insaat}}
+  haber(`🏟 ${k.ad}: ${pr.ad} tamamlandı.`);k.insaatlar.splice(k.insaatlar.indexOf(ins),1)}}}
 /* yönetim kurulu */
 const YON_GOREV=['Başkan','Asbaşkan','Futbol şube sorumlusu','Mali işler sorumlusu','Altyapı sorumlusu','Basın sözcüsü'];
 const YON_AD=['Ahmet','Mehmet','Mustafa','Kemal','Orhan','Haluk','Erol','Nihat','Cengiz','Turgay','Sedat','Faruk','Yılmaz','Necdet','Rıza','Tahsin'];
