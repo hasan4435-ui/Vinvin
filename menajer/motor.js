@@ -80,7 +80,7 @@ function uygun(m,slot){if(m===slot)return 1;const gm=grupOf(m),gs=grupOf(slot);i
  if(gm===gs){if(gs==='D'&&((m==='DC')!==(slot==='DC')))return .82;return .88}
  if((m==='DM'&&slot==='DC')||(m==='DC'&&slot==='DM'))return .82;if((m==='AMC'&&slot==='FC')||(m==='FC'&&slot==='AMC'))return .85;
  if((m==='MR'||m==='ML')&&slot==='FC')return .78;if(slot==='MR'||slot==='ML'){if(m==='DR'&&slot==='MR'||m==='DL'&&slot==='ML')return .8}return .55}
-function guc(p){const mot=(p.motive>=G.hafta?1.04:1)*(p.k===G.menajer.kulup&&G.ekip&&G.ekip.yardimci?1+Math.max(0,G.ekip.yardimci.yet-8)*.004:1);const pr=G.prim&&G.prim.h===G.hafta&&p.k===G.menajer.kulup?1+G.prim.b:1;return p.ca*(0.8+0.2*p.kond/100)*(0.93+0.07*p.mor/20)*mot*pr}
+function guc(p){const mot=felsefeCarpan(p)*(p.motive>=G.hafta?1.04:1)*(p.k===G.menajer.kulup&&G.ekip&&G.ekip.yardimci?1+Math.max(0,G.ekip.yardimci.yet-8)*.004:1);const pr=G.prim&&G.prim.h===G.hafta&&p.k===G.menajer.kulup?1+G.prim.b:1;return p.ca*(0.8+0.2*p.kond/100)*(0.93+0.07*p.mor/20)*mot*pr}
 const oynayabilir=p=>p&&!p.sak&&!p.ceza&&!p.kadroDisi;
 function enIyi11(kid,diz){const S=DIZILIS[diz||'4-4-2'];const L=kadro(kid).filter(p=>oynayabilir(p)&&!p.genc);const kul=new Set(),ilk=[];const benim=G.menajer&&kid===G.menajer.kulup;
  const sira=S.map((s,i)=>({s,i})).sort((a,b)=>(a.s==='GK'?-1:0)-(b.s==='GK'?-1:0));
@@ -234,7 +234,7 @@ function gozlemciHafta(){if(!G.gozlemci.length)return;const yeni=[];
   else{const havuz=Object.values(G.oy).filter(p=>!G.bilinen[p.id]&&(gv.bolge==='TUR'?(p.k&&K(p.k)&&K(p.k).lig===1&&p.k!==G.menajer.kulup):gv.bolge==='TUR2'?p.k==='YD:TUR2':gv.bolge==='AVR'?(K(p.k)&&K(p.k).lig===0):p.k==='YD:'+gv.bolge));
    const n=ri(1,g.yet>=14?3:2);const sec=havuz.sort((a,b)=>(b.pa*.6+b.ca*.4)*rf(.8,1.2)-(a.pa*.6+a.ca*.4)*rf(.8,1.2)).slice(0,n);for(const p of sec){raporYaz(p,g);yeni.push(p)}
    gv.kalan--;if(gv.kalan<=0)g.gorev=null}}
- if(yeni.length)mesaj('Gözlemci raporu',`Gözlemcilerimiz ${yeni.length} oyuncu hakkında rapor gönderdi:\n`+yeni.map(p=>`• <a data-oy="${p.id}">${p.ad}</a> (${p.y}, ${MEVKI_AD[p.m]}, ${p.yk||K(p.k)?.ad||'serbest'}) — ${yildiz(p.ca)} / potansiyel ${yildiz(G.rapor[p.id].pa)}`).join('\n'),'gozlem')}
+ if(yeni.length)mesaj('Gözlemci raporu',`Gözlemcilerimiz ${yeni.length} oyuncu hakkında rapor gönderdi:\n`+yeni.map(p=>`• <a data-oy="${p.id}">${p.ad}</a> (${p.y}, ${MEVKI_AD[p.m]}, ${p.yk||K(p.k)?.ad||'serbest'}) — ${yildiz(p.ca)} / potansiyel ${yildiz(G.rapor[p.id].pa)}${G.felsefe?' · '+UYUM_AD(uyum(p)).join(' '):''}`).join('\n'),'gozlem')}
 function raporYaz(p,g){if(!p)return;const hata=(20-g.yet)/2.2;G.bilinen[p.id]=1;G.rapor[p.id]={pa:clamp(Math.round(p.pa+rf(-hata,hata)*2),30,95),g:g.ad,yet:g.yet,hafta:G.hafta,yil:G.yil}}
 const yildiz=v=>{const n=clamp(Math.round((v-35)/10*2)/2,0,5);return '★'.repeat(Math.floor(n))+(n%1?'½':'')+'☆'.repeat(5-Math.ceil(n))};
 /* ---------- altyapı ---------- */
@@ -672,7 +672,7 @@ function bolgeUyar(p,b){if(p.k===G.menajer.kulup)return false;if(!b||b==='HEPSI'
  return b==='TUR'?(k&&k.lig===1):b==='TUR2'?p.k==='YD:TUR2':b==='AVR'?(k&&k.lig===0):p.k==='YD:'+b}
 function mevkiUyar(p,m){if(!m)return true;if(m==='DRL')return p.m==='DR'||p.m==='DL';if(m==='MRL')return p.m==='MR'||p.m==='ML';return p.m===m}
 function arastirmaBul(gv,g,n){const L=Object.values(G.oy).filter(p=>!G.rapor[p.id]&&bolgeUyar(p,gv.bolge)&&mevkiUyar(p,gv.m)&&(!gv.maxY||p.y<=gv.maxY)&&(!gv.minCa||p.ca>=gv.minCa));
- const gur=(20-g.yet)/40;return L.sort((a,b)=>(b.pa*.55+b.ca*.45)*rf(1-gur,1+gur)-(a.pa*.55+a.ca*.45)*rf(1-gur,1+gur)).slice(0,n)}
+ const gur=(20-g.yet)/40;const fz=p=>gv.fel&&G.felsefe?(uyum(p)-10)*1.6:0;return L.sort((a,b)=>(b.pa*.55+b.ca*.45+fz(b))*rf(1-gur,1+gur)-(a.pa*.55+a.ca*.45+fz(a))*rf(1-gur,1+gur)).slice(0,n)}
 
 /* istenen kulübe satış teklifi */
 function satisTeklifEt(p,kid,u){const ben=G.menajer.kulup;const k=K(kid);if(!k||p.k!==ben)return {ok:false,m:'?'};
@@ -688,3 +688,26 @@ function satisTeklifEt(p,kid,u){const ben=G.menajer.kulup;const k=K(kid);if(!k||
  if(k.lig!==0)k.tb=Math.max(0,k.tb-u);oyuncuSat(p,kid,u);
  mesaj('Satış tamamlandı',`${p.ad}, ${k.ad} kulübüne ${para(u)} bedelle satıldı. Para kasaya girdi.`,'transfer',{p:p.id});kaydet();
  return {ok:true,m:ekDuzelt(`✅ ${k.ad} kabul etti! ${p.ad} ${para(u)} bedelle satıldı.`)}}
+
+/* ================= oyun felsefesi ================= */
+const FELSEFE={
+ pas:{ad:'Pas oyunu, topa sahip ol',ik:'🎯',e:'Kısa paslarla oyunu kontrol et, topu rakibe verme, sabırla boşluk ara.',a:['pas','tek','kar','poz'],gk:['pas','poz'],diz:'4-3-3',zih:'dengeli',ornek:'Barcelona, Ajax'},
+ hucum:{ad:'Hücum futbolu',ik:'⚔️',e:'Önde oyna, çok pozisyon üret, kanatlar ve forvetlerle sürekli gol ara.',a:['bit','tek','hiz','pas'],gk:['bir','ref'],diz:'4-3-3',zih:'hucum',ornek:'Arsenal, Real Madrid'},
+ kontra:{ad:'Kontra atak',ik:'⚡',e:'Geride derli toplu dur, topu kazanınca hızlı adamlarla bir anda rakip kaleye in.',a:['hiz','bit','kap','day'],gk:['ref','bir'],diz:'4-5-1',zih:'dengeli',ornek:'Porto, Valencia'},
+ pres:{ad:'Yüksek pres',ik:'🔥',e:'Rakibe nefes aldırma, topu rakip yarı alanda kap, 90 dakika koş.',a:['day','kap','hiz','kar'],gk:['bir','poz'],diz:'4-2-3-1',zih:'hucum',ornek:'Liverpool, Dortmund'},
+ savunma:{ad:'Sağlam savunma, disiplin',ik:'🛡️',e:'Önce gol yeme. Organize, disiplinli, az hata yapan bir takım.',a:['mar','poz','kap','kaf'],gk:['poz','hav'],diz:'5-3-2',zih:'savunma',ornek:'Juventus, Milan'},
+ fizik:{ad:'Fizik ve direkt oyun',ik:'💪',e:'Güçlü, havada etkili oyuncular; uzun toplarla kısa yoldan sonuca git.',a:['kaf','day','kap','bit'],gk:['hav','ref'],diz:'4-4-2',zih:'dengeli',ornek:'Bayern, klasik İngiliz oyunu'}};
+const FEL_ISIM={'Carlos Queiroz':'pas','Pat Rice':'hucum','Phil Thompson':'pres','Sammy Lee':'pres','Mauro Tassotti':'savunma','Italo Galbiati':'savunma','Narciso Pezzotti':'savunma','Toni Grande':'hucum','Michael Henke':'fizik','Fatih Terim':'hucum',
+ 'Frans Hoek':'pas','Tony Coton':'savunma','Joe Corrigan':'fizik','Villiam Vecchi':'savunma','Sepp Maier':'fizik','Valter Di Salvo':'pres','Mike Clegg':'fizik','Antonio Pintus':'pres',
+ 'Hans-Wilhelm Müller-Wohlfahrt':'fizik','Jean-Pierre Meersseman':'pres','Gary Lewin':'hucum','Liam Brady':'pas','Steve Heighway':'pres','Eric Harrison':'hucum','Piet de Visser':'hucum','Monchi':'kontra','Steve Rowley':'hucum','Les Kershaw':'pas'};
+function ekipFelsefe(e){if(!e)return null;if(e.fel)return e.fel;e.fel=FEL_ISIM[e.ad]||Object.keys(FELSEFE)[[...String(e.ad)].reduce((a,c)=>a+c.charCodeAt(0),0)%6];return e.fel}
+/* oyuncunun felsefeye uyumu (1-20): anahtar özellikleri + kendi içindeki güçlü yanı */
+function uyum(p,f){f=f||G.felsefe;if(!f||!p)return 0;const F=FELSEFE[f];const A=p.m==='GK'?F.gk:F.a;const ort=A.reduce((s,k)=>s+p.a[k],0)/A.length;
+ const rel=p.m==='GK'?['ref','hav','bir','poz','kar']:ATTR.filter(k=>PROF[grupOf(p.m)][k]>=.7);const genel=rel.reduce((s,k)=>s+p.a[k],0)/rel.length;return clamp(Math.round(p.m==='GK'?ort+1:ort+(ort-genel)*1.5),1,20)}
+const UYUM_AD=u=>u>=15?['🟢','Felsefene çok uygun']:u>=11?['🟡','Uyum sağlar']:['🔴','Felsefene uymuyor'];
+/* takım felsefe çarpanı (haftada bir hesaplanır): ekip uyumu + diziliş/anlayış uyumu */
+function felsefeEkipBonus(){const f=G.felsefe;if(!f)return 0;let b=0;for(const [r,e] of Object.entries(G.ekip||{}))if(ekipFelsefe(e)===f)b+=r==='yardimci'?.015:.006;
+ for(const g of G.gozlemci||[])if(ekipFelsefe(g)===f)b+=.002;const F=FELSEFE[f];if(G.taktik.dizilis===F.diz)b+=.01;if(G.taktik.zihniyet===F.zih)b+=.008;return b}
+function felsefeCarpan(p){if(!G.felsefe||p.k!==G.menajer.kulup)return 1;const h=G.hafta+'/'+G.yil;if(G._fbH!==h){G._fbH=h;G._fb=felsefeEkipBonus()}
+ return 1+G._fb+clamp((uyum(p)-11)*.004,-.025,.035)}
+function takimUyum(){if(!G.felsefe)return 0;const L=G.taktik.ilk11.map(P).filter(Boolean);return L.length?Math.round(L.reduce((s,p)=>s+uyum(p),0)/L.length*5):0}
