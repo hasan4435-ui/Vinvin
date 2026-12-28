@@ -603,7 +603,7 @@ function kiraAdaylari(p){const ben=G.menajer.kulup;const g=grupOf(p.m);const iht
  return G.kulupler.filter(k=>(k.lig===1||k.lig===2)&&k.id!==ben).map(k=>{const L=kadro(k.id).filter(q=>!q.genc&&grupOf(q.m)===g&&q.id!==p.id);const sira=L.filter(q=>q.ca>p.ca).length;
   const sans=sira<ihtiyac?3:sira<ihtiyac+2?2:1;return {k,sira,sans,sansAd:['','Az','Orta','Yüksek'][sans]}}).filter(a=>a.sans>=2).sort((a,b)=>b.sans-a.sans||a.k.lig-b.k.lig||b.k.rep-a.k.rep).slice(0,6)}
 function kiraliGonder(p,kid){const ben=G.menajer.kulup;const k=K(kid);if(!k)return 'Kulüp bulunamadı';if(!pencereAcik()&&!G.hile.torpil)return 'Kiralık göndermek için transfer döneminin açık olması lazım (ya da Torpil modu).';
- if(p.k!==ben)return 'Bu oyuncu sizin değil.';delete p.genc;p.kiralik={from:ben,pay:1,giden:true,m0:p.s.m,g0:p.s.g};p.k=kid;
+ if(p.k!==ben)return 'Bu oyuncu sizin değil.';if(!G.hile.torpil&&k.lig===0&&p.ca<k.rep-18)return ekDuzelt(`${k.ad}: "Bu oyuncuya bizde yer yok, kiralık almıyoruz."`);delete p.genc;p.kiralik={from:ben,pay:1,giden:true,m0:p.s.m,g0:p.s.g};p.k=kid;
  G.taktik.ilk11=G.taktik.ilk11.filter(x=>x!==p.id);G.taktik.yedek=G.taktik.yedek.filter(x=>x!==p.id);delete G.liste[p.id];moral(p,2);
  mesaj('Kiralık gönderildi',`${p.ad} sezon sonuna kadar ${k.ad} takımına kiralandı. Maaşını onlar ödeyecek. Maç oynadıkça gelişecek, sezon sonunda otomatik geri dönecek.`,'transfer',{p:p.id});
  haber(`✍ ${K(ben).ad}, genç oyuncusu ${p.ad}'ı ${k.ad}'a kiraladı.`);if(G.taktik.oto!==false)otoKadro();kaydet();return ekDuzelt(`${p.ad} ${k.ad} takımına kiralandı.`)}
@@ -673,3 +673,18 @@ function bolgeUyar(p,b){if(p.k===G.menajer.kulup)return false;if(!b||b==='HEPSI'
 function mevkiUyar(p,m){if(!m)return true;if(m==='DRL')return p.m==='DR'||p.m==='DL';if(m==='MRL')return p.m==='MR'||p.m==='ML';return p.m===m}
 function arastirmaBul(gv,g,n){const L=Object.values(G.oy).filter(p=>!G.rapor[p.id]&&bolgeUyar(p,gv.bolge)&&mevkiUyar(p,gv.m)&&(!gv.maxY||p.y<=gv.maxY)&&(!gv.minCa||p.ca>=gv.minCa));
  const gur=(20-g.yet)/40;return L.sort((a,b)=>(b.pa*.55+b.ca*.45)*rf(1-gur,1+gur)-(a.pa*.55+a.ca*.45)*rf(1-gur,1+gur)).slice(0,n)}
+
+/* istenen kulübe satış teklifi */
+function satisTeklifEt(p,kid,u){const ben=G.menajer.kulup;const k=K(kid);if(!k||p.k!==ben)return {ok:false,m:'?'};
+ if(!pencereAcik()&&!G.hile.torpil)return {ok:false,m:'Satış için transfer döneminin açık olması lazım (ya da Torpil modu).'};
+ const d=deger(p);
+ if(!G.hile.torpil){
+  if(k.lig===0&&p.ca<k.rep-15)return {ok:false,m:ekDuzelt(`${k.ad}: "Bu oyuncu bizim seviyemizde değil, ilgilenmiyoruz."`)};
+  const tb=k.lig===0?Math.max(k.tb*1e6>1e5?k.tb:0,0):k.tb;const butce=k.lig===0?Math.max(tb,k.rep*900000):tb;
+  if(u>butce)return {ok:false,m:ekDuzelt(`${k.ad}'ın bütçesi bu fiyata yetmiyor (en fazla ${para(Math.round(butce/5e4)*5e4)}).`)};
+  const sinir=d*(k.lig===0?1.3:1.12)*(0.9+rnd()*0.2);
+  if(u>sinir)return {ok:false,m:ekDuzelt(`${k.ad} fiyatı fazla buldu. "En fazla ${para(Math.round(sinir*.95/5e4)*5e4)} veririz" diyorlar.`)};
+  if(p.ca>k.rep+10&&rnd()<.65)return {ok:false,m:ekDuzelt(`${p.ad} ${k.ad}'a gitmek istemiyor, daha büyük bir kulüp bekliyor.`)}}
+ if(k.lig!==0)k.tb=Math.max(0,k.tb-u);oyuncuSat(p,kid,u);
+ mesaj('Satış tamamlandı',`${p.ad}, ${k.ad} kulübüne ${para(u)} bedelle satıldı. Para kasaya girdi.`,'transfer',{p:p.id});kaydet();
+ return {ok:true,m:ekDuzelt(`✅ ${k.ad} kabul etti! ${p.ad} ${para(u)} bedelle satıldı.`)}}
