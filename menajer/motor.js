@@ -713,8 +713,14 @@ const FEL_ISIM={'Carlos Queiroz':'pas','Pat Rice':'hucum','Phil Thompson':'pres'
  'Hans-Wilhelm Müller-Wohlfahrt':'fizik','Jean-Pierre Meersseman':'pres','Gary Lewin':'hucum','Liam Brady':'pas','Steve Heighway':'pres','Eric Harrison':'hucum','Piet de Visser':'hucum','Monchi':'kontra','Steve Rowley':'hucum','Les Kershaw':'pas'};
 function ekipFelsefe(e){if(!e)return null;if(e.fel)return e.fel;e.fel=FEL_ISIM[e.ad]||Object.keys(FELSEFE)[[...String(e.ad)].reduce((a,c)=>a+c.charCodeAt(0),0)%6];return e.fel}
 /* oyuncunun felsefeye uyumu (1-20): anahtar özellikleri + kendi içindeki güçlü yanı */
-function uyum(p,f){f=f||G.felsefe;if(!f||!p)return 0;const F=FELSEFE[f];const A=p.m==='GK'?F.gk:F.a;const ort=A.reduce((s,k)=>s+p.a[k],0)/A.length;
- const rel=p.m==='GK'?['ref','hav','bir','poz','kar']:ATTR.filter(k=>PROF[grupOf(p.m)][k]>=.7);const genel=rel.reduce((s,k)=>s+p.a[k],0)/rel.length;return clamp(Math.round(p.m==='GK'?ort+1:ort+(ort-genel)*1.5),1,20)}
+const FEL_GRUP={hucum:{D:['pas','hiz','tek'],M:['pas','tek','bit','hiz'],F:['bit','tek','hiz']},pas:{D:['pas','tek','poz'],M:['pas','tek','kar'],F:['tek','pas','kar']},kontra:{D:['hiz','kap','poz'],M:['hiz','kap','pas','day'],F:['hiz','bit']},
+ pres:{D:['hiz','kap','day'],M:['day','kap','kar'],F:['day','hiz','kap']},savunma:{D:['mar','poz','kap','kaf'],M:['kap','poz','day'],F:['kaf','day','bit']},fizik:{D:['kaf','day','mar'],M:['day','kap','kaf'],F:['kaf','bit','day']}};
+function uyumHam(p,f){const F=FELSEFE[f];const g=grupOf(p.m);const A=g==='K'?F.gk:FEL_GRUP[f][g];const ort=A.reduce((s,k)=>s+p.a[k],0)/A.length;
+ const rel=g==='K'?['ref','hav','bir','poz','kar']:ATTR.filter(k=>PROF[g][k]>=.7);const genel=rel.reduce((s,k)=>s+p.a[k],0)/rel.length;return ort/Math.max(1,genel)}
+let UYUM_ST=null;
+function uyumIstat(){if(UYUM_ST)return UYUM_ST;UYUM_ST={};const L=Object.values(G.oy).filter(p=>p.a);for(const f of Object.keys(FELSEFE))for(const g of ['K','D','M','F']){const v=L.filter(p=>grupOf(p.m)===g).map(p=>uyumHam(p,f));const n=v.length||1;const o=v.reduce((a,b)=>a+b,0)/n;const sd=Math.sqrt(v.reduce((a,b)=>a+(b-o)*(b-o),0)/n)||.1;UYUM_ST[f+g]=[o,sd]}return UYUM_ST}
+/* oyuncunun felsefeye uyumu (1-20): aynı mevkideki oyunculara göre bu oyun tarzına ne kadar yatkın */
+function uyum(p,f){f=f||G.felsefe;if(!f||!p||!p.a)return 0;const st=uyumIstat()[f+grupOf(p.m)];const z=(uyumHam(p,f)-st[0])/st[1];return clamp(Math.round(12+z*3),1,20)}
 const UYUM_AD=u=>u>=15?['🟢','Felsefene çok uygun']:u>=11?['🟡','Uyum sağlar']:['🔴','Felsefene uymuyor'];
 /* takım felsefe çarpanı (haftada bir hesaplanır): ekip uyumu + diziliş/anlayış uyumu */
 function felsefeEkipBonus(){const f=G.felsefe;if(!f)return 0;let b=0;for(const [r,e] of Object.entries(G.ekip||{}))if(ekipFelsefe(e)===f)b+=r==='yardimci'?.015:.006;
@@ -794,10 +800,18 @@ function kulupEkibi(k){ekipHavuz();let L=G.ekipHavuz.filter(e=>e.kulup===k.id);i
 
 /* ================= teknik heyet toplantısı ve raporları ================= */
 function heyetSozcu(){const e=G.ekip&&G.ekip.yardimci;return e?e.ad:'Yardımcı antrenör'}
-function yerineAday(p,butce){const ara=p.m==='DR'||p.m==='DL'?'DRL':p.m==='MR'||p.m==='ML'?'MRL':p.m;const ben=G.menajer.kulup;
- return Object.values(G.oy).filter(x=>x.k&&x.k!==ben&&!x.kiralik&&mevkiUyar(x,ara)&&x.ca>=p.ca-2&&x.y<=31&&uyum(x)>=14&&(G.hile.para||deger(x)<=butce*1.3)).sort((a,b)=>(b.ca+uyum(b)*1.5+(bilinir(b)?3:0))-(a.ca+uyum(a)*1.5+(bilinir(a)?3:0))).slice(0,2)}
-function heyetRaporu(){const ben=G.menajer.kulup;const k=K(ben);const L=kadro(ben).filter(p=>!p.genc&&!p.kiralik);const R={uyumsuz:[],notlar:[]};
- if(G.felsefe){const U=L.map(p=>({p,u:uyum(p)})).filter(x=>x.u<=9).sort((a,b)=>a.u-b.u||b.p.ca-a.p.ca).slice(0,5);for(const x of U)R.uyumsuz.push({p:x.p,u:x.u,alt:yerineAday(x.p,k.tb)})}
+function yerineAday(p,butce,genc,haric){haric=haric||new Set();const ara=p.m==='DR'||p.m==='DL'?'DRL':p.m==='MR'||p.m==='ML'?'MRL':p.m;const ben=G.menajer.kulup;const lim=G.hile.para?1e12:Math.max(butce,0)*1.3+deger(p)*.8;
+ const S=Object.values(G.oy).filter(x=>!haric.has(x.id)&&x.k&&x.k!==ben&&!x.kiralik&&!String(x.k).startsWith('YD:AVT')&&mevkiUyar(x,ara)&&x.ca>=p.ca+(genc?-1:0)&&x.y<=(genc===true?Math.min(27,p.y-4):31)&&(!G.felsefe||uyum(x)>=(genc==='uyum'?Math.max(11,uyum(p)+4):Math.max(10,uyum(p))))&&deger(x)<=lim)
+  .sort((a,b)=>(b.ca*1.2+(G.felsefe?uyum(b)*1.2:0)+(bilinir(b)?3:0)-b.y*.3)-(a.ca*1.2+(G.felsefe?uyum(a)*1.2:0)+(bilinir(a)?3:0)-a.y*.3)).slice(0,2);for(const x of S)haric.add(x.id);return S}
+/* zayıf mevkiler için diğer takımlardaki iyi oyuncular */
+function yildizOnerileri(){const ben=G.menajer.kulup;const k=K(ben);const ilk=G.taktik.ilk11.map(P).filter(Boolean);const lim=G.hile.para?1e12:Math.max(k.tb,0)*1.3;const O=[];
+ const grp={K:'Kaleci',D:'Savunma',M:'Orta saha',F:'Forvet'};
+ for(const g of Object.keys(grp)){const a=ilk.filter(p=>grupOf(p.m)===g).sort((x,y)=>x.ca-y.ca);if(!a.length)continue;const en=a[0];
+  const c=Object.values(G.oy).filter(x=>x.k&&x.k!==ben&&!x.kiralik&&grupOf(x.m)===g&&x.ca>=en.ca+4&&x.y<=30&&deger(x)<=lim&&(!G.felsefe||uyum(x)>=12)).sort((x,y)=>(y.ca+(G.felsefe?uyum(y):0)-y.y*.2)-(x.ca+(G.felsefe?uyum(x):0)-x.y*.2))[0];
+  if(c)O.push({p:c,yerine:en,g:grp[g]})}return O}
+function heyetRaporu(){const ben=G.menajer.kulup;const k=K(ben);const L=kadro(ben).filter(p=>!p.genc&&!p.kiralik);const R={uyumsuz:[],yasli:[],yildiz:[],notlar:[]};
+ const YS=L.filter(p=>p.y>=31&&p.ca>=ust15(p)-6).sort((a,b)=>b.y-a.y).slice(0,3);R.yildiz=yildizOnerileri();const H=new Set(R.yildiz.map(x=>x.p.id));for(const p of YS)R.yasli.push({p,alt:yerineAday(p,k.tb,true,H)});
+ if(G.felsefe){const U=L.map(p=>({p,u:uyum(p)})).filter(x=>x.u<=9).sort((a,b)=>a.u-b.u||b.p.ca-a.p.ca).slice(0,5);for(const x of U)R.uyumsuz.push({p:x.p,u:x.u,alt:yerineAday(x.p,k.tb,'uyum',H)})}
  else R.notlar.push('Hocam, önce oyun felsefemizi netleştirelim. Ona göre kadroyu şekillendiririz.');
  const grp={K:'Kaleci',D:'Savunma',M:'Orta saha',F:'Forvet'};const ilk=G.taktik.ilk11.map(P).filter(Boolean);const go={};for(const g in grp){const a=ilk.filter(p=>grupOf(p.m)===g);go[g]=a.length?a.reduce((s,p)=>s+p.ca,0)/a.length:0}
  const zayif=Object.keys(grp).filter(g=>go[g]).sort((a,b)=>go[a]-go[b])[0];if(zayif)R.notlar.push(`En zayıf halkamız ${grp[zayif].toLocaleLowerCase('tr')}. Transferde öncelik burası olmalı.`);
@@ -810,5 +824,7 @@ function heyetRaporu(){const ben=G.menajer.kulup;const k=K(ben);const L=kadro(be
  return R}
 function heyetRaporHafta(){const ben=G.menajer.kulup;if(!ben||G.hafta<2||G.hafta%6!==2)return;const R=heyetRaporu();const ad=heyetSozcu();
  const t=[`${ad}: "Hocam, takımla ilgili düzenli raporumuz:"`,'',...R.notlar.map(x=>'• '+x)];
+ if(R.yasli.length){t.push('','Yaşı ilerleyenler (satıp gençleştirelim):');for(const x of R.yasli)t.push(`• <a data-oy="${x.p.id}">${x.p.ad}</a> (${x.p.y} yaş)${x.alt.length?' → yerine: '+x.alt.map(a=>`<a data-oy="${a.id}">${a.ad}</a> (${a.y}, ${a.yk||K(a.k)?.ad||''})`).join(' ya da '):''}`)}
+ if(R.yildiz.length){t.push('','Takımı güçlendirecek oyuncular:');for(const x of R.yildiz)t.push(`• ${x.g}: <a data-oy="${x.p.id}">${x.p.ad}</a> (${x.p.y}, ${x.p.yk||K(x.p.k)?.ad||''}, ${para(deger(x.p))}) — ${x.yerine.ad}'dan daha iyi`)}
  if(R.uyumsuz.length){t.push('','Felsefemize uymayan oyuncular:');for(const x of R.uyumsuz)t.push(`• <a data-oy="${x.p.id}">${x.p.ad}</a> (${MEVKI_AD[x.p.m]})${x.alt.length?' → yerine önerimiz: '+x.alt.map(a=>`<a data-oy="${a.id}">${a.ad}</a> (${a.yk||K(a.k)?.ad||''}, ${para(deger(a))})`).join(' ya da '):''}`)}
  t.push('','Ayrıntılar için Teknik Ekip ekranında "Toplantı yap" tuşuna basın.');mesaj('📋 Teknik heyet raporu',t.join('\n'),'gozlem')}

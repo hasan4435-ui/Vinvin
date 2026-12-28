@@ -548,15 +548,20 @@ function baskanModal(){const Y=yonetimKurulu();const b=Y[0];const k=benimKulup()
   if(kn.id==='tesis'){kapatModal();git('kulup')}})}
 
 function heyetToplanti(){const R=heyetRaporu();const ad=heyetSozcu();
- const m=modal(`<h3>🗣 Teknik heyet toplantısı</h3><p class="mut">${esc(ad)} ve ekip masada.${G.felsefe?' Felsefemiz: <b>'+FELSEFE[G.felsefe].ik+' '+FELSEFE[G.felsefe].ad+'</b>':''}</p>
- <div style="max-height:62vh;overflow:auto">${R.notlar.map(x=>`<p>• ${esc(x)}</p>`).join('')}
- ${R.uyumsuz.length?`<h4>🔴 Felsefemize uymayanlar — gönderelim mi?</h4>${R.uyumsuz.map(x=>`<div class="trapor"><b><a data-oy="${x.p.id}">${esc(x.p.ad)}</a></b> <small class="mut">${MEVKI_AD[x.p.m]} · ${x.p.y} yaş · uyum ${x.u}/20 · ${para(deger(x.p))}</small>
-   <p><small>"${esc(ad)}: ${x.p.ca>=ust15(x.p)?'İyi oyuncu ama bizim oyunumuza uymuyor.':'Hem seviyesi düşük hem oyunumuza uymuyor.'} Gönderelim."</small></p>
+ const aday=(eski,a)=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin:4px 0"><small>🟢 <a data-oy="${a.id}"><b>${esc(a.ad)}</b></a> · ${MEVKI_AD[a.m]} · ${a.y} yaş · ${esc(a.yk||K(a.k)?.ad||'')} · ${bilinir(a)?yildiz(a.ca):'?'} · ${para(deger(a))}${G.felsefe?' · '+UYUM_AD(uyum(a))[0]:''}</small><button class="mini" data-al="${a.id}" ${eski?`data-sat="${eski.id}"`:''}>${eski?'🔄 Sat, bunu al':'💼 Teklif yap'}</button></div>`;
+ const kart=(x,neden)=>`<div class="trapor"><b><a data-oy="${x.p.id}">${esc(x.p.ad)}</a></b> <small class="mut">${MEVKI_AD[x.p.m]} · ${x.p.y} yaş · ${bilinir(x.p)?yildiz(x.p.ca):''} · değeri ${para(deger(x.p))}</small>
+   <p><small>"${esc(ad)}: ${neden}"</small></p>
    <div class="row" style="gap:4px;flex-wrap:wrap"><button class="mini" data-hl="${x.p.id}">${G.liste[x.p.id]?'✅ Listede':'📋 Transfer listesine koy'}</button><button class="mini" data-hs="${x.p.id}">💰 Sat</button><button class="mini" data-hk="${x.p.id}">✈️ Kirala</button></div>
-   ${x.alt.length?`<p style="margin-top:6px"><small><b>Yerine önerimiz:</b></small></p>${x.alt.map(a=>`<p><small>🟢 <a data-oy="${a.id}"><b>${esc(a.ad)}</b></a> · ${a.y} yaş · ${esc(a.yk||K(a.k)?.ad||'')} · ${yildiz(a.ca)} · ${para(deger(a))}</small></p>`).join('')}`:'<p><small class="mut">Şu an bütçemize uygun alternatif bulamadık; gözlemciye araştırma verelim.</small></p>'}</div>`).join('')}`:G.felsefe?'<p>✅ Kadroda felsefemize ciddi şekilde uymayan oyuncu yok.</p>':''}
+   ${x.alt.length?`<p style="margin:6px 0 0"><small><b>Yerine önerimiz:</b></small></p>${x.alt.map(a=>aday(x.p,a)).join('')}`:'<p><small class="mut">Bütçemize uygun daha iyisini bulamadık; gözlemciye araştırma verelim.</small></p>'}</div>`;
+ modal(`<h3>🗣 Teknik heyet toplantısı</h3><p class="mut">${esc(ad)} ve ekip masada.${G.felsefe?' Felsefemiz: <b>'+FELSEFE[G.felsefe].ik+' '+FELSEFE[G.felsefe].ad+'</b>':''} Transfer bütçemiz: <b>${para(benimKulup().tb)}</b></p>
+ <div style="max-height:62vh;overflow:auto">${R.notlar.map(x=>`<p>• ${esc(x)}</p>`).join('')}
+ ${R.yildiz.length?`<h4>⭐ Takımı güçlendirecek oyuncular</h4><div class="trapor">${R.yildiz.map(x=>`<p style="margin:2px 0"><small><b>${x.g}</b> — ${esc(x.yerine.ad)}'dan daha iyi:</small></p>${aday(null,x.p)}`).join('')}</div>`:''}
+ ${R.yasli.length?`<h4>⏳ Yaşı ilerleyenler — satıp gençleştirelim</h4>${R.yasli.map(x=>kart(x,`${x.p.y} yaşında, bundan sonra düşüşe geçer. Değeri düşmeden satalım, yerine genç ve iyisini alalım.`)).join('')}`:''}
+ ${R.uyumsuz.length?`<h4>🔴 Felsefemize uymayanlar — gönderelim</h4>${R.uyumsuz.map(x=>kart(x,x.p.ca>=ust15(x.p)?'İyi oyuncu ama bizim oyunumuza uymuyor. Satıp felsefemize uyanı alalım.':'Hem seviyesi düşük hem oyunumuza uymuyor. Gönderelim.')).join('')}`:G.felsefe?'<p>✅ Kadroda felsefemize ciddi şekilde uymayan oyuncu yok.</p>':''}
  </div><div class="row"><button class="btn ghost" id="vz">Toplantıyı bitir</button>${G.felsefe?'':'<button class="btn" id="flsec2">Felsefemi seç</button>'}</div>`);
  $('#vz').onclick=kapatModal;if($('#flsec2'))$('#flsec2').onclick=felsefeModal;
  $$('.mbox a[data-oy]').forEach(x=>x.onclick=()=>{kapatModal();git('oyuncu',+x.dataset.oy)});
+ $$('[data-al]').forEach(b=>b.onclick=()=>{const yeni=P(+b.dataset.al);if(b.dataset.sat){G.liste[+b.dataset.sat]=1;kaydet();toast(`${P(+b.dataset.sat).ad} transfer listesine kondu. Şimdi ${yeni.ad} için teklif:`,3500)}kapatModal();git('oyuncu',yeni.id);setTimeout(()=>{if(yeni.k===null){const e=$('#b_imz');if(e)e.click()}else teklifModal(yeni)},150)});
  $$('[data-hl]').forEach(b=>b.onclick=()=>{const id=+b.dataset.hl;G.liste[id]=1;kaydet();b.textContent='✅ Listede'});
  $$('[data-hs]').forEach(b=>b.onclick=()=>gonderModal(P(+b.dataset.hs),'sat'));$$('[data-hk]').forEach(b=>b.onclick=()=>gonderModal(P(+b.dataset.hk),'kira'))}
 
