@@ -176,7 +176,7 @@ function haftayiTamamla(){/* kalan maçlar + haftalık işlemler */const ben=G.m
 function haftalikIslemler(){const ben=G.menajer.kulup;
  for(const p of Object.values(G.oy)){if(p.k&&String(p.k).startsWith('YD'))continue;{const kk=K(p.k);const bn=p.k===G.menajer.kulup;p.kond=clamp(p.kond+28+(kk&&kk.cim?4*kk.cim:0)+(bn?Math.round(ekipYet('kondisyon')/3):0),0,100);if(p.sak>0)p.sak--;if(p.sak>0&&kk&&kk.saglik&&rnd()<.3*kk.saglik)p.sak--;if(p.sak>0&&bn&&rnd()<ekipYet('saglik')*.025)p.sak--}if(p.ceza>0&&p._cy!==G.hafta)p.ceza=Math.max(0,p.ceza-1);
   if(p.y<=23&&p.ca<p.pa&&rnd()<.12){const k=K(p.k);const yeni=Math.min(p.pa,p.ca+1);ozellikOlcekle(p,yeni)}}
- finans();if(pencereAcik()){yapayTransferler();gelenTeklifler();if(rnd()<.35)avrupaTransfer()}gozlemciHafta();yonetimHafta();insaatHafta();olaylarHafta();sozTakip();vaatTakip();kiraRaporu();moralHafta();konusmaOlaylari();haberAkisi();if(G.menajer.kulup&&G.hafta>=1){const sm=benimSonrakiMac();if(sm&&((DERBI.includes(sm.rakip)&&DERBI.includes(G.menajer.kulup))||rnd()<.18))basinToplantisi('Basın toplantısı: '+K(sm.rakip).ad+' maçı öncesi',`${K(sm.rakip).ad} maçı öncesi gazeteciler sizi bekliyor.`)}
+ finans();if(pencereAcik()){yapayTransferler();gelenTeklifler();if(rnd()<.35)avrupaTransfer()}gozlemciHafta();yonetimHafta();milliTeklifKontrol();milliHafta();heyetRaporHafta();isTeklifHafta();if(pencereAcik())digerTransferler();insaatHafta();olaylarHafta();sozTakip();vaatTakip();kiraRaporu();moralHafta();konusmaOlaylari();haberAkisi();if(G.menajer.kulup&&G.hafta>=1){const sm=benimSonrakiMac();if(sm&&((DERBI.includes(sm.rakip)&&DERBI.includes(G.menajer.kulup))||rnd()<.18))basinToplantisi('Basın toplantısı: '+K(sm.rakip).ad+' maçı öncesi',`${K(sm.rakip).ad} maçı öncesi gazeteciler sizi bekliyor.`)}
  if([10,24,30,33].includes(G.hafta)&&ben){const bit=kadro(ben).filter(p=>p.sz<=G.yil+1&&!p.kiralik&&!p.genc);if(bit.length)mesaj('⏳ Sözleşmesi bitecekler: '+bit.length+' oyuncu',`Bu sezon sonunda sözleşmesi bitecek oyuncular:\n${bit.map(p=>`• ${p.ad} (${p.y}, ${MEVKI_AD[p.m]})`).join('\n')}\n\nKadro ekranının en üstünden tek tek ya da hepsini birden yenileyebilirsiniz.${(G.ayar||{}).otoSoz!==false?' Otomatik uzatma açık: önemli oyuncular sezon sonunda kendiliğinden uzatılacak.':''}`,'sozlesme')}
  if(false){const bit=kadro(ben||'').filter(p=>p.sz<=G.yil+1);if(bit.length)mesaj('Sözleşmeler',`Sezon sonunda sözleşmesi bitecek oyuncular: ${bit.map(p=>p.ad).join(', ')}.\nYenilemezseniz bedelsiz ayrılırlar. Oyuncu ekranından "Sözleşme yenile" diyebilirsiniz.`,'kadro')}
  if(G.hafta===2||G.hafta===19)mesaj('Transferde son hafta!','Transfer dönemi gelecek hafta sonunda kapanıyor. Almak ya da satmak istediğiniz oyuncu varsa acele edin.','transfer');
@@ -396,7 +396,8 @@ function secimUygula(msg,i){const v=msg.veri;const p=P(v.p),p2=v.p2&&P(v.p2);let
    else if(i===1){const ok=rnd()<.5;takimMoral(ok?2:-1);s=ok?'Sert sözler takımı ateşledi.':'Bazı oyuncular kırıldı, havada gerginlik var.'}
    else{for(const q of kadro(ben)){q.kond=clamp(q.kond-8,0,100)}takimMoral(1);s='Oyuncular yorgun ama kararlı.'}break;
   case 'genc':{if(/Kiraya/.test(v.secenek[i]||'')){s=kiraOtomatik(p);break}const plan=['cok','ara','az',null][i];if(plan)s=formaPlani(p,plan,true);else{s=`${p.ad} şimdilik bekleyecek. Fikrinizi değiştirirseniz oyuncunun sayfasından forma planı verebilirsiniz.`}}break;
-  case 'basin':s=basinUygula(msg,i);break}
+  case 'basin':s=basinUygula(msg,i);break;
+  case 'milliTeklif':if(i===0){milliGorev();s="Artık A Milli Takım'ın da teknik direktörüsünüz! Milli Takım ekranından kadronuzu seçin."}else s='TFF teklifini nazikçe reddettiniz.';break}
  msg.cevap=i;msg.sonuc=ekDuzelt(s);msg.ok=true;kaydet();return s}
 
 /* basın toplantısı: soruları üret */
@@ -405,8 +406,14 @@ function basinToplantisiUret(tur){const ben=G.menajer.kulup;const bk=K(ben);cons
  const y=pick(ust.slice(0,4));if(y)S.push({s:`${y.ad} hakkında transfer iddiaları var. Satacak mısınız?`,k:'yildiz',p:y.id,o:['Satılık değil, burada kalacak','Her oyuncunun bir fiyatı vardır','Yorum yapmayacağım']});
  const t=tablo();const sira=t.findIndex(x=>x.id===ben)+1;
  S.push({s:sira<=3?'Şampiyonluk yarışındasınız. Hedef ne?':sira>=13?'Takım kötü gidiyor. Koltuğunuz sallanıyor mu?':'Sezon hedefiniz nedir?',k:'hedef',o:sira>=13?['Bu takım ayağa kalkacak, bana güvenin','Hakemler bize karşı','Sorumluluk bende, düzelteceğiz']:['Şampiyonluk!','Adım adım gidiyoruz','Önce Avrupa kupaları']});
- if(rnd()<.6)S.push({s:'Hakem kararları hakkında ne düşünüyorsunuz?',k:'hakem',o:['Federasyon bu işe el atmalı!','Hakemler de insan, hata yapabilir','Bu konuda konuşmayacağım']});
- return S.slice(0,3)}
+ if(rnd()<.5)S.push({s:'Hakem kararları hakkında ne düşünüyorsunuz?',k:'hakem',o:['Federasyon bu işe el atmalı!','Hakemler de insan, hata yapabilir','Bu konuda konuşmayacağım']});
+ const son=[1,2,3].map(d=>benimMacHafta(G.hafta-d+1)).filter(Boolean);const kotu=son.filter(x=>x.sonuc==='M').length>=2||sira>=12;
+ if(kotu)S.push({s:'Tribünler "istifa" diye bağırdı. Bu takımı bırakacak mısınız?',k:'istifa',o:['Asla! Bu takımı ben kurtaracağım','Başkan isterse giderim','Taraftarı anlıyorum, sabır istiyorum']});
+ const asi=ust.find(p=>p.mor<10&&!G.taktik.ilk11.includes(p.id))||(rnd()<.35?pick(ust.slice(0,10)):null);
+ if(asi)S.push({s:`${asi.ad}'ın soyunma odasında sizi eleştirdiği konuşuluyor. Doğru mu?`,k:'asi',p:asi.id,o:['Kimse kulüpten büyük değil, kadro dışı!','İç meselemiz, odada çözeriz','Haklı olabilir, konuşacağım']});
+ if(sm&&rnd()<.6){const rk=K(sm.rakip);S.push({s:`${rk.ad} teknik direktörü "Onlar sadece şanslı" dedi. Cevabınız?`,k:'rakipHoca',rk:rk.id,o:['Sahada konuşuruz, skoru herkes görecek','O kendi takımına baksın, bizi konuşmasın!','Yorum yapmam']})}
+ if(rnd()<.4)S.push({s:'Yaptığınız transferlerin çoğunun çöp çıktığı yazılıyor. Ne diyorsunuz?',k:'transfer',o:['Yazanlar futboldan anlamıyor!','Zamanla göreceksiniz, sabır','Eleştirileri dikkate alıyorum']});
+ return S.sort(()=>rnd()-.5).slice(0,4)}
 function basinToplantisi(baslik,ac){const S=basinToplantisiUret();if(!S.length)return;etkilesim(baslik,ac+'\n\nGazeteciler sorularını hazırladı. Cevaplarınız takımı, taraftarı ve yönetimi etkileyecek.','basin',{olay:'basin',sorular:S,secenek:['Basın toplantısına çık','Katılmıyorum (yerime yardımcım gitsin)']})}
 function basinUygula(msg,i){if(i===1){guven(-1);return 'Yardımcınız toplantıyı geçiştirdi. Basın, katılmamanızı eleştirdi.'}return 'Basın toplantısı başladı.'}
 /* tek tek soru cevapları (arayüz çağırır) */
@@ -416,6 +423,10 @@ function basinCevap(msg,qi,ci){const q=msg.veri.sorular[qi];const ben=G.menajer.
  if(q.k==='hedef'){const t=q.o[ci];if(t==='Şampiyonluk!'){takimMoral(1);G.menajer.itibar=clamp(G.menajer.itibar+1,0,100);G.iddiaSampiyon=G.yil;man=`${ad}: "Hedefimiz şampiyonluk!"`;s='Taraftar coştu. Yönetim artık şampiyonluk bekliyor.'}
   else if(t.startsWith('Bu takım')){takimMoral(1);man=`${ad}: "Bu takım ayağa kalkacak"`;s='Oyuncular arkanızda.'}else if(t.startsWith('Hakemler')){guven(-2);man=`${ad} topu hakemlere attı`;s='Yönetim bahaneleri sevmedi.'}else if(t.startsWith('Sorumluluk')){guven(2);man=`${ad}: "Sorumluluk bende"`;s='Yönetim dürüstlüğünüzü takdir etti.'}else{man=`${ad}: "${t}"`;s='Dengeli bir cevap.'}}
  if(q.k==='hakem'){if(ci===0){takimMoral(1);guven(-1);G.ceza=(G.ceza||0)+1;man=`${ad} federasyona yüklendi!`;s='Federasyon açıklamalarınızı inceleyecek. Taraftar alkışladı.';if(rnd()<.5){const c=Math.round(rf(20,60))*1000;if(!G.hile.para)bk.bakiye-=c;mesaj('PFDK cezası',`Hakem açıklamalarınız nedeniyle ${para(c)} para cezası aldınız.`,'yonetim')}}else if(ci===1){guven(1);man=`${ad}: "Hakemler de insan"`;s='Olgun bir tavır.'}else{man=`${ad} hakem sorusuna cevap vermedi`;s='Tartışma çıkmadı.'}}
+ if(q.k==='istifa'){if(ci===0){if(rnd()<.6){takimMoral(2);G.menajer.itibar=clamp(G.menajer.itibar+1,0,100);man=`${ad} meydan okudu: "Bu takımı ben kurtaracağım!"`;s='Oyuncular arkanızda kenetlendi. Ama sonuç gelmezse bu söz size döner.'}else{guven(-3);man=`${ad}'dan kibirli çıkış: "İstifa etmem!"`;s='Yönetim tavrınızı kibirli buldu, güven düştü.'}}else if(ci===1){guven(-6);takimMoral(-2);man=`${ad}: "Başkan isterse giderim"`;s='Oyuncular bunu teslimiyet olarak gördü. Yönetim de sizi sorgulamaya başladı!'}else{guven(1);man=`${ad} taraftardan sabır istedi`;s='Ölçülü bir cevap. Taraftar biraz yatıştı.'}}
+ if(q.k==='asi'){const p=P(q.p);if(p){if(ci===0){moral(p,-8);p.kadroDisi=G.hafta+2;G.taktik.ilk11=G.taktik.ilk11.filter(x=>x!==p.id);takimMoral(rnd()<.5?1:-1);man=`${ad}'dan sert karar: ${p.ad} kadro dışı!`;s=`${p.ad} iki hafta kadro dışı. Otorite kurdunuz ama oyuncu küstü.`}else if(ci===1){moral(p,1);man=`${ad}: "İç meselemiz"`;s='Krizi büyütmediniz.'}else{moral(p,4);guven(-1);man=`${ad}: "${p.ad} haklı olabilir"`;s=`${p.ad} memnun, ama bazı oyuncular otoritenizi sorguluyor.`}}}
+ if(q.k==='rakipHoca'){const rk=K(q.rk);if(ci===0){takimMoral(1);man=`${ad}: "Sahada konuşuruz"`;s='Soğukkanlı ve iddialı.'}else if(ci===1){takimMoral(2);G.iddia={rk:q.rk,h:G.hafta+1};man=`${ad}'dan ${rk.ad} hocasına sert cevap!`;s='Ortalık alevlendi! Oyuncular gaza geldi ama kaybederseniz rezil olursunuz.';if(rnd()<.35){const c=Math.round(rf(15,40))*1000;if(!G.hile.para)bk.bakiye-=c;mesaj('PFDK cezası',`Rakip teknik direktöre yönelik sözleriniz nedeniyle ${para(c)} ceza aldınız.`,'yonetim')}}else{man=`${ad} tartışmaya girmedi`;s='Sessiz kaldınız.'}}
+ if(q.k==='transfer'){if(ci===0){guven(-2);takimMoral(1);man=`${ad} basına çattı: "Futboldan anlamıyorlar!"`;s='Basınla aranız açıldı. Önümüzdeki haftalarda daha sert yazılar gelecek.'}else if(ci===1){man=`${ad}: "Sabır"`;s='Nötr bir cevap.'}else{guven(1);man=`${ad} eleştirileri kabul etti`;s='Yönetim olgun tavrınızı beğendi.'}}
  haber('🎤 '+man);return s}
 /* söz ve iddia takibi */
 function sozTakip(){const ben=G.menajer.kulup;if(!ben)return;
@@ -734,3 +745,70 @@ function baskanaSor(id){const k=benimKulup();const Y=yonetimKurulu();const b=Y[0
  else if(id==='altyapi'){if(!tekrar&&rnd()<sans){k.altyapi=clamp((k.altyapi||10)+1,1,20);if(!G.hile.para)k.bakiye-=5e5;c=`"Haklısınız, gelecek altyapıda. Akademiye ${para(5e5)} ayırdık." Altyapı seviyesi yükseldi.`}else c='"Şu an altyapıya ayıracak bütçemiz yok hocam."'}
  else{if(!tekrar){b.iliski=clamp(b.iliski+3,0,100);guven(1)}c=pick(['"Hocam çayınızı içelim, futbolu konuşalım. Taraftar sizi çok seviyor."','"Dün akşam maçı yine izledim, oyuncular sizi dinliyor."','"Kulübün geleceği sizinle parlak hocam."','"Hocam aileniz nasıl? Bir akşam yemeğe gelin."'])}
  kaydet();return ekDuzelt(`Başkan ${b.ad}: ${c}`)}
+
+/* ================= milli takım ================= */
+const MILLI_H=[5,9,15,22,27,32];
+const MILLI_RAKIP=[['Brezilya',87],['Fransa',85],['Arjantin',84],['İspanya',83],['İtalya',83],['İngiltere',82],['Almanya',81],['Hollanda',81],['Portekiz',80],['Çek Cumhuriyeti',77],['Hırvatistan',75],['Danimarka',75],['İsveç',75],['Güney Kore',74],['Belçika',74],['Romanya',72],['Rusya',72],['Ukrayna',72],['Japonya',72],['Yunanistan',70],['İskoçya',70],['Polonya',70],['Slovakya',70],['Bulgaristan',68],['Makedonya',58],['Lihtenştayn',45]];
+/* 2002/03: Euro 2004 eleme grubu (İngiltere, Slovakya, Makedonya, Lihtenştayn) */
+const MILLI_2002=[['Slovakya',70,true,'Euro 2004 elemesi'],['Makedonya',58,false,'Euro 2004 elemesi'],['Lihtenştayn',45,true,'Euro 2004 elemesi'],['İngiltere',82,false,'Euro 2004 elemesi'],['Makedonya',58,true,'Euro 2004 elemesi'],['Lihtenştayn',45,false,'Euro 2004 elemesi']];
+function milli(){if(!G.milli)G.milli={aktif:false,kadro:[],maclar:[],guven:60};return G.milli}
+function milliFikstur(){const M=milli();if(M.fY===G.yil)return;M.fY=G.yil;M.maclar=MILLI_H.map((h,i)=>{if(G.yil===2002){const r=MILLI_2002[i];return {h,rk:r[0],g:r[1],ev:r[2],tur:r[3]}}
+ const r=pick(MILLI_RAKIP);return {h,rk:r[0],g:r[1],ev:rnd()<.5,tur:i%3===2?'Hazırlık maçı':(G.yil%2===0?'Dünya Kupası elemesi':'Avrupa Şampiyonası elemesi')}})}
+function milliTeklifKontrol(){const M=milli();if(M.aktif||M.tY===G.yil||G.hafta<3||G.hafta>30)return;if(!(G.hile.torpil||G.menajer.itibar>=58))return;if(rnd()>(G.hile.torpil?.2:.05))return;M.tY=G.yil;
+ haber(`🇹🇷 Kulis: TFF, A Milli Takım için ${G.menajer.ad} ile görüşmek istiyor.`);
+ etkilesim('🇹🇷 Federasyondan milli takım teklifi',`Türkiye Futbol Federasyonu A Milli Takım teknik direktörlüğünü size teklif ediyor. Kulübünüzü bırakmadan iki görevi birlikte yürütebilirsiniz.\n\nMilli takım kadrosunu siz seçeceksiniz. Milli maçlarda sonuçlar itibarınızı ve federasyonun size güvenini etkileyecek.`,'is',{olay:'milliTeklif',secenek:['✅ Kabul ediyorum, iki görevi birlikte yürüteceğim','Teşekkürler, şimdilik kulübüme odaklanacağım']})}
+function milliBasvur(){const M=milli();if(M.aktif)return 'Zaten milli takımın başındasınız.';if(M.bY===G.yil&&!G.hile.torpil)return 'Bu sezon zaten başvurdunuz. TFF düşünüyor.';M.bY=G.yil;
+ if(G.hile.torpil||rnd()<(G.menajer.itibar-35)/45){milliGorev();return "TFF başvurunuzu kabul etti! Artık A Milli Takım'ın da teknik direktörüsünüz."}return 'TFF: "Şimdilik başka bir isimle devam ediyoruz." Başarı geldikçe tekrar deneyin.'}
+function milliGorev(){const M=milli();M.aktif=true;M.guven=60;M.kadro=milliKadro().map(p=>p.id);milliFikstur();haber(`🇹🇷 Resmi: ${G.menajer.ad} A Milli Takım'ın yeni teknik direktörü!`);G.menajer.itibar=clamp(G.menajer.itibar+3,0,100)}
+function milliBirak(){const M=milli();M.aktif=false;haber(`🇹🇷 ${G.menajer.ad} milli takım görevinden ayrıldı.`)}
+function milliGuc(){const M=milli();const L=M.kadro.map(P).filter(p=>p&&!p.sak).sort((a,b)=>b.ca-a.ca);const by={K:[],D:[],M:[],F:[]};for(const p of L)by[grupOf(p.m)].push(p);
+ const on=[...by.K.slice(0,1),...by.D.slice(0,4),...by.M.slice(0,4),...by.F.slice(0,2)];if(on.length<11)return on.reduce((a,p)=>a+p.ca,0)/11*.85;return on.reduce((a,p)=>a+p.ca*(.92+.08*p.mor/20),0)/11}
+function poi(l){let L=Math.exp(-Math.max(.05,l)),k=0,p=1;do{k++;p*=rnd()}while(p>L);return k-1}
+function milliHafta(){const M=milli();if(!M.aktif)return;milliFikstur();const mc=M.maclar.find(x=>x.h===G.hafta&&!x.oyn);if(!mc)return;
+ const biz=milliGuc(),fark=biz-mc.g+(mc.ev?3:-2);const a=poi(1.25+fark*.06),y=poi(1.05-fark*.05);mc.oyn=true;mc.a=a;mc.y=y;
+ const sn=a>y?'G':a<y?'M':'B';const d=sn==='G'?(mc.g>=78?8:4):sn==='M'?(mc.g<=60?-14:-6):(mc.g>=78?3:-1);M.guven=clamp(M.guven+d,0,100);G.menajer.itibar=clamp(G.menajer.itibar+(sn==='G'?(mc.g>=78?3:1):sn==='M'?-1:0),0,100);
+ for(const id of M.kadro){const p=P(id);if(!p)continue;moral(p,sn==='G'?1:0);p.kond=clamp(p.kond-8,0,100);if(rnd()<.015&&!p.sak){p.sak=ri(1,3);if(p.k===G.menajer.kulup)mesaj('Milli maçta sakatlık: '+p.ad,`${p.ad} milli maçta sakatlandı, ${p.sak} hafta yok.`,'sakat',{p:p.id})}}
+ const skor=mc.ev?`Türkiye ${a}-${y} ${mc.rk}`:`${mc.rk} ${y}-${a} Türkiye`;
+ mesaj(`🇹🇷 ${mc.tur}: ${skor}`,`${sn==='G'?'Galibiyet! Ay-yıldızlılar sahadan başı dik ayrıldı.':sn==='B'?'Beraberlik.':'Mağlubiyet. Basın sert eleştirdi.'}\n\nFederasyonun güveni: %${Math.round(M.guven)}`,'mac');
+ haber(`🇹🇷 ${mc.tur}: ${skor}`);
+ if(M.guven<15&&!G.hile.torpil){M.aktif=false;mesaj('Milli takım görevi sona erdi','TFF, kötü sonuçlar nedeniyle milli takım görevinize son verdi.','yonetim');haber(`🇹🇷 TFF, ${G.menajer.ad} ile yolları ayırdı.`);G.menajer.itibar=clamp(G.menajer.itibar-4,0,100)}}
+/* ================= beğenen kulüplerden iş teklifi (çalışırken de) ================= */
+function isTeklifHafta(){const ben=G.menajer.kulup;if(!ben||G.hafta<6)return;if(rnd()>(G.hile.torpil?.08:.03))return;const bk=K(ben);const t=tablo();
+ const A=ligKulupleri().filter(k=>k.id!==ben&&!G.menajer.teklifler.includes(k.id)&&k.rep<=G.menajer.itibar+12&&k.rep>=bk.rep-6);if(!A.length)return;const k=pick(A);
+ if(rnd()<.5){haber(`🗞 Kulis: ${k.ad} yönetimi ${G.menajer.ad}'ı çok beğeniyor, temas kurulduğu iddia ediliyor.`);k._ilgi=G.hafta;return}
+ G.menajer.teklifler.push(k.id);mesaj('İş teklifi',`${k.ad} başkanı sizi açıkça istiyor: "Hocam, sizi takımımızın başında görmek istiyoruz."\n\nKabul ederseniz ${bk.ad}'dan ayrılırsınız.${milli().aktif?' Milli takım göreviniz devam eder.':''}`,'is',{kid:k.id});haber(`🗞 ${k.ad}, ${G.menajer.ad}'a resmi teklif yaptı!`)}
+/* ================= kulüpler arası transferler (yerli + Avrupa) ================= */
+function digerTransferler(){if(rnd()>.3)return;const ben=G.menajer.kulup;
+ const yildiz=Object.values(G.oy).filter(p=>p.k&&p.k!==ben&&K(p.k)&&K(p.k).lig===1&&p.ca>=70&&p.y<=28&&!p.kiralik);
+ if(yildiz.length&&rnd()<.5){const p=pick(yildiz);const al=pick(G.kulupler.filter(k=>k.lig===0&&k.rep>=p.ca-2&&k.rep<=p.ca+16));if(al){const eski=K(p.k);const u=Math.round(deger(p)*rf(1,1.4)/5e4)*5e4;eski.bakiye+=u;eski.tb+=u*.4;p.k=al.id;p.sz=G.yil+1+ri(2,4);p.maas=Math.round(p.maas*1.6/50)*50;
+  haber(`✈️ Bomba transfer: ${p.ad}, ${eski.ad}'dan ${al.ad}'a ${para(u)} bedelle gitti!`);return}}
+ const tr=Object.values(G.oy).filter(p=>p.k&&p.k!==ben&&K(p.k)&&K(p.k).lig===1&&p.ca>=62&&!p.kiralik&&!ilkOnBes(p.k).slice(0,8).includes(p.id));if(!tr.length)return;const p=pick(tr);
+ const al=pick(ligKulupleri().filter(k=>k.id!==p.k&&k.id!==ben&&k.rep>=K(p.k).rep&&k.tb>deger(p)));if(!al)return;const eski=K(p.k);const u=Math.round(deger(p)*rf(.9,1.25)/5e4)*5e4;al.tb-=u;eski.bakiye+=u;p.k=al.id;p.sz=G.yil+1+ri(1,3);
+ haber(`🔁 Transfer: ${p.ad}, ${eski.ad}'dan ${al.ad}'a ${para(u)} bedelle transfer oldu.`)}
+
+/* her kulübün teknik heyeti: ünlüler havuzdan, yoksa kulübe özel üretilir */
+function kulupEkibi(k){ekipHavuz();let L=G.ekipHavuz.filter(e=>e.kulup===k.id);if(L.length<2&&!k._ekipUret){k._ekipUret=1;const roller=['yardimci','kaleci','kondisyon','gozlemci'].filter(r=>!L.some(e=>e.rol===r));
+  const bol={'İspanya':'GAM','Portekiz':'GAM','İngiltere':'BAV','Almanya':'BAV','Fransa':'BAV','Hollanda':'BAV','İtalya':'BAV'}[k.ulke]||'TUR';const UK={'İspanya':'ESP','İngiltere':'ENG','İtalya':'ITA','Almanya':'GER','Fransa':'FRA','Hollanda':'NED','Portekiz':'POR'}[k.ulke]||'TUR';
+  for(const r of roller.slice(0,3)){const yet=clamp(Math.round(k.rep/6+ri(-3,2)),6,17);G.ekipHavuz.push({id:'e'+(G.sonId++),ad:yeniIsim(bol),u:UK,rol:r,yet,kulup:k.id,uzman:r==='gozlemci'?pick(Object.keys(BOLGE)):null})}
+  L=G.ekipHavuz.filter(e=>e.kulup===k.id)}return L}
+
+/* ================= teknik heyet toplantısı ve raporları ================= */
+function heyetSozcu(){const e=G.ekip&&G.ekip.yardimci;return e?e.ad:'Yardımcı antrenör'}
+function yerineAday(p,butce){const ara=p.m==='DR'||p.m==='DL'?'DRL':p.m==='MR'||p.m==='ML'?'MRL':p.m;const ben=G.menajer.kulup;
+ return Object.values(G.oy).filter(x=>x.k&&x.k!==ben&&!x.kiralik&&mevkiUyar(x,ara)&&x.ca>=p.ca-2&&x.y<=31&&uyum(x)>=14&&(G.hile.para||deger(x)<=butce*1.3)).sort((a,b)=>(b.ca+uyum(b)*1.5+(bilinir(b)?3:0))-(a.ca+uyum(a)*1.5+(bilinir(a)?3:0))).slice(0,2)}
+function heyetRaporu(){const ben=G.menajer.kulup;const k=K(ben);const L=kadro(ben).filter(p=>!p.genc&&!p.kiralik);const R={uyumsuz:[],notlar:[]};
+ if(G.felsefe){const U=L.map(p=>({p,u:uyum(p)})).filter(x=>x.u<=9).sort((a,b)=>a.u-b.u||b.p.ca-a.p.ca).slice(0,5);for(const x of U)R.uyumsuz.push({p:x.p,u:x.u,alt:yerineAday(x.p,k.tb)})}
+ else R.notlar.push('Hocam, önce oyun felsefemizi netleştirelim. Ona göre kadroyu şekillendiririz.');
+ const grp={K:'Kaleci',D:'Savunma',M:'Orta saha',F:'Forvet'};const ilk=G.taktik.ilk11.map(P).filter(Boolean);const go={};for(const g in grp){const a=ilk.filter(p=>grupOf(p.m)===g);go[g]=a.length?a.reduce((s,p)=>s+p.ca,0)/a.length:0}
+ const zayif=Object.keys(grp).filter(g=>go[g]).sort((a,b)=>go[a]-go[b])[0];if(zayif)R.notlar.push(`En zayıf halkamız ${grp[zayif].toLocaleLowerCase('tr')}. Transferde öncelik burası olmalı.`);
+ const sak=L.filter(p=>p.sak);if(sak.length)R.notlar.push(`Sakatlar: ${sak.map(p=>p.ad+' ('+p.sak+' hf)').join(', ')}.`);
+ const mor=L.filter(p=>p.mor<8);if(mor.length)R.notlar.push(`Morali çok bozuk: ${mor.map(p=>p.ad).join(', ')}. Konuşmanızı öneririm.`);
+ const kond=ilk.filter(p=>p.kond<75);if(kond.length)R.notlar.push(`Yorgunlar: ${kond.map(p=>p.ad).join(', ')}. Rotasyon yapalım.`);
+ const biten=L.filter(p=>p.sz<=G.yil+1&&p.ca>=ust15(p));if(biten.length)R.notlar.push(`Sözleşmesi biten önemli oyuncular: ${biten.map(p=>p.ad).join(', ')}.`);
+ const gen=kadro(ben).filter(p=>p.genc).sort((a,b)=>b.pa-a.pa)[0];if(gen&&gen.pa>=70)R.notlar.push(`Altyapıda ${gen.ad} çok parlıyor, takip edin.`);
+ if(G.felsefe){const tu=takimUyum();R.notlar.unshift(`İlk 11'in felsefemize uyumu %${tu}. ${tu>=70?'Çok iyi gidiyoruz.':tu>=55?'Fena değil ama daha uygun oyuncular lazım.':'Bu kadroyla felsefemizi sahaya yansıtamayız.'}`)}
+ return R}
+function heyetRaporHafta(){const ben=G.menajer.kulup;if(!ben||G.hafta<2||G.hafta%6!==2)return;const R=heyetRaporu();const ad=heyetSozcu();
+ const t=[`${ad}: "Hocam, takımla ilgili düzenli raporumuz:"`,'',...R.notlar.map(x=>'• '+x)];
+ if(R.uyumsuz.length){t.push('','Felsefemize uymayan oyuncular:');for(const x of R.uyumsuz)t.push(`• <a data-oy="${x.p.id}">${x.p.ad}</a> (${MEVKI_AD[x.p.m]})${x.alt.length?' → yerine önerimiz: '+x.alt.map(a=>`<a data-oy="${a.id}">${a.ad}</a> (${a.yk||K(a.k)?.ad||''}, ${para(deger(a))})`).join(' ya da '):''}`)}
+ t.push('','Ayrıntılar için Teknik Ekip ekranında "Toplantı yap" tuşuna basın.');mesaj('📋 Teknik heyet raporu',t.join('\n'),'gozlem')}
