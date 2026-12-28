@@ -224,7 +224,7 @@ function vOyuncu(id){const p=P(id);if(!p){$('#ic').innerHTML=panel('Oyuncu','<p>
  else if(ben&&!String(p.k).startsWith('YD:')||ben&&String(p.k).startsWith('YD:')){if(p.k===null)btn+=`<button class="btn" id="b_imz">Sözleşme teklif et (serbest)</button>`;else btn+=`<button class="btn" id="b_tek">Transfer teklifi yap</button>`;
   if(p.k&&p.y<=23&&!String(p.k).startsWith('YD')&&!ilkOnBes(p.k).includes(p.id))btn+=`<button class="btn ghost" id="b_kir">Kiralık iste</button>`;if(!bil)btn+=`<button class="btn ghost" id="b_goz">Gözlemci gönder</button>`}
  if(G.ayar&&G.ayar.editor)btn+=`<button class="btn ghost" id="b_ed">✎ Düzenle</button>`;
- $('#ic').innerHTML=panel(esc(p.ad),`<div class="oyb"><div><b>${MEVKI_AD[p.m]}</b> · ${p.y} yaş · ${uy(p.u)}</div><div>${p.k&&K(p.k)?klLink(p.k):esc(kulupAd(p))} ${rozet(p)}</div></div>
+ $('#ic').innerHTML=panel(esc(p.ad),`<div class="oyb"><div><b>${MEVKI_AD[p.m]}</b> · ${p.y} yaş · ${uy(p.u)}</div><div>${p.k&&K(p.k)?klLink(p.k):esc(kulupAd(p))} ${rozet(p)}</div></div>${teknikRapor(p,pot,bil)}
  <div class="kv"><p><span>Değer</span><b>${para(deger(p))}</b></p><p><span>Maaş</span><b>${para(p.maas)}/hafta</b></p><p><span>Sözleşme</span><b>${p.sz} yazı</b></p><p><span>Kondisyon</span><b>${p.kond}%</b></p><p><span>Moral</span><b>${p.mor>=15?'Çok iyi':p.mor>=11?'İyi':p.mor>=7?'Normal':'Kötü'}</b></p><p><span>Güç</span><b>${bil?yildiz(p.ca):'?'}</b></p>${pot!=null?`<p><span>Potansiyel</span><b>${yildiz(pot)}</b></p>`:''}</div>
  ${tablo3}${!bil?'<p class="mut">Özellikler tahmini aralıktır. Kesin bilgi için gözlemci gönderin.</p>':''}${r&&!benim?`<p class="mut">Rapor: ${esc(r.g)} (${r.yil} · ${r.hafta}. hafta)</p>`:''}
  <div class="kv"><p><span>Bu sezon</span><b>${p.s.m} maç · ${p.s.g} gol · ${p.s.a} asist · ort ${ortPuan(p)}</b></p>${p.g02!=null&&G.yil===2002?`<p><span>2002/03 (gerçek)</span><b>${p.mp02} maç · ${p.g02} gol</b></p>`:''}</div>
@@ -407,3 +407,33 @@ try{history.replaceState({td:0},'');gecmisEkle()}catch(e){}
 /* iPhone uygulama modunda: ekranın sol kenarından sağa çekince geri */
 (()=>{let x0=null,y0=0;addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX<30?t.clientX:null;y0=t.clientY},{passive:true});
  addEventListener('touchend',e=>{if(x0==null)return;const t=e.changedTouches[0];if(t.clientX-x0>70&&Math.abs(t.clientY-y0)<60)history.back();x0=null},{passive:true})})();
+
+/* ================= teknik ekip raporu: gelecek vaat ediyor mu, bizde oynar mı, ne yapalım ================= */
+function teknikRapor(p,pot,bil){const ben=G.menajer.kulup;if(!ben)return '';const benim=p.k===ben;const grp=grupOf(p.m);
+ const sap=(n)=>{let h=p.id*9301+49297;h=(h%233280)/233280;return Math.round((h*2-1)*n)};
+ const ca=bil?p.ca:p.ca+sap(5);const pa=pot!=null?pot:Math.max(ca,p.pa+sap(9));const kesin=bil&&pot!=null;
+ const L=kadro(ben).filter(x=>x.id!==p.id&&!x.genc&&!x.kiralik&&grupOf(x.m)===grp).sort((a,b)=>b.ca-a.ca);
+ const kac={K:1,D:4,M:4,F:2}[grp];const ilkS=L[kac-1]?L[kac-1].ca:30;const yedS=L[Math.min(L.length-1,kac*2-1)]?L[Math.min(L.length-1,kac*2-1)].ca:30;
+ const simdi=ca>=ilkS+3?['🟢','Hemen ilk 11 oyuncusu, takımı güçlendirir']:ca>=ilkS-2?['🟢','İlk 11 için yarışır']:ca>=yedS-2?['🟡','Rotasyon / yedek oyuncusu olur']:['🔴','Şu an bizim seviyemizin altında'];
+ const gel=pa-ca;const gelecek=p.y>=31?['🔻','Yaşı ilerliyor, bundan sonra düşüşe geçer']:p.y<=23&&gel>=15?['⭐','Büyük yetenek, gelecekte yıldız olabilir']:p.y<=23&&gel>=7?['📈','Gelişmeye açık, birkaç yılda iyi seviyeye gelir']:p.y<=26&&gel>=4?['↗️','Biraz daha gelişir']:['➖','Gelişimi büyük ölçüde tamamlanmış'];
+ const ileride=pa>=ilkS+2?'İleride bizde as oynayabilir.':pa>=yedS?'İleride en fazla rotasyon oyuncusu olur.':'İleride de bizde forma bulması zor.';
+ const rel=grp==='K'?['ref','hav','bir','kar','poz','pas']:ATTR.filter(k=>PROF[grp][k]>=.7);
+ const sir=rel.map(k=>[k,p.a[k]]).sort((a,b)=>b[1]-a[1]);const guc=sir.slice(0,3).map(x=>ATTR_AD[x[0]]);const zayif=sir.filter(x=>PROF[grp][x[0]]>=.9).slice(-2).filter(x=>x[1]<=12).map(x=>ATTR_AD[x[0]]);
+ const fiyat=deger(p);let karar,renk;
+ if(benim){
+  if(p.genc){if(pa>=ilkS)[karar,renk]=['✍ Profesyonel sözleşme ver, A takıma al. Forma bulamazsa kiraya gönderip geliştir.','#2e9e6b'];else if(pa>=yedS-3)[karar,renk]=['⏳ Altyapıda tut, bir sezon daha izle.','#e8a33d'];else [karar,renk]=['❌ Bizde gelecek görmüyoruz. Sözleşme verme.','#d9534f']}
+  else{const bitiyor=p.sz<=G.yil+1;
+   if(simdi[0]==='🟢'||pa>=ilkS&&p.y<=24)[karar,renk]=[bitiyor?'✍ Mutlaka sözleşmesini uzat, kaybetmeyelim.':'👍 Önemli oyuncu, elde tut.','#2e9e6b'];
+   else if(p.y<=22&&pa>=yedS)[karar,renk]=['✈️ Kiraya gönder, oynayıp gelişsin.','#e8a33d'];
+   else if(simdi[0]==='🟡')[karar,renk]=[bitiyor?(p.y>=31?'🤔 Kısa (1 yıllık) uzatma yeterli, ya da bırak.':'✍ Makul maaşla uzatılabilir.'):'👌 Yedek olarak işimize yarar.','#e8a33d'];
+   else [karar,renk]=[bitiyor?'❌ Sözleşmesini uzatma, serbest kalsın.':'💸 Satışa çıkar ya da kiraya ver, maaş yükü.','#d9534f']}}
+ else{const k=benimKulup();const butce=k?k.bakiye:0;const pahali=!G.hile.para&&fiyat>butce;
+  if(simdi[0]==='🟢'&&p.y<=30)[karar,renk]=[`✅ Alalım! Takımı hemen güçlendirir.${pahali?' Ama kasamız şu an yetmiyor.':''}`,'#2e9e6b'];
+  else if(gelecek[0]==='⭐'||gelecek[0]==='📈'&&pa>=ilkS)[karar,renk]=[`✅ Geleceğe yatırım olarak alınmalı.${p.y<=21?' Önce kiralık da istenebilir.':''}${pahali?' Fiyatı kasamızı aşıyor.':''}`,'#2e9e6b'];
+  else if(simdi[0]==='🟢')[karar,renk]=['🤔 Şimdilik işe yarar ama yaşlı; kısa sözleşme ve ucuz olursa al.','#e8a33d'];
+  else if(simdi[0]==='🟡')[karar,renk]=['🤔 Ucuza gelirse yedek olarak alınabilir.','#e8a33d'];
+  else [karar,renk]=['❌ Almayalım, bizde oynamaz.','#d9534f']}
+ return `<div class="trapor" style="border-left:5px solid ${renk}"><h4>📋 Teknik ekip raporu</h4>
+  <p>${simdi[0]} <b>Şu an:</b> ${simdi[1]}</p><p>${gelecek[0]} <b>Gelecek:</b> ${gelecek[1]}. ${ileride}</p>
+  <p>💪 <b>Güçlü yanları:</b> ${guc.join(', ')}${zayif.length?`<br>⚠️ <b>Eksikleri:</b> ${zayif.join(', ')}`:''}</p>
+  <p class="trk" style="background:${renk}22"><b>Tavsiye:</b> ${karar}</p>${kesin?'':'<small class="mut">Gözlemci raporu olmadığı için değerlendirme tahminidir. Gözlemci gönderirsen kesinleşir.</small>'}</div>`}
