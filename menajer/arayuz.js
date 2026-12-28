@@ -40,7 +40,7 @@ function ciz(){if(!G)return vBaslangic();const ben=benimKulup();const ok=G.gelen
 function panel(baslik,ic,sag=''){return `<section class="panel"><h2><span>${baslik}</span>${sag}</h2><div class="pi">${ic}</div></section>`}
 function baglaOyuncuLinkleri(){$$('[data-oy]').forEach(a=>a.onclick=e=>{e.stopPropagation();kapatModal();git('oyuncu',+a.dataset.oy)});$$('[data-kl]').forEach(a=>a.onclick=e=>{e.stopPropagation();kapatModal();git('kulupGor',a.dataset.kl)})}
 const oyLink=p=>`<a data-oy="${p.id}">${esc(p.ad)}</a>`;
-const klLink=id=>{const k=K(id);return k?`<a data-kl="${id}">${esc(k.ad)}</a>`:'-'};
+const klLink=id=>{const k=K(id);return k?`<a role="button" data-kl="${id}">${esc(k.ad)}</a>`:'-'};
 /* ---------- başlangıç ---------- */
 function vBaslangic(){const var_=kayitVar();
  APP.innerHTML=`<div class="baslik"><h1>TEKNİK DİREKTÖR</h1><p>Süper Lig 2002/03</p></div>
@@ -202,7 +202,7 @@ let HSEC=null;
 function haftaSecici(){const h=HSEC||Math.max(1,Math.min(SEZ_HAFTA,G.hafta>0?G.hafta-1||1:1));setTimeout(()=>{const s=$('#hs');if(s)s.onchange=e=>{HSEC=+e.target.value;vFikstur()}},0);
  return `<select id="hs" class="inp">${G.fikstur.map((_,i)=>`<option value="${i+1}"${i+1===h?' selected':''}>${i+1}. hafta</option>`).join('')}</select><table class="tbl">${G.fikstur[h-1].map(m=>`<tr><td class="sag">${klLink(m.e)}</td><td class="c"><b>${m.oyn?m.se+' - '+m.sd:'v'}</b></td><td>${klLink(m.d)}</td></tr>`).join('')}</table>`}
 let LIG_SEC='sl';
-function vLig(){const ul=[...new Set(G.kulupler.filter(k=>k.lig===0).map(k=>k.ulke))];const sek=[['sl','🇹🇷 Süper Lig'],['l1','🇹🇷 1. Lig'],...ul.map(u=>[u,u])];
+function vLig(){const ul=[...new Set(G.kulupler.filter(k=>k.lig===0).map(k=>k.ulke))];const sek=[['sl','🇹🇷 Süper Lig'],...(G.kulupler.some(k=>k.lig===2)?[['l1','🇹🇷 1. Lig']]:[]),...ul.map(u=>[u,u])];
  const bar=`<div class="chips">${sek.map(([k,t])=>`<button class="chip ${LIG_SEC===k?'on':''}" data-ls="${esc(k)}">${esc(t)}</button>`).join('')}</div>`;
  if(LIG_SEC==='sl'){vLigSL();$('#ic').insertAdjacentHTML('afterbegin',bar)}
  else{const L=G.kulupler.filter(k=>LIG_SEC==='l1'?k.lig===2:(k.lig===0&&k.ulke===LIG_SEC)).sort((a,b)=>b.rep-a.rep);
@@ -559,3 +559,7 @@ function heyetToplanti(){const R=heyetRaporu();const ad=heyetSozcu();
  $$('.mbox a[data-oy]').forEach(x=>x.onclick=()=>{kapatModal();git('oyuncu',+x.dataset.oy)});
  $$('[data-hl]').forEach(b=>b.onclick=()=>{const id=+b.dataset.hl;G.liste[id]=1;kaydet();b.textContent='✅ Listede'});
  $$('[data-hs]').forEach(b=>b.onclick=()=>gonderModal(P(+b.dataset.hs),'sat'));$$('[data-hk]').forEach(b=>b.onclick=()=>gonderModal(P(+b.dataset.hk),'kira'))}
+
+/* metne dokununca Chrome'un arama çubuğu açılmasın */
+document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});
+document.addEventListener('selectstart',e=>{if(!e.target.closest||!e.target.closest('input,textarea,[contenteditable]'))e.preventDefault()});
