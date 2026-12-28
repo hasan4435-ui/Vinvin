@@ -176,7 +176,7 @@ function haftayiTamamla(){/* kalan maçlar + haftalık işlemler */const ben=G.m
 function haftalikIslemler(){const ben=G.menajer.kulup;
  for(const p of Object.values(G.oy)){if(p.k&&String(p.k).startsWith('YD'))continue;p.kond=clamp(p.kond+28,0,100);if(p.sak>0)p.sak--;if(p.ceza>0&&p._cy!==G.hafta)p.ceza=Math.max(0,p.ceza-1);
   if(p.y<=23&&p.ca<p.pa&&rnd()<.12){const k=K(p.k);const yeni=Math.min(p.pa,p.ca+1);ozellikOlcekle(p,yeni)}}
- finans();if(pencereAcik()){yapayTransferler();gelenTeklifler();if(rnd()<.35)avrupaTransfer()}gozlemciHafta();yonetimHafta();insaatHafta();olaylarHafta();sozTakip();vaatTakip();kiraRaporu();konusmaOlaylari();haberAkisi();if(G.menajer.kulup&&G.hafta>=1){const sm=benimSonrakiMac();if(sm&&((DERBI.includes(sm.rakip)&&DERBI.includes(G.menajer.kulup))||rnd()<.18))basinToplantisi('Basın toplantısı: '+K(sm.rakip).ad+' maçı öncesi',`${K(sm.rakip).ad} maçı öncesi gazeteciler sizi bekliyor.`)}
+ finans();if(pencereAcik()){yapayTransferler();gelenTeklifler();if(rnd()<.35)avrupaTransfer()}gozlemciHafta();yonetimHafta();insaatHafta();olaylarHafta();sozTakip();vaatTakip();kiraRaporu();moralHafta();konusmaOlaylari();haberAkisi();if(G.menajer.kulup&&G.hafta>=1){const sm=benimSonrakiMac();if(sm&&((DERBI.includes(sm.rakip)&&DERBI.includes(G.menajer.kulup))||rnd()<.18))basinToplantisi('Basın toplantısı: '+K(sm.rakip).ad+' maçı öncesi',`${K(sm.rakip).ad} maçı öncesi gazeteciler sizi bekliyor.`)}
  if([10,24,30,33].includes(G.hafta)&&ben){const bit=kadro(ben).filter(p=>p.sz<=G.yil+1&&!p.kiralik&&!p.genc);if(bit.length)mesaj('⏳ Sözleşmesi bitecekler: '+bit.length+' oyuncu',`Bu sezon sonunda sözleşmesi bitecek oyuncular:\n${bit.map(p=>`• ${p.ad} (${p.y}, ${MEVKI_AD[p.m]})`).join('\n')}\n\nKadro ekranının en üstünden tek tek ya da hepsini birden yenileyebilirsiniz.${(G.ayar||{}).otoSoz!==false?' Otomatik uzatma açık: önemli oyuncular sezon sonunda kendiliğinden uzatılacak.':''}`,'sozlesme')}
  if(false){const bit=kadro(ben||'').filter(p=>p.sz<=G.yil+1);if(bit.length)mesaj('Sözleşmeler',`Sezon sonunda sözleşmesi bitecek oyuncular: ${bit.map(p=>p.ad).join(', ')}.\nYenilemezseniz bedelsiz ayrılırlar. Oyuncu ekranından "Sözleşme yenile" diyebilirsiniz.`,'kadro')}
  if(G.hafta===2||G.hafta===19)mesaj('Transferde son hafta!','Transfer dönemi gelecek hafta sonunda kapanıyor. Almak ya da satmak istediğiniz oyuncu varsa acele edin.','transfer');
@@ -603,3 +603,27 @@ function geriCagir(p){const ben=G.menajer.kulup;if(!p.kiralik||p.kiralik.from!==
 const kiradakiler=()=>{const ben=G.menajer.kulup;return Object.values(G.oy).filter(p=>p.kiralik&&p.kiralik.from===ben&&p.k!==ben)};
 function kiraRaporu(){const L=kiradakiler();if(!L.length||![12,24,33].includes(G.hafta))return;
  mesaj('✈️ Kiralık oyuncu raporu',L.map(p=>{const m=p.s.m-(p.kiralik.m0||0),g=p.s.g-(p.kiralik.g0||0);return `• ${p.ad} (${K(p.k).ad}): ${m} maç${g?`, ${g} gol`:''}${m>=G.hafta*.6?' — düzenli oynuyor 👍':m<G.hafta*.25?' — az oynuyor ⚠️':''}`}).join('\n')+'\n\nSezon sonunda hepsi otomatik dönecek.','transfer')}
+
+/* ================= moral: mutsuzluk sebepleri ve çözümleri ================= */
+const MORAL_YUZ=m=>m>=16?'😄':m>=12?'🙂':m>=8?'😐':'😠';
+function mutsuzluk(p){const ben=G.menajer.kulup;if(p.k!==ben)return [];const S=[];const ilk=G.taktik.ilk11.includes(p.id);
+ if(!ilk&&!p.genc&&!p.sure&&!p.soz&&G.hafta>=3&&p.ca>=ust15(p))S.push({k:'forma',ad:'Forma bulamıyor',cz:'⬆️ Düzenli oynat'});
+ if(p.sure==='az'&&p.mor<10)S.push({k:'forma',ad:'Az oynamaktan mutsuz',cz:'🔁 Arada oynat'});
+ if(p.sz<=G.yil+1&&!p.genc)S.push({k:'sozlesme',ad:'Sözleşmesi bitiyor',cz:'✍ Sözleşme yenile'});
+ if(p.maas<maasHesap(p)*.8)S.push({k:'maas',ad:'Maaşını düşük buluyor',cz:'💶 Zam ver'});
+ if(G.liste[p.id])S.push({k:'liste',ad:'Transfer listesinde',cz:'Listeden çıkar'});
+ if(p._gitmek)S.push({k:'avrupa',ad:'Aklı Avrupa\'da',cz:'🤝 Teklif gelirse bırakırız de'});
+ if(p.kadroDisi)S.push({k:'kadrodisi',ad:'Kadro dışı bırakıldı',cz:'🤝 Affet, kadroya al'});
+ if(p.sak)S.push({k:'sakat',ad:'Sakatlık yüzünden moralsiz',cz:null});
+ return S}
+function mutsuzlukCoz(p,k){let s='';
+ if(k==='forma'){s=formaPlani(p,p.sure==='az'?'ara':'cok',true)}
+ else if(k==='sozlesme'){topluYenile([p]);moral(p,3);s=`${p.ad} yeni sözleşmeyi imzaladı (${p.sz} yazına kadar, ${para(p.maas)}/hafta).`}
+ else if(k==='maas'){p.maas=Math.round(maasHesap(p)*.95/50)*50;moral(p,4);s=`${p.ad}'ın maaşı ${para(p.maas)}/hafta oldu. Çok memnun.`}
+ else if(k==='liste'){delete G.liste[p.id];delete p.listede;moral(p,3);s=`${p.ad} transfer listesinden çıkarıldı. Rahatladı.`}
+ else if(k==='avrupa'){delete p._gitmek;moral(p,3);s=`${p.ad}: "Teşekkürler hocam, o zamana kadar her şeyimi vereceğim."`}
+ else if(k==='kadrodisi'){delete p.kadroDisi;moral(p,3);s=`${p.ad} affedildi ve kadroya döndü.`}
+ kaydet();return ekDuzelt(s)}
+/* her hafta: sebebi kalmayan oyuncunun morali yavaş yavaş düzelir, sebep sürerse yavaş düşer */
+function moralHafta(){const ben=G.menajer.kulup;if(!ben)return;for(const p of kadro(ben)){const S=mutsuzluk(p).filter(x=>x.k!=='sakat');
+ if(!S.length){if(p.mor<13)p.mor=clamp(p.mor+1,1,20)}else if(S.some(x=>x.k==='forma'||x.k==='maas'||x.k==='kadrodisi')&&p.mor>5&&G.hafta%2===0)p.mor=clamp(p.mor-1,1,20)}}
