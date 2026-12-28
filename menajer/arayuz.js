@@ -11,7 +11,7 @@ function paraInp(id,deger){return `<input id="${id}" class="inp parainp" inputmo
 function paraOku(id){const e=document.getElementById(id);return e?+String(e.value).replace(/\D/g,'')||0:0}
 function paraYaz(id,v){const e=document.getElementById(id);if(!e)return;e.value=nokta(v);const o=document.getElementById(id+'_o');if(o)o.textContent='= '+para(+v||0)}
 document.addEventListener('input',e=>{const t=e.target;if(!t.classList||!t.classList.contains('parainp'))return;const v=+String(t.value).replace(/\D/g,'')||0;const sondan=t.value.length-(t.selectionStart||0);t.value=v?nokta(v):'';try{const p=Math.max(0,t.value.length-sondan);t.setSelectionRange(p,p)}catch(_){}const o=document.getElementById(t.id+'_o');if(o)o.textContent='= '+para(v)});
-function modal(html,sinif=''){kapatModal();const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="mbox ${sinif}">${html}</div>`;document.body.appendChild(m);m.onclick=e=>{if(e.target===m)kapatModal()};return m}
+function modal(html,sinif=''){if(!$('.modal'))gecmisEkle();kapatModal();const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="mbox ${sinif}">${html}</div>`;document.body.appendChild(m);m.onclick=e=>{if(e.target===m)kapatModal()};return m}
 function kapatModal(){const m=$('.modal');if(m)m.remove()}
 const UYRUK={TUR:'TÜR',BRA:'BRE',COL:'KOL',ITA:'İTA',ROU:'ROM',POL:'POL',FRA:'FRA',SEN:'SEN',MEX:'MEK',POR:'POR',ISR:'İSR',BIH:'BOS',COD:'KON',EGY:'MIS',SVN:'SLO',BEL:'BEL',GUI:'GİN',ARG:'ARJ',TUN:'TUN',AUS:'AVU',BLR:'BEY',GHA:'GAN',MKD:'MAK',BUL:'BUL',ALB:'ARN',NGA:'NİJ',SCG:'SIR',UKR:'UKR',RUS:'RUS',CRO:'HIR',KOR:'KOR',CMR:'KAM',GER:'ALM',SVK:'SLV',FIN:'FİN',HUN:'MAC',SWE:'İSV',NED:'HOL',GEO:'GÜR',RSA:'GAF',ALG:'CEZ',MLI:'MAL',CIV:'FİL',CZE:'ÇEK',DEN:'DAN',URU:'URU',CHI:'ŞİL',PAR:'PAR'};
 const uy=u=>UYRUK[u]||u||'';
@@ -24,7 +24,7 @@ function rozet(p){let s='';if(p.sure&&G&&p.k===G.menajer.kulup)s+=`<span class="
 const MENU=[['gelen','Gelen Kutusu'],['kadro','Kadro'],['taktik','Taktik'],['fikstur','Fikstür'],['lig','Lig'],['kupa','Kupalar 🏆'],['transfer','Transfer'],['milli','Milli Takım'],['gozlemci','Gözlemci'],['altyapi','Altyapı'],['finans','Finans'],['kulup','Kulüp'],['kariyer','Kariyer'],['ayar','Ayarlar']];
 const SKR={};let SKR_DON=false;const skrAnahtar=()=>EKRAN+'|'+(PARAM??'')+(EKRAN==='transfer'&&typeof TF!=='undefined'?TF.sek:'');
 function skrKaydet(){if(EKRAN)SKR[skrAnahtar()]=scrollY}
-function git(e,p,geriEkle=true){skrKaydet();SKR_DON=PARAM==null&&p==null&&e===EKRAN;if(p==null)SKR_DON=true;if(geriEkle&&EKRAN)GERI.push([EKRAN,PARAM]);if(GERI.length>30)GERI.shift();EKRAN=e;PARAM=p;ciz()}
+function git(e,p,geriEkle=true){skrKaydet();SKR_DON=PARAM==null&&p==null&&e===EKRAN;if(p==null)SKR_DON=true;if(geriEkle&&EKRAN){GERI.push([EKRAN,PARAM]);gecmisEkle()}if(GERI.length>30)GERI.shift();EKRAN=e;PARAM=p;ciz()}
 function geri(){const g=GERI.pop();if(g){skrKaydet();EKRAN=g[0];PARAM=g[1];SKR_DON=true;ciz()}}
 function ciz(){if(!G)return vBaslangic();const ben=benimKulup();const ok=G.gelen.filter(m=>!m.ok).length;
  const r1=ben?ben.r1:'#2c3e5c',r2=ben?ben.r2:'#fff';
@@ -397,3 +397,13 @@ function siradakiMac(){const ben=G.menajer.kulup;if(!ben||!G.fikstur)return '';l
 /* kaybedilen maçı tekrar oyna: maç öncesine dön */
 function macTekrar(){if(!MAC_YEDEK)return;const m=modal(`<h3>🔁 Maçı tekrar oyna</h3><p>Bu maç hiç oynanmamış gibi maç öncesine dönülecek. Skor, sakatlıklar ve kartlar silinecek.</p><div class="row"><button class="btn ghost" id="vz">Vazgeç</button><button class="btn" id="ev">Tekrar oyna</button></div>`);
  $('#vz').onclick=kapatModal;$('#ev').onclick=()=>{kapatModal();if(CANLI)clearTimeout(CANLI.t);G=JSON.parse(MAC_YEDEK);CANLI=null;kaydet();G.istat.tekrar=(G.istat.tekrar||0)+1;const L=haftaMaclari();if(L.length){toast('Maç yeniden başlıyor!');macBaslat(L[0])}else ciz()}}
+
+/* telefonun geri hareketi (kenardan sağa çekme / geri tuşu): önce açık pencereyi kapatır, sonra önceki ekrana döner */
+function gecmisEkle(){try{history.pushState({td:Date.now()},'')}catch(e){}}
+addEventListener('popstate',()=>{if($('.modal')){kapatModal();return}if(GERI.length){geri();return}
+ /* geri gidecek ekran yoksa ana ekrana dön, uygulama kapanmasın */
+ if(EKRAN!=='gelen'&&G&&G.menajer){EKRAN='gelen';PARAM=null;ciz();gecmisEkle()}else if(G&&G.menajer){gecmisEkle()}});
+try{history.replaceState({td:0},'');gecmisEkle()}catch(e){}
+/* iPhone uygulama modunda: ekranın sol kenarından sağa çekince geri */
+(()=>{let x0=null,y0=0;addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX<30?t.clientX:null;y0=t.clientY},{passive:true});
+ addEventListener('touchend',e=>{if(x0==null)return;const t=e.changedTouches[0];if(t.clientX-x0>70&&Math.abs(t.clientY-y0)<60)history.back();x0=null},{passive:true})})();
