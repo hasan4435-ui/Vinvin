@@ -27,8 +27,9 @@ const YD_KULUP={BRA:['Porto Alegre AC','Recife EC','Campinas FC','Curitiba SC'],
 const PROF={K:{bit:.25,pas:.55,tek:.4,hiz:.55,day:.7,mar:.3,kap:.3,kaf:.45,kar:.9,poz:.95,ref:1.08,hav:1,bir:1},D:{bit:.45,pas:.75,tek:.7,hiz:.9,day:.95,mar:1.1,kap:1.1,kaf:1.05,kar:.95,poz:1.08,ref:.15,hav:.15,bir:.15},
  M:{bit:.75,pas:1.1,tek:1.05,hiz:.9,day:1,mar:.75,kap:.85,kaf:.7,kar:1.08,poz:.9,ref:.15,hav:.15,bir:.15},F:{bit:1.15,pas:.8,tek:1,hiz:1,day:.9,mar:.4,kap:.45,kaf:.95,kar:.95,poz:.75,ref:.15,hav:.15,bir:.15}};
 /* ---------- yardımcılar ---------- */
-const K=id=>G.kulupler.find(k=>k.id===id);
-const P=id=>G.oy[id];
+var NAT_OY={},NAT_K={};
+const K=id=>G.kulupler.find(k=>k.id===id)||NAT_K[id];
+const P=id=>G.oy[id]||NAT_OY[id];
 const kadro=kid=>Object.values(G.oy).filter(p=>p.k===kid);
 const benimKulup=()=>G.menajer.kulup&&K(G.menajer.kulup);
 const sezonAd=()=>G.yil+'/'+String(G.yil+1).slice(2);
@@ -532,7 +533,7 @@ function avrHafta(w){if(!G.avr)return;const ben=G.menajer.kulup;const W=G.avr.ma
 function avrGecen(){const t=G.sonTablo||tablo();return {lig:t.map(x=>x.id),ligS:t[0]&&t[0].id,kupaS:G.kupa&&G.kupa.sampiyon,slS:G.avr&&G.avr.sl&&G.avr.sl.sampiyon,uefaS:G.avr&&G.avr.uefa&&G.avr.uefa.sampiyon}}
 function avrIlk(){/* 2002/03: 2001/02 sonuçlarına göre */const g={lig:['gs','fb','bjk','ts','kocaeli'].filter(K),ligS:'gs',kupaS:'kocaeli'};avrKur(g)}
 function avrEskiKayit(){if(G.avr)return;if(G.yil===2002)avrIlk();else avrKur({lig:ligKulupleri().sort((a,b)=>b.rep-a.rep).map(k=>k.id)});for(let w=1;w<G.hafta;w++)avrHafta(w)}
-function macEtiket(rec){if(rec.m&&rec.m.c)return AVR_AD[rec.m.c]+' · '+rec.m.tur;return rec.kupa?'Türkiye Kupası · '+KUPA_HAFTA[G.hafta]:'Süper Lig · '+G.hafta+'. hafta'}
+function macEtiket(rec){if(rec.milli)return '🇹🇷 Milli maç · '+rec.milli.tur;if(rec.m&&rec.m.c)return AVR_AD[rec.m.c]+' · '+rec.m.tur;return rec.kupa?'Türkiye Kupası · '+KUPA_HAFTA[G.hafta]:'Süper Lig · '+G.hafta+'. hafta'}
 
 /* ================= stadyum, tesis ve yönetim kurulu ================= */
 const STAD_PROJE=[{id:'k5',ad:'Tribün ekleme (+5.000 koltuk)',ek:5000,m:6e6,h:16},{id:'k10',ad:'Yeni kale arkası tribünü (+10.000)',ek:10000,m:11e6,h:28},{id:'k20',ad:'Stadı baştan yap (+20.000)',ek:20000,m:22e6,h:45},{id:'loca',ad:'VIP locaları (gelir +%15)',loca:1,m:4e6,h:12},{id:'tesis',ad:'Antrenman tesisi yenile (gelişim ↑)',tesis:2,m:3e6,h:10},{id:'altyapi',ad:'Altyapı akademisi (genç kalitesi ↑)',altyapi:2,m:2.5e6,h:10},
@@ -770,14 +771,7 @@ function milliBirak(){const M=milli();M.aktif=false;haber(`🇹🇷 ${G.menajer.
 function milliGuc(){const M=milli();const L=M.kadro.map(P).filter(p=>p&&!p.sak).sort((a,b)=>b.ca-a.ca);const by={K:[],D:[],M:[],F:[]};for(const p of L)by[grupOf(p.m)].push(p);
  const on=[...by.K.slice(0,1),...by.D.slice(0,4),...by.M.slice(0,4),...by.F.slice(0,2)];if(on.length<11)return on.reduce((a,p)=>a+p.ca,0)/11*.85;return on.reduce((a,p)=>a+p.ca*(.92+.08*p.mor/20),0)/11}
 function poi(l){let L=Math.exp(-Math.max(.05,l)),k=0,p=1;do{k++;p*=rnd()}while(p>L);return k-1}
-function milliHafta(){const M=milli();if(!M.aktif)return;milliFikstur();const mc=M.maclar.find(x=>x.h===G.hafta&&!x.oyn);if(!mc)return;
- const biz=milliGuc(),fark=biz-mc.g+(mc.ev?3:-2);const a=poi(1.25+fark*.06),y=poi(1.05-fark*.05);mc.oyn=true;mc.a=a;mc.y=y;
- const sn=a>y?'G':a<y?'M':'B';const d=sn==='G'?(mc.g>=78?8:4):sn==='M'?(mc.g<=60?-14:-6):(mc.g>=78?3:-1);M.guven=clamp(M.guven+d,0,100);G.menajer.itibar=clamp(G.menajer.itibar+(sn==='G'?(mc.g>=78?3:1):sn==='M'?-1:0),0,100);
- for(const id of M.kadro){const p=P(id);if(!p)continue;moral(p,sn==='G'?1:0);p.kond=clamp(p.kond-8,0,100);if(rnd()<.015&&!p.sak){p.sak=ri(1,3);if(p.k===G.menajer.kulup)mesaj('Milli maçta sakatlık: '+p.ad,`${p.ad} milli maçta sakatlandı, ${p.sak} hafta yok.`,'sakat',{p:p.id})}}
- const skor=mc.ev?`Türkiye ${a}-${y} ${mc.rk}`:`${mc.rk} ${y}-${a} Türkiye`;
- mesaj(`🇹🇷 ${mc.tur}: ${skor}`,`${sn==='G'?'Galibiyet! Ay-yıldızlılar sahadan başı dik ayrıldı.':sn==='B'?'Beraberlik.':'Mağlubiyet. Basın sert eleştirdi.'}\n\nFederasyonun güveni: %${Math.round(M.guven)}`,'mac');
- haber(`🇹🇷 ${mc.tur}: ${skor}`);
- if(M.guven<15&&!G.hile.torpil){M.aktif=false;mesaj('Milli takım görevi sona erdi','TFF, kötü sonuçlar nedeniyle milli takım görevinize son verdi.','yonetim');haber(`🇹🇷 TFF, ${G.menajer.ad} ile yolları ayırdı.`);G.menajer.itibar=clamp(G.menajer.itibar-4,0,100)}}
+function milliHafta(){const M=milli();if(!M.aktif)return;milliFikstur();const mc=M.maclar.find(x=>x.h===G.hafta&&!x.oyn);if(!mc)return;const R=macSimule(milliMacHazirla(mc));const s=R.e==='MILLI_TR'?'e':'d';milliSonucUygula(mc,s==='e'?R.se:R.sd,s==='e'?R.sd:R.se,R)}
 /* ================= beğenen kulüplerden iş teklifi (çalışırken de) ================= */
 function isTeklifHafta(){const ben=G.menajer.kulup;if(!ben||G.hafta<6)return;if(rnd()>(G.hile.torpil?.08:.03))return;const bk=K(ben);const t=tablo();
  const A=ligKulupleri().filter(k=>k.id!==ben&&!G.menajer.teklifler.includes(k.id)&&k.rep<=G.menajer.itibar+12&&k.rep>=bk.rep-6);if(!A.length)return;const k=pick(A);
@@ -828,3 +822,75 @@ function heyetRaporHafta(){const ben=G.menajer.kulup;if(!ben||G.hafta<2||G.hafta
  if(R.yildiz.length){t.push('','Takımı güçlendirecek oyuncular:');for(const x of R.yildiz)t.push(`• ${x.g}: <a data-oy="${x.p.id}">${x.p.ad}</a> (${x.p.y}, ${x.p.yk||K(x.p.k)?.ad||''}, ${para(deger(x.p))}) — ${x.yerine.ad}'dan daha iyi`)}
  if(R.uyumsuz.length){t.push('','Felsefemize uymayan oyuncular:');for(const x of R.uyumsuz)t.push(`• <a data-oy="${x.p.id}">${x.p.ad}</a> (${MEVKI_AD[x.p.m]})${x.alt.length?' → yerine önerimiz: '+x.alt.map(a=>`<a data-oy="${a.id}">${a.ad}</a> (${a.yk||K(a.k)?.ad||''}, ${para(deger(a))})`).join(' ya da '):''}`)}
  t.push('','Ayrıntılar için Teknik Ekip ekranında "Toplantı yap" tuşuna basın.');mesaj('📋 Teknik heyet raporu',t.join('\n'),'gozlem')}
+
+/* ================= milli takımı kulüp gibi yönetmek ================= */
+const NAT_KOD={'Brezilya':'BRA','Fransa':'FRA','Arjantin':'ARG','İspanya':'ESP','İtalya':'ITA','İngiltere':'ENG','Almanya':'GER','Hollanda':'NED','Portekiz':'POR','Çek Cumhuriyeti':'CZE','Hırvatistan':'CRO','Danimarka':'DEN','İsveç':'SWE','Güney Kore':'KOR','Belçika':'BEL','Romanya':'ROU','Rusya':'RUS','Ukrayna':'UKR','Japonya':'JPN','Yunanistan':'GRE','İskoçya':'SCO','Polonya':'POL','Slovakya':'SVK','Bulgaristan':'BUL','Makedonya':'MKD','Lihtenştayn':'LIE'};
+const NAT_RENK={BRA:['#f7d117','#1a8a3a'],FRA:['#1d3b8f','#ffffff'],ARG:['#75aadb','#ffffff'],ESP:['#c60b1e','#ffc400'],ITA:['#1f5fbf','#ffffff'],ENG:['#ffffff','#1d2a5b'],GER:['#ffffff','#111111'],NED:['#ff7f00','#ffffff'],POR:['#a50f1e','#0a6b2b'],CZE:['#d7141a','#11457e'],CRO:['#e2001a','#ffffff'],DEN:['#c8102e','#ffffff'],SWE:['#fecc00','#005293'],KOR:['#cd2e3a','#0047a0'],BEL:['#e30613','#000000'],ROU:['#fcd116','#002b7f'],RUS:['#ffffff','#d52b1e'],UKR:['#ffd500','#005bbb'],JPN:['#1b3a8f','#ffffff'],GRE:['#0d5eaf','#ffffff'],SCO:['#1d2a5b','#ffffff'],POL:['#ffffff','#dc143c'],SVK:['#ffffff','#0b4ea2'],BUL:['#ffffff','#00966e'],MKD:['#d20000','#ffe600'],LIE:['#002b7f','#ce1126']};
+const NAT_ISIM={en:[['James','John','David','Michael','Paul','Steven','Gary','Lee','Mark','Daniel','Craig','Neil'],['Smith','Jones','Taylor','Brown','Wilson','Walker','Wright','Hughes','Clarke','Hall','Reid','Moore']],
+ es:[['Carlos','Javier','Diego','Pablo','Sergio','Luis','Juan','Raúl','Miguel','Andrés','Rubén','Iván'],['García','Fernández','López','Martínez','Sánchez','Pérez','Gómez','Ruiz','Díaz','Torres','Vidal','Romero']],
+ pt:[['João','Pedro','Rui','Paulo','Nuno','Bruno','Ricardo','Tiago','Marcos','André','Fábio','Hugo'],['Silva','Santos','Costa','Pereira','Oliveira','Sousa','Ferreira','Rodrigues','Almeida','Lima','Carvalho','Gomes']],
+ it:[['Marco','Luca','Andrea','Paolo','Francesco','Alessandro','Simone','Davide','Matteo','Stefano'],['Rossi','Russo','Ferrari','Esposito','Bianchi','Romano','Colombo','Ricci','Marino','Greco']],
+ de:[['Thomas','Michael','Stefan','Jan','Lars','Peter','Martin','Erik','Jens','Frank','Sven','Tobias'],['Müller','Schmidt','Jansen','Larsen','Nielsen','Andersson','Peeters','Weber','Becker','Hansen','Vogt','Frick']],
+ fr:[['Julien','Nicolas','Sébastien','Olivier','Laurent','Christophe','Frédéric','Mathieu','Yann','Cédric'],['Martin','Bernard','Dubois','Moreau','Simon','Michel','Lefebvre','Leroy','Roux','Fournier']],
+ sl:[['Jan','Petr','Ivan','Marek','Tomáš','Andrej','Dmitri','Nikola','Pavel','Milan','Goran','Viktor'],['Novák','Horvat','Kovač','Petrov','Ivanov','Nowak','Popescu','Dimitrov','Svoboda','Kolar','Stojanov','Marić']],
+ gr:[['Giorgos','Nikos','Kostas','Dimitris','Angelos','Vasilis'],['Papadopoulos','Georgiou','Nikolaou','Vlachos','Antoniou','Christou']],
+ kr:[['Min-jun','Sung-ho','Jae-won','Dong-hyun','Young-soo'],['Kim','Lee','Park','Choi','Jung','Kang']],
+ jp:[['Takashi','Hiroshi','Kenji','Daisuke','Yuji','Koji'],['Suzuki','Tanaka','Sato','Nakamura','Yamamoto','Ito']]};
+const NAT_DIL={ENG:'en',SCO:'en',ESP:'es',ARG:'es',POR:'pt',BRA:'pt',ITA:'it',GER:'de',NED:'de',BEL:'de',DEN:'de',SWE:'de',LIE:'de',FRA:'fr',CZE:'sl',SVK:'sl',CRO:'sl',RUS:'sl',UKR:'sl',POL:'sl',BUL:'sl',MKD:'sl',ROU:'sl',GRE:'gr',KOR:'kr',JPN:'jp'};
+function sr(seed){let s=seed%2147483647;if(s<=0)s+=2147483646;return ()=>(s=s*16807%2147483647)/2147483647}
+function hashStr(t){let h=7;for(const c of String(t))h=(h*31+c.charCodeAt(0))%1000003;return h}
+function trKulup(){if(!NAT_K.MILLI_TR)NAT_K.MILLI_TR={id:'MILLI_TR',ad:'Türkiye',r1:'#e30a17',r2:'#ffffff',stad:'İnönü Stadı',sehir:'İstanbul',kap:32000,taraftar:18,rep:78,lig:9,milli:1};return NAT_K.MILLI_TR}
+function natKulup(ad,g){const id='NAT:'+ad;if(!NAT_K[id]){const kod=NAT_KOD[ad]||'ENG';const r=NAT_RENK[kod]||['#444','#fff'];NAT_K[id]={id,ad,r1:r[0],r2:r[1],stad:ad+' Milli Stadı',sehir:ad,kap:40000,taraftar:14,rep:g,lig:9,milli:1}}return NAT_K[id]}
+/* rakip milli kadro: o ülkenin oyundaki gerçek oyuncuları + eksikler için uydurma oyuncular */
+function natKadro(ad,g){const kod=NAT_KOD[ad]||'ENG';const gercek=Object.values(G.oy).filter(p=>p.u===kod&&p.y>=18&&p.ca>=g-25).sort((a,b)=>b.ca-a.ca).slice(0,20);
+ const ihtiyac={K:3,D:7,M:7,F:4};const L=gercek.map(p=>p.id);const rn=sr(hashStr(ad)+G.yil);const dil=NAT_ISIM[NAT_DIL[kod]||'en'];const mev={K:['GK'],D:['DC','DC','DR','DL'],M:['MC','DM','MR','ML','AMC'],F:['FC']};let n=0;
+ for(const gr of ['K','D','M','F']){let var_=gercek.filter(p=>grupOf(p.m)===gr).length;while(var_<ihtiyac[gr]){const id=-(hashStr(ad)*100+(n++));if(!NAT_OY[id]){const m=mev[gr][Math.floor(rn()*mev[gr].length)];const ca=clamp(Math.round(g-5+(rn()*8-4)),35,92);const at={};for(const k of ATTR)at[k]=clamp(Math.round(ca/5*PROF[gr][k]+(rn()*4.4-2.2)),1,20);
+    const p={id,ad:dil[0][Math.floor(rn()*dil[0].length)]+' '+dil[1][Math.floor(rn()*dil[1].length)],u:kod,y:20+Math.floor(rn()*12),m,k:null,ca,pa:ca,a:at,uydurma:1};ilkle(p);p.maas=0;NAT_OY[id]=p}L.push(id);var_++}}
+ return L}
+function milliTaktik(){const M=milli();if(!M.taktik)M.taktik={diz:G.felsefe?FELSEFE[G.felsefe].diz:'4-4-2',zih:'dengeli',ilk:[],yed:[],oto:true};return M.taktik}
+function listeEnIyi(ids,diz){const S=DIZILIS[diz||'4-4-2'];const L=ids.map(P).filter(p=>p&&!p.sak&&!(p.ceza>0&&!p.uydurma));const kul=new Set(),ilk=[];
+ const sira=S.map((s,i)=>({s,i})).sort((a,b)=>(a.s==='GK'?-1:0)-(b.s==='GK'?-1:0));
+ for(const {s,i} of sira){let best=null,bv=-1;for(const p of L){if(kul.has(p.id))continue;const v=p.ca*(.9+.1*p.kond/100)*uygun(p.m,s);if(v>bv){bv=v;best=p}}if(best){kul.add(best.id);ilk[i]=best.id}}
+ const yed=L.filter(p=>!kul.has(p.id)).sort((a,b)=>b.ca-a.ca);const yd=[];const gk=yed.find(p=>p.m==='GK');if(gk)yd.push(gk.id);for(const p of yed)if(yd.length<7&&!yd.includes(p.id))yd.push(p.id);
+ return {ilk11:ilk.filter(Boolean),yedek:yd}}
+function milliKadroGecerli(){const M=milli(),T=milliTaktik();M.kadro=M.kadro.filter(id=>P(id));
+ if(T.oto!==false||T.ilk.length<11||T.ilk.some(id=>!M.kadro.includes(id)||(P(id)&&P(id).sak))){if(T.oto===false&&T.ilk.length){const ok=T.ilk.filter(id=>M.kadro.includes(id)&&P(id)&&!P(id).sak);const b=listeEnIyi(M.kadro,T.diz);for(const id of b.ilk11)if(ok.length<11&&!ok.includes(id))ok.push(id);T.ilk=ok.slice(0,11)}else{const b=listeEnIyi(M.kadro,T.diz);T.ilk=b.ilk11}}
+ T.yed=M.kadro.filter(id=>!T.ilk.includes(id)&&P(id)&&!P(id).sak).sort((a,b)=>P(b).ca-P(a).ca).slice(0,7)}
+function milliBuHafta(){const M=milli();if(!M.aktif||!G.menajer.kulup)return null;milliFikstur();return M.maclar.find(x=>x.h===G.hafta&&!x.oyn)||null}
+function milliMacHazirla(mc){trKulup();const rk=natKulup(mc.rk,mc.g);const T=milliTaktik();milliKadroGecerli();const nk=natKadro(mc.rk,mc.g);const rdiz=mc.g>=80?'4-3-3':mc.g<=55?'5-4-1':'4-4-2';const rb=listeEnIyi(nk,DIZILIS[rdiz]?rdiz:'4-4-2');
+ const tr={ilk:T.ilk.slice(),yed:T.yed.slice(),diz:T.diz,zih:T.zih},ra={ilk:rb.ilk11,yed:rb.yedek,diz:DIZILIS[rdiz]?rdiz:'4-4-2',zih:mc.g-milliGuc()>8?'hucum':milliGuc()-mc.g>10?'savunma':'dengeli'};
+ const e=mc.ev?'MILLI_TR':rk.id,d=mc.ev?rk.id:'MILLI_TR';
+ return {e,d,kupa:false,milli:true,dk:0,se:0,sd:0,olay:[],T:{e:mc.ev?tr:ra,d:mc.ev?ra:tr},deg:{e:0,d:0},kart:{},gol:{},asist:{},bitti:false,ist:{e:{sut:0,isabet:0,top:0},d:{sut:0,isabet:0,top:0}}}}
+function milliSonucUygula(mc,a,y,M){const Mi=milli();mc.oyn=true;mc.a=a;mc.y=y;const sn=a>y?'G':a<y?'M':'B';
+ const d=sn==='G'?(mc.g>=78?8:4):sn==='M'?(mc.g<=60?-14:-6):(mc.g>=78?3:-1);Mi.guven=clamp(Mi.guven+d,0,100);G.menajer.itibar=clamp(G.menajer.itibar+(sn==='G'?(mc.g>=78?3:1):sn==='M'?-1:0),0,100);
+ const oyn=M?new Set([...M.T[M.e==='MILLI_TR'?'e':'d'].ilk,...Object.keys(M.oynayan||{}).map(Number)]):new Set(Mi.kadro);
+ for(const id of Mi.kadro){const p=G.oy[id];if(!p)continue;if(oyn.has(id)){p.milliM=(p.milliM||0)+1;p.kond=clamp(p.kond-ri(10,18),35,100)}if(M&&M.gol[id])p.milliG=(p.milliG||0)+M.gol[id];moral(p,sn==='G'?1:sn==='M'&&oyn.has(id)?-1:0);
+  if(!M&&rnd()<.015&&!p.sak){p.sak=ri(1,3)}}
+ const skor=mc.ev?`Türkiye ${a}-${y} ${mc.rk}`:`${mc.rk} ${y}-${a} Türkiye`;const golcu=M?Object.entries(M.gol).filter(([id])=>G.oy[id]&&Mi.kadro.includes(+id)).map(([id,n])=>G.oy[id].ad+(n>1?' ('+n+')':'')).join(', '):'';
+ mesaj(`🇹🇷 ${mc.tur}: ${skor}`,`${sn==='G'?'Galibiyet! Ay-yıldızlılar sahadan başı dik ayrıldı.':sn==='B'?'Beraberlik.':'Mağlubiyet. Basın sert eleştirdi.'}${golcu?'\nGollerimiz: '+golcu:''}\n\nFederasyonun güveni: %${Math.round(Mi.guven)}`,'mac');
+ haber(`🇹🇷 ${mc.tur}: ${skor}${golcu?' — gol: '+golcu:''}`);
+ if(Mi.guven<15&&!G.hile.torpil){Mi.aktif=false;mesaj('Milli takım görevi sona erdi','TFF, kötü sonuçlar nedeniyle milli takım görevinize son verdi.','yonetim');haber(`🇹🇷 TFF, ${G.menajer.ad} ile yolları ayırdı.`);G.menajer.itibar=clamp(G.menajer.itibar-4,0,100)}}
+function milliMacSonuc(rec,M){const s=M.e==='MILLI_TR'?'e':'d';const a=s==='e'?M.se:M.sd,y=s==='e'?M.sd:M.se;milliSonucUygula(rec.milli,a,y,M);G.sonMilli={rk:rec.milli.rk,a,y,ev:rec.milli.ev}}
+/* milli oyuncuyla konuşma */
+function milliKonus(p,ne){const Mi=milli();let s='';const icinde=Mi.kadro.includes(p.id);
+ if(ne==='guven'){moral(p,3);s=`${p.ad}: "Teşekkürler hocam, ay-yıldızlı formayı onurla taşıyacağım."`}
+ else if(ne==='kaptan'){Mi.kaptan=p.id;moral(p,4);s=`${p.ad} milli takımın yeni kaptanı! "Bu benim için büyük onur."`;haber(`🇹🇷 ${p.ad} A Milli Takım'ın kaptanı oldu.`)}
+ else if(ne==='form'){if(p.mor>=12){moral(p,1);s=`${p.ad}: "Haklısınız hocam, kulübümde daha çok çalışacağım."`}else{moral(p,-2);s=`${p.ad} bozuldu: "Ben elimden geleni yapıyorum."`}}
+ else if(ne==='takip'){moral(p,icinde?0:2);s=`${p.ad}: "Çağrılmak için her şeyi yapacağım hocam."`}
+ else if(ne==='rol'){moral(p,1);s=`${p.ad}: "Hangi mevkide isterseniz oynarım hocam."`}
+ kaydet();return ekDuzelt(s)}
+/* milli teknik heyet toplantısı */
+function milliHeyet(){const Mi=milli();const R={notlar:[],degis:[]};const K2=Mi.kadro.map(P).filter(Boolean);
+ const T=milliTaktik();milliKadroGecerli();const ilk=T.ilk.map(P).filter(Boolean);const grp={K:'Kaleci',D:'Savunma',M:'Orta saha',F:'Forvet'};
+ const go={};for(const g in grp){const a=ilk.filter(p=>grupOf(p.m)===g);go[g]=a.length?a.reduce((s,p)=>s+p.ca,0)/a.length:0}const zay=Object.keys(grp).filter(g=>go[g]).sort((a,b)=>go[a]-go[b])[0];
+ if(zay)R.notlar.push(`İlk 11'de en zayıf bölgemiz ${grp[zay].toLocaleLowerCase('tr')}.`);
+ const sak=K2.filter(p=>p.sak);if(sak.length)R.notlar.push(`Kadroda sakat olanlar: ${sak.map(p=>p.ad).join(', ')}. Yerlerine oyuncu çağıralım.`);
+ const formsuz=K2.filter(p=>p.s&&p.s.m>=4&&p.s.r/p.s.m<6.5);if(formsuz.length)R.notlar.push(`Kulübünde formsuz olanlar: ${formsuz.map(p=>p.ad).join(', ')}.`);
+ const sonraki=Mi.maclar.find(x=>!x.oyn);if(sonraki){const nk=natKadro(sonraki.rk,sonraki.g).map(P).filter(p=>p&&!p.uydurma).sort((a,b)=>b.ca-a.ca).slice(0,3);const fark=milliGuc()-sonraki.g;
+  R.notlar.push(`Sıradaki rakip ${sonraki.rk} (${sonraki.ev?'iç saha':'deplasman'}). ${fark>6?'Biz daha güçlüyüz, hücum oynayalım.':fark<-6?'Onlar bizden güçlü, dengeli ya da savunmacı oynayalım.':'Güçler denk, ayrıntılar belirleyecek.'}${nk.length?' Dikkat edilecekler: '+nk.map(p=>p.ad).join(', ')+'.':''}`)}
+ if(G.felsefe){const u=ilk.length?Math.round(ilk.reduce((s,p)=>s+uyum(p),0)/ilk.length*5):0;R.notlar.push(`İlk 11'in felsefemize (${FELSEFE[G.felsefe].ad}) uyumu %${u}.`)}
+ const dis=Object.values(G.oy).filter(p=>p.u==='TUR'&&!p.genc&&p.y>=17&&!Mi.kadro.includes(p.id)&&!p.sak);const ic=K2.slice();
+ for(const g of ['K','D','M','F']){const icg=ic.filter(p=>grupOf(p.m)===g).sort((a,b)=>a.ca-b.ca);const en=icg[0];if(!en)continue;const al=dis.filter(p=>grupOf(p.m)===g&&p.ca>=en.ca+3).sort((a,b)=>b.ca+(G.felsefe?uyum(b):0)-a.ca-(G.felsefe?uyum(a):0))[0];if(al)R.degis.push({cik:en,al,g:grp[g]})}
+ for(const p of sak){const al=dis.filter(x=>grupOf(x.m)===grupOf(p.m)&&!R.degis.some(d=>d.al.id===x.id)).sort((a,b)=>b.ca-a.ca)[0];if(al)R.degis.push({cik:p,al,g:'Sakat yerine'})}
+ return R}
+function milliDegistir(cik,al){const Mi=milli();Mi.kadro=Mi.kadro.filter(x=>x!==cik);if(!Mi.kadro.includes(al))Mi.kadro.push(al);const T=milliTaktik();T.ilk=T.ilk.filter(x=>x!==cik);milliKadroGecerli();kaydet()}
