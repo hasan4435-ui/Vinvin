@@ -204,7 +204,7 @@ function vFikstur(){const ben=G.menajer.kulup;const R=[];
 let HSEC=null;
 function haftaSecici(){const h=HSEC||Math.max(1,Math.min(SEZ_HAFTA,G.hafta>0?G.hafta-1||1:1));setTimeout(()=>{const s=$('#hs');if(s)s.onchange=e=>{HSEC=+e.target.value;vFikstur()}},0);
  return `<select id="hs" class="inp">${G.fikstur.map((_,i)=>`<option value="${i+1}"${i+1===h?' selected':''}>${i+1}. hafta</option>`).join('')}</select><table class="tbl">${G.fikstur[h-1].map(m=>`<tr><td class="sag">${klLink(m.e)}</td><td class="c"><b>${m.oyn?m.se+' - '+m.sd:'v'}</b></td><td>${klLink(m.d)}</td></tr>`).join('')}</table>`}
-let LIG_SEC='sl';
+var LIG_SEC='sl';
 function vLig(){const ul=[...new Set(G.kulupler.filter(k=>k.lig===0).map(k=>k.ulke))];const sek=[['sl','🇹🇷 Süper Lig'],...(G.kulupler.some(k=>k.lig===2)?[['l1','🇹🇷 1. Lig']]:[]),...ul.map(u=>[u,u])];
  const bar=`<div class="chips">${sek.map(([k,t])=>`<button class="chip ${LIG_SEC===k?'on':''}" data-ls="${esc(k)}">${esc(t)}</button>`).join('')}</div>`;
  if(LIG_SEC==='sl'){vLigSL();$('#ic').insertAdjacentHTML('afterbegin',bar)}
@@ -390,7 +390,7 @@ function kulupEditor(k){const m=modal(`<h3>Düzenle: ${esc(k.ad)}</h3><label>Ad<
 if(yukle())ciz();else{G=null;ciz()}
 
 /* ---------- milli takım ---------- */
-let MILLI_SEK='kadro';
+var MILLI_SEK='kadro';
 function vMilli(){const Mi=milli();if(!Mi.aktif)return vMilliEski();milliFikstur();milliKadroGecerli();
  const sek=[['kadro','👥 Kadro'],['taktik','📋 Taktik'],['heyet','🗣 Teknik heyet'],['maclar','📅 Maçlar']];
  const bar=`<div class="chips">${sek.map(([k,t])=>`<button class="chip ${MILLI_SEK===k?'on':''}" data-ms="${k}">${t}</button>`).join('')}</div>`;
@@ -546,7 +546,7 @@ function alternatifModal(p){const ara=p.m==='DR'||p.m==='DL'?'DRL':p.m==='MR'||p
   <p class="mut">Daha fazlası için bir gözlemciyi bu mevkiye göndermek ister misin?</p><div class="row"><button class="btn ghost" id="vz">Kapat</button><button class="btn" id="ag">🎯 Gözlemci araştırsın</button></div>`);
  $('#vz').onclick=kapatModal;$$('[data-ap]').forEach(t=>t.onclick=()=>{kapatModal();git('oyuncu',+t.dataset.ap)});
  $('#ag').onclick=()=>{if(!G.gozlemci.length)return toast('Önce gözlemci işe al (Teknik Ekip ekranı)');aramaModal(null,{m:ara,minCa:p.ca>=80?80:p.ca>=74?74:p.ca>=68?68:p.ca>=62?62:55})}}
-let EKIP_SEK='yardimci';
+var EKIP_SEK='yardimci';
 function vEkip(){ekipHavuz();const k=benimKulup();
  const mevcut=Object.keys(EKIP_ROL).filter(r=>r!=='gozlemci').map(r=>{const e=G.ekip[r];return `<div class="proje"><span><b>${EKIP_ROL[r].ad}</b><br>${e?`${esc(e.ad)} ${uy(e.u)} · ${yildiz(e.yet*5)} · ${para(e.maas)}/hafta<br><small>${FELSEFE[ekipFelsefe(e)].ik} ${FELSEFE[ekipFelsefe(e)].ad}${G.felsefe?ekipFelsefe(e)===G.felsefe?' ✅ uyumlu':' ➖ farklı felsefe':''}</small>`:'<small class="mut">Boş — '+EKIP_ROL[r].et.toLocaleLowerCase('tr')+'</small>'}</span>${e?`<button class="mini kirmizi" data-ek="${r}">Gönder</button>`:`<button class="mini" data-sek="${r}">Aday bul</button>`}</div>`}).join('')
   +`<div class="proje"><span><b>Gözlemciler</b><br>${G.gozlemci.length}/6 — ${G.gozlemci.map(g=>esc(g.ad)).join(', ')||'yok'}</span><button class="mini" data-git="gozlemci">Yönet</button></div>`;
@@ -618,7 +618,7 @@ document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea
 document.addEventListener('selectstart',e=>{if(!e.target.closest||!e.target.closest('input,textarea,[contenteditable]'))e.preventDefault()});
 
 /* ================= haberlerdeki oyuncu ve kulüp adları tıklanabilir ================= */
-let HL_CACHE=null;
+var HL_CACHE=null;
 function haberLink(t){let s=esc(t);const n=Object.keys(G.oy).length+G.kulupler.length;if(!HL_CACHE||HL_CACHE.n!==n){const map=new Map();for(const p of Object.values(G.oy))if(p.ad&&p.ad.length>=5&&p.ad.includes(' '))map.set(esc(p.ad),'o'+p.id);for(const k of G.kulupler)if(k.ad.length>=4)map.set(esc(k.ad),'k'+k.id);
   const keys=[...map.keys()].sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));HL_CACHE={n,map,re:keys.length?new RegExp('('+keys.join('|')+')','g'):null}}
  if(!HL_CACHE.re)return s;return s.replace(HL_CACHE.re,x=>{const v=HL_CACHE.map.get(x);return v?(v[0]==='o'?`<a class="hl" data-hlo="${v.slice(1)}">${x}</a>`:`<a class="hl" data-hlk="${v.slice(1)}">${x}</a>`):x})}
