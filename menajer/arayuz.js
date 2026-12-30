@@ -495,36 +495,13 @@ addEventListener('popstate',()=>{if($('.modal')){kapatModal();return}if(GERI.len
 try{history.replaceState({td:0},'');gecmisEkle()}catch(e){}
 
 
-/* ================= teknik ekip raporu: gelecek vaat ediyor mu, bizde oynar mı, ne yapalım ================= */
-function teknikRapor(p,pot,bil){const ben=G.menajer.kulup;if(!ben)return '';const benim=p.k===ben;const grp=grupOf(p.m);
- const sap=(n)=>{let h=p.id*9301+49297;h=(h%233280)/233280;return Math.round((h*2-1)*n)};
- const ca=bil?p.ca:p.ca+sap(5);const pa=pot!=null?pot:Math.max(ca,p.pa+sap(9));const kesin=bil&&pot!=null;
- const L=kadro(ben).filter(x=>x.id!==p.id&&!x.genc&&!x.kiralik&&grupOf(x.m)===grp).sort((a,b)=>b.ca-a.ca);
- const kac={K:1,D:4,M:4,F:2}[grp];const ilkS=L[kac-1]?L[kac-1].ca:30;const yedS=L[Math.min(L.length-1,kac*2-1)]?L[Math.min(L.length-1,kac*2-1)].ca:30;
- const simdi=ca>=ilkS+3?['🟢','Hemen ilk 11 oyuncusu, takımı güçlendirir']:ca>=ilkS-2?['🟢','İlk 11 için yarışır']:ca>=yedS-2?['🟡','Rotasyon / yedek oyuncusu olur']:['🔴','Şu an bizim seviyemizin altında'];
- const gel=pa-ca;const gelecek=p.y>=31?['🔻','Yaşı ilerliyor, bundan sonra düşüşe geçer']:p.y<=23&&gel>=15?['⭐','Büyük yetenek, gelecekte yıldız olabilir']:p.y<=23&&gel>=7?['📈','Gelişmeye açık, birkaç yılda iyi seviyeye gelir']:p.y<=26&&gel>=4?['↗️','Biraz daha gelişir']:['➖','Gelişimi büyük ölçüde tamamlanmış'];
- const ileride=pa>=ilkS+2?'İleride bizde as oynayabilir.':pa>=yedS?'İleride en fazla rotasyon oyuncusu olur.':'İleride de bizde forma bulması zor.';
- const rel=grp==='K'?['ref','hav','bir','kar','poz','pas']:ATTR.filter(k=>PROF[grp][k]>=.7);
- const sir=rel.map(k=>[k,p.a[k]]).sort((a,b)=>b[1]-a[1]);const guc=sir.slice(0,3).map(x=>ATTR_AD[x[0]]);const zayif=sir.filter(x=>PROF[grp][x[0]]>=.9).slice(-2).filter(x=>x[1]<=12).map(x=>ATTR_AD[x[0]]);
- const fiyat=deger(p);let karar,renk;
- if(benim){
-  if(p.genc){if(pa>=ilkS)[karar,renk]=['✍ Profesyonel sözleşme ver, A takıma al. Forma bulamazsa kiraya gönderip geliştir.','#2e9e6b'];else if(pa>=yedS-3)[karar,renk]=['⏳ Altyapıda tut, bir sezon daha izle.','#e8a33d'];else [karar,renk]=['❌ Bizde gelecek görmüyoruz. Sözleşme verme.','#d9534f']}
-  else{const bitiyor=p.sz<=G.yil+1;
-   if(simdi[0]==='🟢'||pa>=ilkS&&p.y<=24)[karar,renk]=[bitiyor?'✍ Mutlaka sözleşmesini uzat, kaybetmeyelim.':'👍 Önemli oyuncu, elde tut.','#2e9e6b'];
-   else if(p.y<=22&&pa>=yedS)[karar,renk]=['✈️ Kiraya gönder, oynayıp gelişsin.','#e8a33d'];
-   else if(simdi[0]==='🟡')[karar,renk]=[bitiyor?(p.y>=31?'🤔 Kısa (1 yıllık) uzatma yeterli, ya da bırak.':'✍ Makul maaşla uzatılabilir.'):'👌 Yedek olarak işimize yarar.','#e8a33d'];
-   else [karar,renk]=[bitiyor?'❌ Sözleşmesini uzatma, serbest kalsın.':'💸 Satışa çıkar ya da kiraya ver, maaş yükü.','#d9534f']}}
- else{const k=benimKulup();const butce=k?k.bakiye:0;const pahali=!G.hile.para&&fiyat>butce;
-  if(simdi[0]==='🟢'&&p.y<=30)[karar,renk]=[`✅ Alalım! Takımı hemen güçlendirir.${pahali?' Ama kasamız şu an yetmiyor.':''}`,'#2e9e6b'];
-  else if(gelecek[0]==='⭐'||gelecek[0]==='📈'&&pa>=ilkS)[karar,renk]=[`✅ Geleceğe yatırım olarak alınmalı.${p.y<=21?' Önce kiralık da istenebilir.':''}${pahali?' Fiyatı kasamızı aşıyor.':''}`,'#2e9e6b'];
-  else if(simdi[0]==='🟢')[karar,renk]=['🤔 Şimdilik işe yarar ama yaşlı; kısa sözleşme ve ucuz olursa al.','#e8a33d'];
-  else if(simdi[0]==='🟡')[karar,renk]=['🤔 Ucuza gelirse yedek olarak alınabilir.','#e8a33d'];
-  else [karar,renk]=['❌ Almayalım, bizde oynamaz.','#d9534f']}
- return `<div class="trapor" style="border-left:5px solid ${renk}"><h4>📋 Teknik ekip raporu</h4>
-  <p>${simdi[0]} <b>Şu an:</b> ${simdi[1]}</p><p>${gelecek[0]} <b>Gelecek:</b> ${gelecek[1]}. ${ileride}</p>
-  ${G.felsefe?(()=>{const u=uyum(p),U=UYUM_AD(u);return `<p>${U[0]} <b>Felsefene uyum (${FELSEFE[G.felsefe].ad}):</b> ${U[1]} (${u}/20)</p>`})():''}
-  <p>💪 <b>Güçlü yanları:</b> ${guc.join(', ')}${zayif.length?`<br>⚠️ <b>Eksikleri:</b> ${zayif.join(', ')}`:''}</p>
-  <p class="trk" style="background:${renk}22"><b>Tavsiye:</b> ${karar}</p>${kesin?'':'<small class="mut">Gözlemci raporu olmadığı için değerlendirme tahminidir. Gözlemci gönderirsen kesinleşir.</small>'}</div>`}
+/* ================= teknik ekip raporu (değerlendirme motordaki degerlendir() ile ortak) ================= */
+function teknikRapor(p,pot,bil){const D=degerlendir(p);if(!D)return '';
+ return `<div class="trapor" style="border-left:5px solid ${D.renk}"><h4>📋 Teknik ekip raporu</h4>
+  <p>${D.simdi[0]} <b>Şu an:</b> ${D.simdi[1]}</p><p>${D.gelecek[0]} <b>Gelecek:</b> ${D.gelecek[1]}. ${D.ileride}</p>
+  ${G.felsefe?(()=>{const U=UYUM_AD(D.uyum);return `<p>${U[0]} <b>Felsefene uyum (${FELSEFE[G.felsefe].ad}):</b> ${U[1]} (${D.uyum}/20)</p>`})():''}
+  <p>💪 <b>Güçlü yanları:</b> ${D.guc.join(', ')}${D.zayif.length?`<br>⚠️ <b>Eksikleri:</b> ${D.zayif.join(', ')}`:''}</p>
+  <p class="trk" style="background:${D.renk}22"><b>Tavsiye:</b> ${D.karar}</p>${D.kesin?'':'<small class="mut">Gözlemci raporu olmadığı için değerlendirme tahminidir. Gözlemci gönderirsen kesinleşir.</small>'}</div>`}
 
 const MEVKI_ARA={GK:'Kaleci',DC:'Stoper',DRL:'Bek (sağ/sol)',DM:'Defansif orta saha',MC:'Merkez orta saha',MRL:'Kanat (sağ/sol)',AMC:'Ofansif orta saha',FC:'Forvet'};
 function arastirmaAd(gv){return `${gv.m?MEVKI_ARA[gv.m]||MEVKI_AD[gv.m]:'her mevki'}${gv.maxY?', '+gv.maxY+' yaş altı':''}${gv.bolge&&gv.bolge!=='HEPSI'?', '+(BOLGE[gv.bolge]?BOLGE[gv.bolge].ad:gv.bolge):''}`}
@@ -540,9 +517,9 @@ function aramaModal(g,on){on=on||{};const bolgeler=[['HEPSI','Tüm dünya'],['AV
  $('#vz').onclick=kapatModal;$('#ok').onclick=()=>{const gg=g||G.gozlemci.find(x=>x.id===$('#ag').value);if(!gg)return toast('Önce gözlemci işe al');
   gg.gorev={tip:'poz',m:$('#am').value,maxY:+$('#ay').value||0,bolge:$('#ab').value,minCa:+$('#ac').value||0,fel:!!($('#afl')&&$('#afl').checked),kalan:3};kaydet();kapatModal();toast(`${gg.ad} yola çıktı: ${arastirmaAd(gg.gorev)}. Her hafta rapor gelecek.`,4000);if(EKRAN==='gozlemci')vGozlemci()}}
 function alternatifModal(p){const ara=p.m==='DR'||p.m==='DL'?'DRL':p.m==='MR'||p.m==='ML'?'MRL':p.m;
- const L=Object.values(G.oy).filter(x=>x.id!==p.id&&x.k!==G.menajer.kulup&&x.k&&mevkiUyar(x,ara)&&bilinir(x)&&x.ca>=p.ca-4).sort((a,b)=>(b.ca+(G.rapor[b.id]?G.rapor[b.id].pa:b.ca)*.3)-(a.ca+(G.rapor[a.id]?G.rapor[a.id].pa:a.ca)*.3)).slice(0,12);
+ const L=Object.values(G.oy).filter(x=>x.id!==p.id&&x.k!==G.menajer.kulup&&x.k&&mevkiUyar(x,ara)&&bilinir(x)&&x.ca>=p.ca-4&&['al','gelecek','dusun'].includes(degerlendir(x).kod)).sort((a,b)=>(b.ca+(G.rapor[b.id]?G.rapor[b.id].pa:b.ca)*.3)-(a.ca+(G.rapor[a.id]?G.rapor[a.id].pa:a.ca)*.3)).slice(0,12);
  const m=modal(`<h3>🔎 ${esc(p.ad)} yerine kimler olabilir?</h3><p class="mut">${MEVKI_ARA[ara]||MEVKI_AD[p.m]} · benzer ya da daha iyi seviyede, bildiğimiz oyuncular:</p>
-  ${L.length?`<div class="tw"><table class="tbl tik"><thead><tr><th>Oyuncu</th><th>Yaş</th><th>Kulüp</th><th>Güç</th><th>Değer</th></tr></thead>${L.map(x=>`<tr data-ap="${x.id}"><td>${G.felsefe?UYUM_AD(uyum(x))[0]+' ':''}${esc(x.ad)}</td><td>${x.y}</td><td><small>${esc(x.yk||K(x.k)?.ad||'')}</small></td><td>${yildiz(x.ca)}</td><td>${para(deger(x))}</td></tr>`).join('')}</table></div>`:'<p>Henüz bildiğimiz uygun oyuncu yok.</p>'}
+  ${L.length?`<div class="tw"><table class="tbl tik"><thead><tr><th>Oyuncu</th><th>Yaş</th><th>Kulüp</th><th>Güç</th><th>Değer</th></tr></thead>${L.map(x=>`<tr data-ap="${x.id}"><td>${degerlendir(x).ik} ${esc(x.ad)}</td><td>${x.y}</td><td><small>${esc(x.yk||K(x.k)?.ad||'')}</small></td><td>${yildiz(x.ca)}</td><td>${para(deger(x))}</td></tr>`).join('')}</table></div>`:'<p>Henüz bildiğimiz uygun oyuncu yok.</p>'}
   <p class="mut">Daha fazlası için bir gözlemciyi bu mevkiye göndermek ister misin?</p><div class="row"><button class="btn ghost" id="vz">Kapat</button><button class="btn" id="ag">🎯 Gözlemci araştırsın</button></div>`);
  $('#vz').onclick=kapatModal;$$('[data-ap]').forEach(t=>t.onclick=()=>{kapatModal();git('oyuncu',+t.dataset.ap)});
  $('#ag').onclick=()=>{if(!G.gozlemci.length)return toast('Önce gözlemci işe al (Teknik Ekip ekranı)');aramaModal(null,{m:ara,minCa:p.ca>=80?80:p.ca>=74?74:p.ca>=68?68:p.ca>=62?62:55})}}
