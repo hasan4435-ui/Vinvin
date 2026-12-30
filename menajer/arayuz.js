@@ -603,3 +603,18 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
 
 /* mesaj metinlerindeki (içinde HTML olabilir) oyuncu/kulüp adlarını tıklanabilir yap; mevcut linklere dokunma */
 function htmlLink(h){h=String(h??'');return h.split(/(<a\b[\s\S]*?<\/a>|<[^>]+>)/).map((s,i)=>i%2?s:haberLink(s.replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'"))).join('')}
+
+/* ================= HER YERDE: ekranda geçen her oyuncu/kulüp adı tıklanabilir ================= */
+var LN_CACHE=null;
+function lnCache(){const n=Object.keys(G.oy).length+G.kulupler.length;if(LN_CACHE&&LN_CACHE.n===n)return LN_CACHE;const map=new Map();
+ for(const p of Object.values(G.oy))if(p.ad&&p.ad.length>=5&&p.ad.includes(' '))map.set(p.ad,'o'+p.id);for(const k of G.kulupler)if(k.ad.length>=4&&!map.has(k.ad))map.set(k.ad,'k'+k.id);
+ const keys=[...map.keys()].sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));LN_CACHE={n,map,re:keys.length?new RegExp('('+keys.join('|')+')','g'):null};return LN_CACHE}
+const LN_ATLA='a,button,select,option,input,textarea,label,script,style,.hl,[data-p],[data-ap],[data-gk],[data-mk],[data-ms11],[data-ms2],[data-kl],[data-oy],#mac,.anlat,.skor,.kart';
+function domLink(root){if(!root||!G||!G.oy||CANLI)return;const C=lnCache();if(!C.re)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const T=[];let n;
+ while(n=w.nextNode()){if(n.nodeValue.length<5)continue;const pe=n.parentElement;if(!pe||pe.closest(LN_ATLA))continue;let tik=false;for(let e=pe;e&&e!==root;e=e.parentElement)if(e.onclick){tik=true;break}if(tik)continue;C.re.lastIndex=0;if(C.re.test(n.nodeValue))T.push(n)}
+ for(const t of T){const s=t.nodeValue;C.re.lastIndex=0;const f=document.createDocumentFragment();let last=0,m;while(m=C.re.exec(s)){const v=C.map.get(m[0]);if(!v)continue;
+   if(v[0]==='o'&&PARAM===+v.slice(1)&&EKRAN==='oyuncu')continue;
+   f.appendChild(document.createTextNode(s.slice(last,m.index)));const a=document.createElement('a');a.className='hl';a.textContent=m[0];if(v[0]==='o')a.dataset.hlo=v.slice(1);else a.dataset.hlk=v.slice(1);f.appendChild(a);last=m.index+m[0].length}
+  if(last){f.appendChild(document.createTextNode(s.slice(last)));t.parentNode.replaceChild(f,t)}}}
+(()=>{let bek=false;const calis=()=>{bek=false;try{domLink(document.querySelector('#ic'));document.querySelectorAll('.mbox').forEach(domLink)}catch(e){}};
+ new MutationObserver(()=>{if(!bek){bek=true;requestAnimationFrame(calis)}}).observe(document.body,{childList:true,subtree:true})})();
