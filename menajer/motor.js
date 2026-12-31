@@ -335,7 +335,7 @@ function olaylarHafta(){const ben=G.menajer.kulup;if(!ben||G.hafta<1)return;cons
  if(rnd()>.55)return;const r=rnd();
  const yildiz=L.filter(p=>!p.kiralik).sort((a,b)=>b.ca-a.ca);
  if(r<.38&&yildiz[0]){const p=pick(yildiz.slice(0,3));const ilg=G.kulupler.filter(k=>k.lig===0&&k.rep>=p.ca);if(ilg.length){const k=pick(ilg);mesaj('Avrupa ilgisi',`${k.ad} gözlemcileri son maçta ${p.ad}'ı izledi. İspanyol ve İtalyan basını transfer iddiasını manşete taşıdı.`,'basin',{p:p.id});return}}
- if(r<.55){const g=Object.values(G.oy).filter(p=>p.k===ben&&p.y<=21&&p.pa>=p.ca+10&&!p.sure&&!p._gencSor);if(g.length){const p=pick(g);p._gencSor=1;etkilesim('Umut vaat eden genç: '+p.ad,`Antrenörler ${p.ad}'ın (${p.y} yaş, ${MEVKI_AD[p.m]}) antrenmanlarda göz doldurduğunu söylüyor${p.genc?' (şu an altyapıda)':''}. Ne kadar şans verelim?<br><small>Seçtiğiniz plan otomatik kadroya uygulanır.</small>`,'altyapi',{olay:'genc',p:p.id,secenek:['⬆️ Düzenli oynat, şans ver','🔁 Arada oynat','⬇️ Az oynat, yedekte gelişsin','✈️ Kiraya gönder, maç oynayıp gelişsin','Şimdilik bekleyelim']});return}}
+ if(r<.55){const g=Object.values(G.oy).filter(p=>p.k===ben&&p.y<=21&&!p.sure&&!p._gencSor&&(()=>{const d=degerlendir(p);return d&&d.pa>=d.ca+8&&['tut','izle','kira'].includes(d.kod)&&d.gelecek[0]!=='〰️'})());if(g.length){const p=pick(g);p._gencSor=1;etkilesim('Umut vaat eden genç: '+p.ad,`Antrenörler ${p.ad}'ın (${p.y} yaş, ${MEVKI_AD[p.m]}) antrenmanlarda göz doldurduğunu söylüyor${p.genc?' (şu an altyapıda)':''}. Ne kadar şans verelim?<br><small>Seçtiğiniz plan otomatik kadroya uygulanır.</small>`,'altyapi',{olay:'genc',p:p.id,secenek:['⬆️ Düzenli oynat, şans ver','🔁 Arada oynat','⬇️ Az oynat, yedekte gelişsin','✈️ Kiraya gönder, maç oynayıp gelişsin','Şimdilik bekleyelim']});return}}
  if(r<.7){const b=L.filter(p=>p.sz<=G.yil+1&&p.ca>=60);if(b.length){const p=pick(b);mesaj('Sözleşme talebi',`${p.ad}'ın menajeri yeni sözleşme görüşmesi istiyor. Sözleşmesi ${p.sz} yazında bitiyor. Oyuncu ekranından "Sözleşme yenile" diyebilirsiniz.`,'kadro',{p:p.id});return}}
  if(r<.85){const bas=sira<=3?`Gazeteler ${bk.ad}'ı şampiyonluğun en güçlü adayı olarak gösteriyor.`:sira>=14?`Spor sayfaları ${bk.ad}'ın kötü gidişini manşete taşıdı: "Teknik direktör ne yapıyor?"`:`Basın, ${bk.ad}'ın ligdeki ${sira}. sıradaki performansını "ortalama" buldu.`;mesaj('Basında bu hafta',bas,'basin');return}
  const k=pick(ligKulupleri().filter(x=>x.id!==ben));if(k){const p=kadro(k.id).sort((a,b)=>b.ca-a.ca)[0];if(p&&rnd()<.5){p.sak=Math.max(p.sak,ri(3,8));haber(`${k.ad}'ın yıldızı ${p.ad} antrenmanda sakatlandı, ${p.sak} hafta yok.`)}else{haber(`${k.ad}'ta teknik direktör koltuğu sallantıda.`)}}}
@@ -814,7 +814,7 @@ function heyetRaporu(){const ben=G.menajer.kulup;const k=K(ben);const L=kadro(be
  const mor=L.filter(p=>p.mor<8);if(mor.length)R.notlar.push(`Morali çok bozuk: ${mor.map(p=>p.ad).join(', ')}. Konuşmanızı öneririm.`);
  const kond=ilk.filter(p=>p.kond<75);if(kond.length)R.notlar.push(`Yorgunlar: ${kond.map(p=>p.ad).join(', ')}. Rotasyon yapalım.`);
  const biten=L.filter(p=>p.sz<=G.yil+1&&p.ca>=ust15(p));if(biten.length)R.notlar.push(`Sözleşmesi biten önemli oyuncular: ${biten.map(p=>p.ad).join(', ')}.`);
- const gen=kadro(ben).filter(p=>p.genc).sort((a,b)=>b.pa-a.pa)[0];if(gen&&gen.pa>=70)R.notlar.push(`Altyapıda ${gen.ad} çok parlıyor, takip edin.`);
+ const gen=kadro(ben).filter(p=>p.genc).map(p=>({p,d:degerlendir(p)})).filter(x=>x.d.kod==='tut'&&['⭐','📈'].includes(x.d.gelecek[0])).sort((a,b)=>b.d.pa-a.d.pa).map(x=>x.p)[0];if(gen)R.notlar.push(`Altyapıda ${gen.ad} çok parlıyor, takip edin.`);
  if(G.felsefe){const tu=takimUyum();R.notlar.unshift(`İlk 11'in felsefemize uyumu %${tu}. ${tu>=70?'Çok iyi gidiyoruz.':tu>=55?'Fena değil ama daha uygun oyuncular lazım.':'Bu kadroyla felsefemizi sahaya yansıtamayız.'}`)}
  return R}
 function heyetRaporHafta(){const ben=G.menajer.kulup;if(!ben||G.hafta<2||G.hafta%6!==2)return;const R=heyetRaporu();const ad=heyetSozcu();
@@ -916,7 +916,12 @@ function seviyeEsik(grp,haric){const ben=G.menajer.kulup;const L=kadro(ben).filt
  const kac={K:1,D:4,M:4,F:2}[grp];const ilkS=L[kac-1]?L[kac-1].ca:30;const yi=Math.min(L.length-1,kac*2-1);const yedS=L[yi]?L[yi].ca:30;return {ilkS,yedS}}
 function degerlendir(p){const ben=G.menajer.kulup;if(!ben||!p)return null;const benim=p.k===ben;const grp=grupOf(p.m);const T=tahminDeger(p);const ca=T.ca,pa=T.pa;const {ilkS,yedS}=seviyeEsik(grp,p.id);
  const simdi=ca>=ilkS+3?['🟢','Hemen ilk 11 oyuncusu, takımı güçlendirir']:ca>=ilkS-2?['🟢','İlk 11 için yarışır']:ca>=yedS-2?['🟡','Rotasyon / yedek oyuncusu olur']:['🔴','Şu an bizim seviyemizin altında'];
- const gel=pa-ca;const gelecek=p.y>=31?['🔻','Yaşı ilerliyor, bundan sonra düşüşe geçer']:p.y<=23&&gel>=15?['⭐','Büyük yetenek, gelecekte yıldız olabilir']:p.y<=23&&gel>=7?['📈','Gelişmeye açık, birkaç yılda iyi seviyeye gelir']:p.y<=26&&gel>=4?['↗️','Biraz daha gelişir']:['➖','Gelişimi büyük ölçüde tamamlanmış'];
+ const gel=pa-ca;const gelecek=p.y>=31?['🔻','Yaşı ilerliyor, bundan sonra düşüşe geçer']
+  :p.y<=23&&gel>=10&&pa>=ilkS+2?['⭐','Büyük yetenek, ileride bizde yıldız olabilir']
+  :p.y<=23&&gel>=6&&pa>=ilkS-2?['📈','Gelişmeye açık, birkaç yılda ilk 11 seviyesine gelebilir']
+  :p.y<=23&&gel>=6&&pa>=yedS-3?['↗️','Gelişecek ama en fazla rotasyon seviyesine çıkar']
+  :p.y<=23&&gel>=6?['〰️','Gelişecek ama bizim seviyemize ulaşması zor']
+  :p.y<=26&&gel>=4?['↗️','Biraz daha gelişir']:['➖','Gelişimi büyük ölçüde tamamlanmış'];
  const ileride=pa>=ilkS+2?'İleride bizde as oynayabilir.':pa>=yedS?'İleride en fazla rotasyon oyuncusu olur.':'İleride de bizde forma bulması zor.';
  const rel=grp==='K'?['ref','hav','bir','kar','poz','pas']:ATTR.filter(k=>PROF[grp][k]>=.7);const sir=rel.map(k=>[k,p.a[k]]).sort((a,b)=>b[1]-a[1]);
  const guc=sir.slice(0,3).map(x=>ATTR_AD[x[0]]);const zayif=sir.filter(x=>PROF[grp][x[0]]>=.9).slice(-2).filter(x=>x[1]<=12).map(x=>ATTR_AD[x[0]]);

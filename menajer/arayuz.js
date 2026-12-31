@@ -327,8 +327,8 @@ function raporListe(){const L=Object.keys(G.rapor).map(Number).map(P).filter(p=>
 /* ---------- altyapı ---------- */
 function vAltyapi(){const k=benimKulup();const L=kadro(k.id).filter(p=>p.genc||p.y<=19).sort((a,b)=>altyapiTahmin(b)-altyapiTahmin(a));
  $('#ic').innerHTML=panel('Altyapı',`<p>Altyapı tesisi: ${yildiz(k.altyapi*5)} · Antrenman tesisi: ${yildiz(k.tesis*5)}</p>
- <div class="tw"><table class="tbl tik"><thead><tr><th>Mev</th><th>Oyuncu</th><th>Yaş</th><th>Güç</th><th>Potansiyel (tahmin)</th></tr></thead>${L.map(p=>`<tr data-p="${p.id}"><td>${MEVKI_AD[p.m]}</td><td>${esc(p.ad)} ${rozet(p)}</td><td>${p.y}</td><td>${yildiz(p.ca)}</td><td>${yildiz(altyapiTahmin(p))}</td></tr>`).join('')}</table></div>
- <p class="mut">Her yaz altyapıdan yeni gençler gelir. Altyapı seviyesi ne kadar yüksekse yetenekli genç çıkma ihtimali o kadar artar. Gençler oynadıkça daha hızlı gelişir.</p>
+ <div class="tw"><table class="tbl tik"><thead><tr><th>Mev</th><th>Oyuncu</th><th>Yaş</th><th>Güç</th><th>Potansiyel</th></tr></thead>${L.map(p=>{const d=degerlendir(p);return `<tr data-p="${p.id}"><td>${MEVKI_AD[p.m]}</td><td>${esc(p.ad)} ${rozet(p)}<br><small style="color:${d.renk}">${d.ik} ${esc(d.kisa)}</small></td><td>${p.y}</td><td>${yildiz(p.ca)}</td><td>${yildiz(d.pa)}<br><small class="mut">${d.gelecek[0]}</small></td></tr>`}).join('')}</table></div>
+ <p class="mut">Her yaz altyapıdan yeni gençler gelir. Altyapı seviyesi ne kadar yüksekse yetenekli genç çıkma ihtimali o kadar artar. Gençler oynadıkça daha hızlı gelişir. Her gencin altında teknik heyetin görüşü yazar; potansiyel yıldızları genel futbol seviyesidir, bizim kadromuza göre yorum heyet görüşündedir.</p>
  <div class="row"><button class="btn ghost" id="ya">Altyapıya yatırım (${para(1.5e6)})</button><button class="btn ghost" id="yt">Tesis yatırımı (${para(2e6)})</button></div>`);
  $$('tr[data-p]').forEach(tr=>tr.onclick=()=>git('oyuncu',+tr.dataset.p));
  $('#ya').onclick=()=>yatirim('altyapi',1.5e6);$('#yt').onclick=()=>yatirim('tesis',2e6)}
