@@ -104,7 +104,8 @@ function macSonu(){const {M,rec}=CANLI;clearTimeout(CANLI.t);if(rec.milli)milliM
  anlatEkle({dk:90,t:'son',txt:'Maç sona erdi. '+sonuc});kaydet();
  const oy=[...new Set([...M.T[s].ilk])].map(P).filter(Boolean);
  $('.mbtn').innerHTML=`<button class="btn ghost" id="tkr">🔁 Maçı tekrar oyna</button><span></span><button class="btn devamb" id="dvm">Devam ▶</button>`;$('#tkr').onclick=macTekrar;scrollTo(0,0);
- $('#an').insertAdjacentHTML('beforebegin',`<div class="panel"><h2><span>${sonuc}</span></h2><div class="pi"><table class="tbl"><thead><tr><th>Oyuncu</th><th>Puan</th><th>G</th></tr></thead><tbody>${oy.map(p=>`<tr><td>${esc(p.ad)}</td><td>${p.form[p.form.length-1]??'-'}</td><td>${M.gol[p.id]||''}</td></tr>`).join('')}</tbody></table></div></div>`);
+ $('#an').insertAdjacentHTML('beforebegin',`<div class="panel"><h2><span>${sonuc}</span></h2><div class="pi"><table class="tbl"><thead><tr><th>Oyuncu</th><th>Puan</th><th>G</th></tr></thead><tbody>${oy.map(p=>`<tr><td>${esc(p.ad)}</td><td>${rec.milli?'-':p.form[p.form.length-1]??'-'}</td><td>${M.gol[p.id]||''}</td></tr>`).join('')}</tbody></table></div></div>`);
+ const RA=rakipAnaliz(M,s);$('#an').insertAdjacentHTML('beforebegin',`<div class="panel"><h2><span>${esc(RA.baslik)}</span></h2><div class="pi"><p>${RA.html}</p></div></div>`);mesaj(RA.baslik,RA.html.replace(/<br>/g,'\n'),'mac');$$('.panel a[data-oy]').forEach(x=>x.onclick=()=>{CANLI=null;git('oyuncu',+x.dataset.oy)});
  $('#dvm').onclick=()=>{CANLI=null;devam()}}
 /* ---------- gelen kutusu ---------- */
 function vGelen(id){if(G.menajer&&G.menajer.kulup&&!G.felsefe&&!G._felSor&&!$('.modal'))setTimeout(()=>{if(!G.felsefe&&!$('.modal'))felsefeModal()},400);const L=G.gelen;const sec=id?L.find(m=>m.id===id):null;

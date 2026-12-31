@@ -77,7 +77,7 @@ function tablo(){const T={};for(const k of ligKulupleri())T[k.id]={id:k.id,o:0,g
   if(m.se>m.sd){e.g++;d.m++;e.p+=3;e.form.push('G');d.form.push('M')}else if(m.se<m.sd){d.g++;e.m++;d.p+=3;e.form.push('M');d.form.push('G')}else{e.b++;d.b++;e.p++;d.p++;e.form.push('B');d.form.push('B')}}
  return Object.values(T).sort((a,b)=>b.p-a.p||(b.a-b.y)-(a.a-a.y)||b.a-a.a||K(a.id).ad.localeCompare(K(b.id).ad,'tr'))}
 /* ---------- kadro seçimi ---------- */
-function uygun(m,slot){if(m===slot)return 1;const gm=grupOf(m),gs=grupOf(slot);if(gm==='K'||gs==='K')return .2;
+function uygun(m,slot){if(m===slot)return 1;const gm=grupOf(m),gs=grupOf(slot);if(gm==='K'||gs==='K')return .02;
  if(gm===gs){if(gs==='D'&&((m==='DC')!==(slot==='DC')))return .82;return .88}
  if((m==='DM'&&slot==='DC')||(m==='DC'&&slot==='DM'))return .82;if((m==='AMC'&&slot==='FC')||(m==='FC'&&slot==='AMC'))return .85;
  if((m==='MR'||m==='ML')&&slot==='FC')return .78;if(slot==='MR'||slot==='ML'){if(m==='DR'&&slot==='MR'||m==='DL'&&slot==='ML')return .8}return .55}
@@ -854,9 +854,12 @@ function listeEnIyi(ids,diz){const S=DIZILIS[diz||'4-4-2'];const L=ids.map(P).fi
  for(const {s,i} of sira){let best=null,bv=-1;for(const p of L){if(kul.has(p.id))continue;const v=p.ca*(.9+.1*p.kond/100)*uygun(p.m,s);if(v>bv){bv=v;best=p}}if(best){kul.add(best.id);ilk[i]=best.id}}
  const yed=L.filter(p=>!kul.has(p.id)).sort((a,b)=>b.ca-a.ca);const yd=[];const gk=yed.find(p=>p.m==='GK');if(gk)yd.push(gk.id);for(const p of yed)if(yd.length<7&&!yd.includes(p.id))yd.push(p.id);
  return {ilk11:ilk.filter(Boolean),yedek:yd}}
-function milliKadroGecerli(){const M=milli(),T=milliTaktik();M.kadro=M.kadro.filter(id=>P(id));
- if(T.oto!==false||T.ilk.length<11||T.ilk.some(id=>!M.kadro.includes(id)||(P(id)&&P(id).sak))){if(T.oto===false&&T.ilk.length){const ok=T.ilk.filter(id=>M.kadro.includes(id)&&P(id)&&!P(id).sak);const b=listeEnIyi(M.kadro,T.diz);for(const id of b.ilk11)if(ok.length<11&&!ok.includes(id))ok.push(id);T.ilk=ok.slice(0,11)}else{const b=listeEnIyi(M.kadro,T.diz);T.ilk=b.ilk11}}
- T.yed=M.kadro.filter(id=>!T.ilk.includes(id)&&P(id)&&!P(id).sak).sort((a,b)=>P(b).ca-P(a).ca).slice(0,7)}
+function milliKadroGecerli(){const M=milli(),T=milliTaktik();M.kadro=M.kadro.filter(id=>P(id));const S=DIZILIS[T.diz]||DIZILIS['4-4-2'];const iyi=id=>M.kadro.includes(id)&&P(id)&&!P(id).sak;
+ if(T.oto!==false||!T.ilk.length){T.ilk=listeEnIyi(M.kadro,T.diz).ilk11.slice()}
+ else{const ilk=[];const kul=new Set();for(let i=0;i<S.length;i++){const id=T.ilk[i];if(id!=null&&iyi(id)&&!kul.has(id)){ilk[i]=id;kul.add(id)}}
+  for(let i=0;i<S.length;i++){if(ilk[i]!=null)continue;let b=null,bv=-1;for(const id of M.kadro){if(kul.has(id)||!iyi(id))continue;const p=P(id);const v=p.ca*uygun(p.m,S[i]);if(v>bv){bv=v;b=id}}if(b!=null){ilk[i]=b;kul.add(b)}}
+  T.ilk=ilk.filter(x=>x!=null)}
+ T.yed=M.kadro.filter(id=>!T.ilk.includes(id)&&iyi(id)).sort((a,b)=>P(b).ca-P(a).ca);const gk=T.yed.find(id=>P(id).m==='GK');T.yed=[...(gk?[gk]:[]),...T.yed.filter(x=>x!==gk)].slice(0,7)}
 function milliBuHafta(){const M=milli();if(!M.aktif||!G.menajer.kulup)return null;milliFikstur();return M.maclar.find(x=>x.h===G.hafta&&!x.oyn)||null}
 function milliMacHazirla(mc){trKulup();const rk=natKulup(mc.rk,mc.g);const T=milliTaktik();milliKadroGecerli();const nk=natKadro(mc.rk,mc.g);const rdiz=mc.g>=80?'4-3-3':mc.g<=55?'5-4-1':'4-4-2';const rb=listeEnIyi(nk,DIZILIS[rdiz]?rdiz:'4-4-2');
  const tr={ilk:T.ilk.slice(),yed:T.yed.slice(),diz:T.diz,zih:T.zih},ra={ilk:rb.ilk11,yed:rb.yedek,diz:DIZILIS[rdiz]?rdiz:'4-4-2',zih:mc.g-milliGuc()>8?'hucum':milliGuc()-mc.g>10?'savunma':'dengeli'};
@@ -945,3 +948,22 @@ function degerlendir(p){const ben=G.menajer.kulup;if(!ben||!p)return null;const 
  const ik={al:'✅',gelecek:'⭐',dusun:'🤔',yedek:'🟡',alma:'❌',tut:'👍',izle:'⏳',kira:'✈️',sat:'💸',gonder:'❌'}[kod];
  return {ca,pa,kesin:T.kesin,simdi,gelecek,ileride,guc,zayif,uyum:u,karar,renk,kod,ik,kisa:karar.replace(/^[^\wÇĞİÖŞÜçğıöşü]+/,'').split('.')[0]}}
 const ALINIR=x=>{const d=degerlendir(x);return d&&(d.kod==='al'||d.kod==='gelecek')};
+
+/* ================= maç sonu rakip analizi ================= */
+function rakipAnaliz(M,s){const r=s==='e'?'d':'e';const rk=K(M[r]);const T=M.T[r],B=M.T[s];const S=DIZILIS[T.diz]||DIZILIS['4-4-2'];
+ const oyn=[...new Set([...T.ilk,...Object.keys(M.oynayan||{}).map(Number).filter(id=>T.yed.includes(id)||T.ilk.includes(id))])].map(P).filter(Boolean);
+ const puan=p=>!M.milli&&p.form&&p.form.length?p.form[p.form.length-1]:null;
+ const enIyi=oyn.slice().sort((a,b)=>(puan(b)??b.ca/10)-(puan(a)??a.ca/10))[0];const golcu=Object.entries(M.gol).filter(([id])=>oyn.some(p=>p.id===+id)).map(([id,n])=>P(+id).ad+(n>1?' ('+n+')':''));
+ const grp={K:'kaleci',D:'savunma',M:'orta saha',F:'forvet'};const ort=(L,g)=>{const a=L.map(P).filter(p=>p&&grupOf(p.m)===g);return a.length?a.reduce((x,p)=>x+p.ca,0)/a.length:0};
+ const fark={};for(const g of ['D','M','F'])fark[g]=ort(T.ilk,g)-ort(B.ilk,g==='D'?'F':g==='F'?'D':'M');
+ const guclu=Object.keys(fark).sort((a,b)=>fark[b]-fark[a])[0],zayif=Object.keys(fark).sort((a,b)=>fark[a]-fark[b])[0];
+ const tehlike=T.ilk.map(P).filter(Boolean).sort((a,b)=>b.ca-a.ca).slice(0,2);const zih={savunma:'savunmacı',dengeli:'dengeli',hucum:'hücumcu'}[T.zih]||'dengeli';
+ const ist=M.ist||{};const si=ist[r]||{},bi=ist[s]||{};
+ const satir=[`Diziliş: <b>${T.diz}</b>, ${zih} oynadılar.`,
+  golcu.length?`Gollerini atanlar: ${golcu.join(', ')}.`:'Bize gol atamadılar.',
+  enIyi?`En iyileri: <a data-oy="${enIyi.id}">${esc(enIyi.ad)}</a>${puan(enIyi)!=null?' (maç puanı '+puan(enIyi)+')':''}.`:'',
+  `En tehlikeli oyuncuları: ${tehlike.map(p=>`<a data-oy="${p.id}">${esc(p.ad)}</a> (${MEVKI_AD[p.m]})`).join(', ')}.`,
+  si.sut!=null?`Şut: onlar ${si.sut} (${si.isabet||0} isabet), biz ${bi.sut} (${bi.isabet||0} isabet).`:'',
+  fark[guclu]>2?`Bizden üstün oldukları bölge: ${grp[guclu]}${guclu==='D'?' (forvetlerimiz zorlandı)':guclu==='F'?' (savunmamız zorlandı)':''}.`:'Hiçbir bölgede bizden belirgin üstün değillerdi.',
+  fark[zayif]<-2?`Zayıf halkaları: ${grp[zayif]}. ${zayif==='D'?'Rövanşta hücum oynayalım.':zayif==='M'?'Orta sahada baskı kuralım.':'Savunmayı öne çekebiliriz.'}`:''].filter(Boolean);
+ return {baslik:`🔍 Maç sonu rakip analizi: ${rk?rk.ad:''}`,html:satir.map(x=>'• '+x).join('<br>'),metin:satir.map(x=>'• '+x.replace(/<b>|<\/b>/g,'')).join('\n')}}
