@@ -108,7 +108,7 @@ function macSonu(){const {M,rec}=CANLI;clearTimeout(CANLI.t);if(rec.milli)milliM
  const RA=rakipAnaliz(M,s);$('#an').insertAdjacentHTML('beforebegin',`<div class="panel"><h2><span>${esc(RA.baslik)}</span></h2><div class="pi"><p>${RA.html}</p></div></div>`);mesaj(RA.baslik,RA.html.replace(/<br>/g,'\n'),'mac');$$('.panel a[data-oy]').forEach(x=>x.onclick=()=>{CANLI=null;git('oyuncu',+x.dataset.oy)});
  $('#dvm').onclick=()=>{CANLI=null;devam()}}
 /* ---------- gelen kutusu ---------- */
-function vGelen(id){if(G.menajer&&G.menajer.kulup&&!G.felsefe&&!G._felSor&&!$('.modal'))setTimeout(()=>{if(!G.felsefe&&!$('.modal'))felsefeModal()},400);const L=G.gelen;const sec=id?L.find(m=>m.id===id):null;
+function vGelen(id){try{eskiMesajTemizle()}catch(e){}if(G.menajer&&G.menajer.kulup&&!G.felsefe&&!G._felSor&&!$('.modal'))setTimeout(()=>{if(!G.felsefe&&!$('.modal'))felsefeModal()},400);const L=G.gelen;const sec=id?L.find(m=>m.id===id):null;
  if(sec){const sor=sec.veri&&sec.veri.secenek;sec.ok=!sor||sec.cevap!=null;let ek='';
   if(sor){if(sec.cevap==null)ek=`<div class="ozet">${sec.veri.secenek.map((t,i)=>`<button class="om" data-sc="${i}">${esc(t)}</button>`).join('')}</div>`;else ek=`<div class="kcevap">${sec.cevap>=0?'<b>Kararınız:</b> '+esc(sec.veri.secenek[sec.cevap])+'<br>':''}${esc(sec.sonuc||'')}${sec.basinOzet?'<br>'+sec.basinOzet:''}</div>`}
   if(sec.tip==='teklif'){const t=G.teklif.find(x=>x.id===sec.veri.tid);if(t){const p=P(t.p);ek=`<div class="row"><button class="btn" id="tk1">Kabul et</button><button class="btn ghost" id="tk2">Pazarlık</button><button class="btn ghost" id="tk3">Reddet</button></div>`;}else ek='<p class="mut">Bu teklif artık geçerli değil.</p>'}
